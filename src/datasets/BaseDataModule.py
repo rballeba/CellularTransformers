@@ -1,0 +1,41 @@
+from lightning import LightningDataModule
+from torch.utils.data import DataLoader
+
+from datasets.BaseDataset import BaseDataset
+from datasets.Dataloaders import get_dataloader
+
+
+class BaseDataModule(LightningDataModule):
+    """
+    DataModule class used to handle the data loading and splitting in the experiments. It uses a BaseDataset instance
+    to load the data and split it into training, validation, and test sets. DataLoaders are created taking into account
+    the specific modality of the dataset (see DatasetModality in BaseDataset.py) and the batch size. In this way,
+    the DataModule is agnostic to the data modality and can be used in all the experiments.
+    """
+    def __init__(self, dataset: BaseDataset, batch_size: int):
+        super().__init__()
+        self.dataset = dataset
+        self.batch_size = batch_size
+        # Split version of the dataset. Created during the DataModule setup.
+        self.train_dataset, self.val_dataset, self.test_dataset = None, None, None
+
+    def setup(self, stage: str) -> None:
+        self.dataset.setup()
+        # BaseDataset contains methods to return the training, validation and test indices.
+        # We use them to split the dataset. We assume that we always have training and test indices.
+        self.train_dataset = self.dataset[self.dataset.train_indices]
+        # The dataset may not have validation indices. In this case, we expect to receive a None from the property.
+        self.val_dataset = self.dataset[self.dataset.valid_indices] if self.dataset.valid_indices is not None else None
+        self.test_dataset = self.dataset[self.dataset.test_indices]
+
+    def train_dataloader(self) -> DataLoader:
+        return get_dataloader(self.train_dataset, batch_size=self.batch_size, shuffle=True)
+
+    def val_dataloader(self) -> DataLoader:
+        if self.val_dataset is None:
+            return None
+        return get_dataloader(self.val_dataset, batch_size=self.batch_size, shuffle=False)
+
+    def test_dataloader(self) -> DataLoader:
+        return get_dataloader(self.test_dataset, batch_size=self.batch_size, shuffle=False)
+

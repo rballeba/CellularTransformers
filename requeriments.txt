@@ -1,0 +1,22 @@
+scipy==1.14.0
+# First we install torch, that is the base of the project.
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch==2.3.1
+# Then, we install dgl and torch geometric. We use them to process
+# the graph data and sparse operations.
+--find-links https://data.dgl.ai/wheels/torch-2.3/cu121/repo.html
+dgl==2.3.0
+--find-links https://data.pyg.org/whl/torch-2.3.0+cu121.html
+torch_geometric
+pyg_lib
+torch_scatter
+torch_sparse
+torch_cluster
+torch_spline_conv
+# Install TopoNetX library for cell, simplicial, and graph methods.
+toponetx @ git+https://github.com/pyt-team/TopoNetX@main
+# Lightning dependencies
+lightning==2.3.3
+torchmetrics==1.4.0.post0
+# Jaxtyping allows for matrix typing in torch.
+jaxtyping==0.2.33

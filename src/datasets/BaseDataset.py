@@ -1,0 +1,102 @@
+from typing import final, Optional
+
+import torch
+from jaxtyping import Int
+
+from torch.utils.data import Dataset
+from abc import ABC, abstractmethod
+
+from torch_geometric.data import Data
+from enum import Enum
+
+from datasets.DataTypes import CellComplexData, SimplicialComplexData
+
+
+class DatasetModality(Enum):
+    GRAPH = "graph"
+    CELL_COMPLEX = "cell_complex"
+    SIMPLICIAL_COMPLEX = "simplicial_complex"
+
+
+class BaseDataset(Dataset, ABC):
+    """Base class for datasets. It allows to implement datasets that can be used in different data modalities, including
+    graphs, cell complexes, and simplicial complexes. The modality of the Dataset instance is defined by the
+    dataset_modality parameter, of type DatasetModality.
+
+    The datasets inheriting from BaseDataset should implement the following methods depending on the modalities they
+    can be used in:
+    - to_data: returns a PyTorch Geometric Data instance.
+    - to_cell_complex: returns a CellComplexData instance.
+    - to_simplicial_complex: returns a SimplicialComplexData instance.
+
+    These methods are used in the __getitem__ method to return the data in the desired modality. The __getitem__ method
+    should not be overwritten by the inheriting classes, as it manages the data retrieval based on the dataset modality.
+
+    Also, each dataset should implement the following properties:
+    - train_indices: returns the indices of the training samples as a tensor vector.
+    - test_indices: returns the indices of the test samples as a tensor vector.
+    - valid_indices: returns the indices of the validation samples as a tensor vector.
+
+    Additionally, the setup method can be implemented to set up the dataset after its initialization.
+    This method is called by the LightningDataModule instance that uses the dataset, and it is usually not needed.
+    """
+    def __init__(self, dataset_modality: DatasetModality):
+        self.dataset_modality = dataset_modality
+
+    @abstractmethod
+    def to_data(self, index) -> Data:
+        pass
+
+    @abstractmethod
+    def to_cell_complex(self, index) -> CellComplexData:
+        pass
+
+    @abstractmethod
+    def to_simplicial_complex(self, index) -> SimplicialComplexData:
+        pass
+
+    @abstractmethod
+    @property
+    def train_indices(self) -> Int[torch.Tensor, "number_of_training_samples"]:
+        """
+        Returns the indices of the training samples.
+        :return: A tensor of shape (number_of_training_samples,) with the indices of the training samples.
+        """
+        pass
+
+    @abstractmethod
+    @property
+    def test_indices(self) -> Int[torch.Tensor, "number_of_test_samples"]:
+        """
+        Returns the indices of the test samples.
+        :return: A tensor of shape (number_of_test_samples,) with the indices of the test samples.
+        """
+        pass
+
+    @abstractmethod
+    @property
+    def valid_indices(self) -> Optional[Int[torch.Tensor, "number_of_validation_samples"]]:
+        """
+        Returns the indices of the validation samples, if existing.
+        :return: A tensor of shape (number_of_validation_samples,) with the indices of the validation samples if
+        they exist, None otherwise.
+        """
+        pass
+
+    def setup(self):
+        """
+        Optional method to set up the dataset after its initialization. It is not called by the constructor,
+        but by the LightningDataModule instance that uses the dataset.
+        :return:
+        """
+        pass
+
+    @final
+    def __getitem__(self, index) -> Data | CellComplexData | SimplicialComplexData:
+        match self.dataset_modality:
+            case DatasetModality.GRAPH:
+                return self.to_data(index)
+            case DatasetModality.CELL_COMPLEX:
+                return self.to_cell_complex(index)
+            case DatasetModality.SIMPLICIAL_COMPLEX:
+                return self.to_simplicial_complex(index)
