@@ -9,7 +9,7 @@ class BaseDataModule(LightningDataModule):
     """
     DataModule class used to handle the data loading and splitting in the experiments. It uses a BaseDataset instance
     to load the data and split it into training, validation, and test sets. DataLoaders are created taking into account
-    the specific modality of the dataset (see DatasetModality in BaseDataset.py) and the batch size. In this way,
+    the specific modality of the dataset (see DataModality in BaseDataset.py) and the batch size. In this way,
     the DataModule is agnostic to the data modality and can be used in all the experiments.
     """
     def __init__(self, dataset: BaseDataset, batch_size: int):

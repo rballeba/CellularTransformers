@@ -1,6 +1,6 @@
 from torch.utils.data import DataLoader
 from torch_geometric.loader import DataLoader as GraphDataLoader
-from datasets.BaseDataset import DatasetModality, BaseDataset
+from datasets.BaseDataset import DataModality, BaseDataset
 
 
 def get_dataloader(dataset: BaseDataset, **kwargs) -> DataLoader:
@@ -14,11 +14,11 @@ def get_dataloader(dataset: BaseDataset, **kwargs) -> DataLoader:
     :return: DataLoader instance.
     """
     match dataset.dataset_modality:
-        case DatasetModality.GRAPH:
+        case DataModality.GRAPH:
             return GraphDataLoader(dataset, **kwargs)
-        case DatasetModality.CELL_COMPLEX:
+        case DataModality.CELL_COMPLEX:
             return CellularDataLoader(dataset, **kwargs)
-        case DatasetModality.SIMPLICIAL_COMPLEX:
+        case DataModality.SIMPLICIAL_COMPLEX:
             return SimplicialDataLoader(dataset, **kwargs)
         case _:
             raise ValueError(f"Unknown dataset modality {dataset.dataset_modality}")

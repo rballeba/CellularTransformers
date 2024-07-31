@@ -12,16 +12,21 @@ from enum import Enum
 from datasets.DataTypes import CellComplexData, SimplicialComplexData
 
 
-class DatasetModality(Enum):
+class DataModality(Enum):
     GRAPH = "graph"
     CELL_COMPLEX = "cell_complex"
     SIMPLICIAL_COMPLEX = "simplicial_complex"
 
 
+class TaskModality(Enum):
+    WHOLE_INPUT_REGRESSION = "regression"
+    WHOLE_INPUT_CLASSIFICATION = "classification"
+
+
 class BaseDataset(Dataset, ABC):
     """Base class for datasets. It allows to implement datasets that can be used in different data modalities, including
     graphs, cell complexes, and simplicial complexes. The modality of the Dataset instance is defined by the
-    dataset_modality parameter, of type DatasetModality.
+    dataset_modality parameter, of type DataModality.
 
     The datasets inheriting from BaseDataset should implement the following methods depending on the modalities they
     can be used in:
@@ -40,7 +45,8 @@ class BaseDataset(Dataset, ABC):
     Additionally, the setup method can be implemented to set up the dataset after its initialization.
     This method is called by the LightningDataModule instance that uses the dataset, and it is usually not needed.
     """
-    def __init__(self, dataset_modality: DatasetModality):
+    # TODO: Add task_modality property.
+    def __init__(self, dataset_modality: DataModality, ):
         self.dataset_modality = dataset_modality
 
     @abstractmethod
@@ -94,9 +100,9 @@ class BaseDataset(Dataset, ABC):
     @final
     def __getitem__(self, index) -> Data | CellComplexData | SimplicialComplexData:
         match self.dataset_modality:
-            case DatasetModality.GRAPH:
+            case DataModality.GRAPH:
                 return self.to_data(index)
-            case DatasetModality.CELL_COMPLEX:
+            case DataModality.CELL_COMPLEX:
                 return self.to_cell_complex(index)
-            case DatasetModality.SIMPLICIAL_COMPLEX:
+            case DataModality.SIMPLICIAL_COMPLEX:
                 return self.to_simplicial_complex(index)
