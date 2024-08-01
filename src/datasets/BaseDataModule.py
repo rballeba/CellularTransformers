@@ -2,7 +2,7 @@ from lightning import LightningDataModule
 from torch.utils.data import DataLoader
 
 from datasets.BaseDataset import BaseDataset
-from datasets.Dataloaders import get_dataloader
+from datasets.dataloaders.Common import get_dataloader
 
 
 class BaseDataModule(LightningDataModule):
@@ -38,4 +38,3 @@ class BaseDataModule(LightningDataModule):
 
     def test_dataloader(self) -> DataLoader:
         return get_dataloader(self.test_dataset, batch_size=self.batch_size, shuffle=False)
-

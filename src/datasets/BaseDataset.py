@@ -20,13 +20,16 @@ class DataModality(Enum):
 
 class TaskModality(Enum):
     WHOLE_INPUT_REGRESSION = "regression"
-    WHOLE_INPUT_CLASSIFICATION = "classification"
+    WHOLE_INPUT_MULTICLASS_CLASSIFICATION = "classification"
+    WHOLE_INPUT_BINARY_CLASSIFICATION = "regression"
 
 
 class BaseDataset(Dataset, ABC):
     """Base class for datasets. It allows to implement datasets that can be used in different data modalities, including
     graphs, cell complexes, and simplicial complexes. The modality of the Dataset instance is defined by the
-    dataset_modality parameter, of type DataModality.
+    dataset_modality parameter, of type DataModality. BaseDataset also requires to set the task type of the problem
+    (classification, regression...) from the enumeration TaskModality. This is done to allow users to know the type of
+    the output they should produce.
 
     The datasets inheriting from BaseDataset should implement the following methods depending on the modalities they
     can be used in:
@@ -41,13 +44,15 @@ class BaseDataset(Dataset, ABC):
     - train_indices: returns the indices of the training samples as a tensor vector.
     - test_indices: returns the indices of the test samples as a tensor vector.
     - valid_indices: returns the indices of the validation samples as a tensor vector.
+    -
 
     Additionally, the setup method can be implemented to set up the dataset after its initialization.
     This method is called by the LightningDataModule instance that uses the dataset, and it is usually not needed.
     """
-    # TODO: Add task_modality property.
-    def __init__(self, dataset_modality: DataModality, ):
+
+    def __init__(self, dataset_modality: DataModality, task_modality: TaskModality):
         self.dataset_modality = dataset_modality
+        self.task_modality = task_modality
 
     @abstractmethod
     def to_data(self, index) -> Data:
@@ -59,6 +64,16 @@ class BaseDataset(Dataset, ABC):
 
     @abstractmethod
     def to_simplicial_complex(self, index) -> SimplicialComplexData:
+        pass
+
+    @abstractmethod
+    @property
+    def label_length(self) -> int:
+        """
+        Label length of the dataset. Usually, this is 1 for regression and binary classification and the number of
+        classes for multilabel classification.
+        :return: Length of the label used.
+        """
         pass
 
     @abstractmethod
