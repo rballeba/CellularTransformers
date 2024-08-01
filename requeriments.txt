@@ -20,3 +20,5 @@ lightning==2.3.3
 torchmetrics==1.4.0.post0
 # Jaxtyping allows for matrix typing in torch.
 jaxtyping==0.2.33
+# PyYAML for configuration files
+pyyaml==6.0.1

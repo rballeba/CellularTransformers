@@ -27,6 +27,7 @@ class CellComplexData:
     signals: dict[int, torch.Tensor]
     neighborhood_matrices: None | dict[NeighborhoodMatrixType, scipy.sparse.spmatrix | SparseMatrix] = None
     other_features: None | dict[Any, Float[torch.Tensor, '...']] = None
+    batch_size: int = 1
     _dim = None
 
     @property
@@ -54,7 +55,8 @@ class CellComplexData:
             neighborhood_matrices = None
         other_features = {key: value.to(device) for key, value in self.other_features.items()} \
             if self.other_features else None
-        return CellComplexData(signals, neighborhood_matrices, other_features)
+        return CellComplexData(signals=signals, neighborhood_matrices=neighborhood_matrices,
+                               other_features=other_features, batch_size=self.batch_size)
 
 
 @dataclass

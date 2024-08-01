@@ -158,5 +158,5 @@ def collate_cell_complex(batch: Sequence[CellComplexData]) -> CellComplexData:
     neighborhood_matrices = collate_neighborhood_matrices(batch)
     # Add signals_belonging to other_features.
     other_features["signals_belonging"] = signals_belonging
-    other_features["len_batch"] = torch.tensor([len(batch)], dtype=torch.int64)
-    return CellComplexData(signals=signals, neighborhood_matrices=neighborhood_matrices, other_features=other_features)
+    return CellComplexData(signals=signals, neighborhood_matrices=neighborhood_matrices, other_features=other_features,
+                           batch_size=len(batch))
