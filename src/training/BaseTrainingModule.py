@@ -14,7 +14,7 @@ from torchmetrics.classification import BinaryAccuracy
 from datasets.BaseDataset import TaskModality
 from datasets.DataTypes import CellComplexData, SimplicialComplexData
 from models.BaseModel import BaseModel
-from training.OptimizerConfig import OptimizerConfig, SchedulerConfig
+from training.Configs import OptimizerConfig, SchedulerConfig
 
 
 class StepMode(Enum):
@@ -146,4 +146,5 @@ class BaseLightningModule(L.LightningModule):
         interval = "step" if self.scheduler_step else "epoch"
         lr_scheduler_config = {"scheduler": scheduler, "interval": interval}
         return {"optimizer": optimizer, "lr_scheduler": lr_scheduler_config}
+
 
