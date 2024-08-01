@@ -3,6 +3,7 @@ from typing import Sequence, Any, Optional
 import numpy as np
 import scipy
 import torch
+from dgl.sparse import SparseMatrix
 from jaxtyping import Float, Int
 from torch.utils.data import DataLoader
 
@@ -19,7 +20,7 @@ class CellularDataLoader(DataLoader):
 
 
 def collate_signals(batch: Sequence[CellComplexData]) -> tuple[dict[int, Float[torch.Tensor, "..."]],
-dict[int, Int[torch.Tensor, "..."]]]:
+                                                               dict[int, Int[torch.Tensor, "..."]]]:
     all_signals_keys = set([key for example in batch for key in example.signals])
     signals = dict()
     signals_belonging = dict()
@@ -63,7 +64,7 @@ def collate_other_features(batch: Sequence[CellComplexData]) -> dict[Any, Float[
 
 
 def collate_neighborhood_matrices(batch: Sequence[CellComplexData]) -> dict[NeighborhoodMatrixType,
-scipy.sparse.spmatrix]:
+                                                                            scipy.sparse.spmatrix | SparseMatrix]:
     all_neighborhood_matrices_keys = set(
         [
             key
@@ -92,7 +93,7 @@ scipy.sparse.spmatrix]:
 
 def convert_sparse_matrices_to_sparse_block_matrix(
         key: NeighborhoodMatrixType,
-        sparse_matrices: Sequence[Optional[scipy.sparse.spmatrix]],
+        sparse_matrices: Sequence[Optional[scipy.sparse.spmatrix | SparseMatrix]],
         batch: Sequence[CellComplexData],
 ) -> scipy.sparse.spmatrix:
     rows, columns, values = [], [], []
@@ -103,6 +104,8 @@ def convert_sparse_matrices_to_sparse_block_matrix(
         # In this case, for matrices going from dimension n to n-1 we need to add as many rows as there are cells of
         # dimension n-1 in the cell complex, if any. In the case of matrices going from dimension n to dimension n,
         # we do not need to add any row or column.
+        if isinstance(matrix, SparseMatrix):
+            raise ValueError("DGL SparseMatrix is not supported for collating. Use scipy.sparse.spmatrix instead.")
         if matrix is None:
             # Depending on the neighborhood matrix, we need to perform different operations
             match key.type:

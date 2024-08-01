@@ -1,3 +1,5 @@
+from typing import Any
+
 import lightning as L
 import torch
 from jaxtyping import Float
@@ -33,7 +35,20 @@ def get_loss_and_metric(modality: TaskModality, label_length: int) -> tuple[nn.M
     return loss, metric
 
 
+def get_y(batch: CellComplexData | SimplicialComplexData | Data) -> Float[torch.Tensor, "..."]:
+    if isinstance(batch, CellComplexData):
+        return batch.other_features["y"]
+    elif isinstance(batch, Data):
+        return batch.y
+    else:
+        raise ValueError(f"Unsupported data type: {type(batch)}.")
+
+
 class BaseLightningModule(L.LightningModule):
+    """
+    We always require that the y values are in the other_features dictionary of the input data for CellComplexData
+    instances. For Data instances, the y values are expected to be in the y attribute.
+    """
     def __init__(self, model: BaseModel, task_modality: TaskModality, learning_rate: float = 1e-3):
         super().__init__()
         self.model = model
@@ -45,28 +60,13 @@ class BaseLightningModule(L.LightningModule):
     def forward(self, x: CellComplexData | SimplicialComplexData | Data) -> Float[torch.Tensor, "..."]:
         return self.model(x)
 
-    def training_step(self, batch, batch_idx):
-        x, y = batch
-        y_hat = self(x)
+    def training_step(self, batch: CellComplexData | SimplicialComplexData | Data, batch_idx: int):
+        y_hat = self(batch)
+        y = get_y(batch)
         loss = self.loss_fn(y_hat, y)
-        self.log("train_loss", loss)
+        # TODO: Here. Por aquí
         return loss
 
-    def validation_step(self, batch, batch_idx):
-        x, y = batch
-        y_hat = self(x)
-        loss = self.loss_fn(y_hat, y)
-        self.log("val_loss", loss)
-        self.metric(y_hat, y)
-        self.log(f"val_{self.metric.__class__.__name__.lower()}", self.metric)
-
-    def test_step(self, batch, batch_idx):
-        x, y = batch
-        y_hat = self(x)
-        loss = self.loss_fn(y_hat, y)
-        self.log("test_loss", loss)
-        self.metric(y_hat, y)
-        self.log(f"test_{self.metric.__class__.__name__.lower()}", self.metric)
-
-    def configure_optimizers(self):
-        return torch.optim.Adam(self.parameters(), lr=self.learning_rate)
+    def transfer_batch_to_device(self, batch: CellComplexData | SimplicialComplexData | Data,
+                                 device: torch.device, dataloader_idx: int) -> Any:
+        return batch.to(device)
