@@ -76,7 +76,7 @@ class CellularTransformer(BaseModel):
                  dropout_final_mlp: float = 0.0,
                  dropout_input_projections: float = 0.0,
                  num_hidden_layers_last_mlp: int = 2,
-                 bias: bool = True,
+                 use_bias: bool = True,
                  initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
                  input_preprocessing_type: dict[int, InputPreprocessing] | InputPreprocessing =
                  InputPreprocessing.CONCATENATION_POSITIONAL_ENCODINGS,
@@ -109,7 +109,8 @@ class CellularTransformer(BaseModel):
                              in [PositionalEncodingsType.HODGE_LAPLACIAN_EIGENVECTORS,
                                  PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS])
         self.input_dropout_layers = nn.ModuleList([nn.Dropout(dropout_input_projections) for _ in input_sizes.keys()])
-        # TODO: here -> add the transformer layers
+        # TODO: here -> add the transformer layers. Recuerda. Hay CellularPointCloudAttentionLayer para el caso en el
+        # que se olviden las dimensiones y CellularTransformerLayer donde no olvidamos nada.
 
     def forward_cell_complex(self, x: CellComplexData) -> Float[torch.Tensor, "..."]:
         pass
