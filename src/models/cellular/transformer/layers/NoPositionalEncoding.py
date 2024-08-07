@@ -1,5 +1,3 @@
-from functools import partial
-
 import torch
 import torch.nn as nn
 from jaxtyping import Float
@@ -10,10 +8,10 @@ from models.cellular.transformer.layers.BaseInputPreprocessing import BaseInputP
 
 class NoPositionalEncoding(BaseInputPreprocessing):
     def __init__(
-        self,
-        dim_features: int,
-        hidden_dim: int,
-        initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
+            self,
+            dim_features: int,
+            hidden_dim: int,
+            initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
     ):
         super().__init__()
         self.linear_features = nn.Linear(dim_features, hidden_dim)

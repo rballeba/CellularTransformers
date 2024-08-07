@@ -10,11 +10,11 @@ from models.cellular.transformer.layers.BaseInputPreprocessing import BaseInputP
 
 class SumPositionalEncoding(BaseInputPreprocessing):
     def __init__(
-        self,
-        dim_features: int,
-        dim_positional_encoding: int,
-        hidden_dim: int,
-        initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
+            self,
+            dim_features: int,
+            dim_positional_encoding: int,
+            hidden_dim: int,
+            initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
     ):
         super().__init__()
         self.linear_features = nn.Linear(dim_features, hidden_dim)

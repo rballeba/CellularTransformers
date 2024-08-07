@@ -1,13 +1,11 @@
+from abc import ABC, abstractmethod
+from enum import Enum
 from typing import final, Optional
 
 import torch
 from jaxtyping import Int
-
 from torch.utils.data import Dataset
-from abc import ABC, abstractmethod
-
 from torch_geometric.data import Data
-from enum import Enum
 
 from datasets.DataTypes import CellComplexData, SimplicialComplexData
 

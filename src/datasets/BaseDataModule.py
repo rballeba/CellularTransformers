@@ -12,6 +12,7 @@ class BaseDataModule(LightningDataModule):
     the specific modality of the dataset (see DataModality in BaseDataset.py) and the batch size. In this way,
     the DataModule is agnostic to the data modality and can be used in all the experiments.
     """
+
     def __init__(self, dataset: BaseDataset, batch_size: int):
         super().__init__()
         self.dataset = dataset

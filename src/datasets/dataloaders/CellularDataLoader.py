@@ -20,7 +20,7 @@ class CellularDataLoader(DataLoader):
 
 
 def collate_signals(batch: Sequence[CellComplexData]) -> tuple[dict[int, Float[torch.Tensor, "..."]],
-                                                               dict[int, Int[torch.Tensor, "..."]]]:
+dict[int, Int[torch.Tensor, "..."]]]:
     all_signals_keys = set([key for example in batch for key in example.signals])
     signals = dict()
     signals_belonging = dict()
@@ -64,7 +64,7 @@ def collate_other_features(batch: Sequence[CellComplexData]) -> dict[Any, Float[
 
 
 def collate_neighborhood_matrices(batch: Sequence[CellComplexData]) -> dict[NeighborhoodMatrixType,
-                                                                            scipy.sparse.spmatrix | SparseMatrix]:
+scipy.sparse.spmatrix | SparseMatrix]:
     all_neighborhood_matrices_keys = set(
         [
             key

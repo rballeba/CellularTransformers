@@ -1,10 +1,10 @@
 from enum import Enum
 from functools import partial
 from typing import Any, Callable
-import torch.nn.functional as F
 
 import lightning as L
 import torch
+import torch.nn.functional as F
 from jaxtyping import Float
 from lightning.pytorch.utilities.types import STEP_OUTPUT, OptimizerLRScheduler
 from torch_geometric.data import Batch
@@ -146,5 +146,3 @@ class BaseTrainingModule(L.LightningModule):
         interval = "step" if self.scheduler_step else "epoch"
         lr_scheduler_config = {"scheduler": scheduler, "interval": interval}
         return {"optimizer": optimizer, "lr_scheduler": lr_scheduler_config}
-
-

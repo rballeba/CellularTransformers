@@ -2,8 +2,8 @@ from abc import ABC, abstractmethod
 from typing import final
 
 import torch
-from torch import nn
 from jaxtyping import Float
+from torch import nn
 from torch_geometric.data import Data
 
 from datasets.BaseDataset import DataModality
@@ -26,6 +26,7 @@ class BaseModel(nn.Module, ABC):
     the other two raise a NotImplementedError. The forward method is implemented to call the correct forward method
     based on the dataset modality. The forward method should not be overwritten by the inheriting classes.
     """
+
     def __init__(self, dataset_modality: DataModality):
         super().__init__()
         self.dataset_modality = dataset_modality
