@@ -24,7 +24,7 @@ class NeighborhoodMatrixType:
 
 @dataclass
 class CellComplexData:
-    signals: dict[int, torch.Tensor]
+    signals: dict[int, Float[torch.Tensor, "..."]]
     neighborhood_matrices: None | dict[NeighborhoodMatrixType, scipy.sparse.spmatrix | SparseMatrix] = None
     other_features: None | dict[Any, Float[torch.Tensor, '...']] = None
     batch_size: int = 1

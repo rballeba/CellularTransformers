@@ -68,7 +68,7 @@ def get_y(batch: CellComplexData | SimplicialComplexData | Batch) -> Float[torch
         raise ValueError(f"Unsupported data type: {type(batch)}.")
 
 
-class BaseLightningModule(L.LightningModule):
+class BaseTrainingModule(L.LightningModule):
     """
     We always require that the y values are in the other_features dictionary of the input data for CellComplexData
     instances. For Data instances, the y values are expected to be in the y attribute.

@@ -1,6 +1,68 @@
 from dataclasses import dataclass
 
-import yaml
+from models.BaseModel import BaseModel
+
+
+@dataclass
+class ExperimentConfig:
+    """
+    Configuration for an individual experiment. It includes:
+     - model_config: ModelConfig containing the model and the parameters to be passed to it
+                     for the current experiment.
+    - dataset_config: DatasetConfig containing the dataset and the parameters to be passed to it
+                      for the current experiment.
+    - optimizer_config: OptimizerConfig containing the optimizer and the parameters to be passed to it
+                        for the current experiment.
+    - scheduler_config: SchedulerConfig containing the scheduler and the parameters to be passed to it
+                        for the current experiment.
+    - batch_size: int The batch size to be used for the current experiment. The same batch size will be used for
+                      training, validation, and testing.
+    - max_epochs: int The maximum number of epochs to be used for the current experiment.
+    - random_seed: int The random seed to be used for the current experiment.
+    """
+    model_config: "ModelConfig"
+    dataset_config: "DatasetConfig"
+    optimizer_config: "OptimizerConfig"
+    scheduler_config: "SchedulerConfig"
+    batch_size: int
+    max_epochs: int
+    random_seed: int
+
+
+@dataclass
+class DatasetConfig:
+    """
+    Configuration for the dataset. class_path is the Dataset class, and init_args are the arguments to be passed to the
+    dataset.
+    """
+    class_path: str
+    init_args: dict
+
+    def build_dataset(self):
+        """
+        Builds the dataset using the class_path and init_args.
+        :return: Dataset A dataset instance.
+        """
+        dataset = eval(self.class_path)(**self.init_args)
+        return dataset
+
+
+@dataclass
+class ModelConfig:
+    """
+    Configuration for the model. class_path is the Model class, and init_args are the arguments to be passed to the
+    model.
+    """
+    class_path: str
+    init_args: dict
+
+    def build_model(self) -> BaseModel:
+        """
+        Builds the model using the class_path and init_args.
+        :return: BaseModel A model instance.
+        """
+        model = eval(self.class_path)(**self.init_args)
+        return model
 
 
 @dataclass
@@ -13,12 +75,6 @@ class SchedulerConfig:
     step: bool
     init_args: dict
 
-    @classmethod
-    def from_yaml(cls, yaml_file: str) -> "SchedulerConfig":
-        with open(yaml_file, "r") as file:
-            config = yaml.safe_load(file)
-        return cls(**config)
-
 
 @dataclass
 class OptimizerConfig:
@@ -28,9 +84,3 @@ class OptimizerConfig:
     """
     class_path: str
     init_args: dict
-
-    @classmethod
-    def from_yaml(cls, yaml_file: str) -> "OptimizerConfig":
-        with open(yaml_file, "r") as file:
-            config = yaml.safe_load(file)
-        return cls(**config)

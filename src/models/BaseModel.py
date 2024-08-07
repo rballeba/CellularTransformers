@@ -26,7 +26,7 @@ class BaseModel(nn.Module, ABC):
     the other two raise a NotImplementedError. The forward method is implemented to call the correct forward method
     based on the dataset modality. The forward method should not be overwritten by the inheriting classes.
     """
-    def __init__(self, dataset_modality):
+    def __init__(self, dataset_modality: DataModality):
         super().__init__()
         self.dataset_modality = dataset_modality
 
