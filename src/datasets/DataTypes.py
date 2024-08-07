@@ -7,7 +7,7 @@ import torch
 from dgl.sparse import SparseMatrix
 from jaxtyping import Float
 
-from utils import scipy_sparse_matrix_to_dgl_sparse
+from utils import scipy_sparse_matrix_to_dgl_sparse, dict_of_tensors_to_device, list_of_tensors_to_device
 
 
 class NeighborhoodType(Enum):
@@ -22,11 +22,23 @@ class NeighborhoodMatrixType:
     dimension: int
 
 
+def _other_features_to_device(feature: torch.Tensor | list[torch.Tensor] | dict[Any, torch.Tensor],
+                              device: torch.device) -> torch.Tensor | list[torch.Tensor] | dict[Any, torch.Tensor]:
+    if isinstance(feature, torch.Tensor):
+        return feature.to(device)
+    elif isinstance(feature, list):
+        return list_of_tensors_to_device(feature, device)
+    else:
+        return dict_of_tensors_to_device(feature, device)
+
+
 @dataclass
 class CellComplexData:
     signals: dict[int, Float[torch.Tensor, "..."]]
     neighborhood_matrices: None | dict[NeighborhoodMatrixType, scipy.sparse.spmatrix | SparseMatrix] = None
-    other_features: None | dict[Any, Float[torch.Tensor, '...']] = None
+    other_features: None | dict[Any, Float[torch.Tensor, '...'] |
+                                     dict[Any, Float[torch.Tensor, '...']] |
+                                     list[Float[torch.Tensor, '...']]] = None
     batch_size: int = 1
     _dim = None
 
@@ -53,7 +65,8 @@ class CellComplexData:
             }
         else:
             neighborhood_matrices = None
-        other_features = {key: value.to(device) for key, value in self.other_features.items()} \
+        other_features = {key: _other_features_to_device(value, device)
+                          for key, value in self.other_features.items()} \
             if self.other_features else None
         return CellComplexData(signals=signals, neighborhood_matrices=neighborhood_matrices,
                                other_features=other_features, batch_size=self.batch_size)

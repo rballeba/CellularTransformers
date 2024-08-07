@@ -5,7 +5,7 @@ from jaxtyping import Float
 from torch import nn
 
 from models.WeightInitialization import WeightInitialization, get_initialization_function
-from models.cellular.transformer.layers.BaseInputPreprocessing import BaseInputPreprocessing
+from models.cellular.transformer.layers.input_preprocessing.BaseInputPreprocessing import BaseInputPreprocessing
 
 
 class ConcatenationPositionalEncoding(BaseInputPreprocessing):
