@@ -102,8 +102,8 @@ class SparseMultiHeadAttention(nn.Module):
         handles the batch mask as well, and we ignore any batch_mask passed.
         :param h_source: Source signals. Shape (n_source, dh, nh), dh = head_dim, nh = num_heads
         :param h_target: Target signals. Shape (n_target, dh, nh), dh = head_dim, nh = num_heads
-        :param batch_mask: Mask to allow only attention between signals of the same batch. Shape (n_source, n_target)
-        :param attention_mask: Mask to bias the attention coefficients. Shape (n_source, n_target)
+        :param batch_mask: Mask to allow only attention between signals of the same batch. Shape (n_target, n_source)
+        :param attention_mask: Mask to bias the attention coefficients. Shape (n_target, n_source)
         :return: Attention output. Shape (n_target, dh, nh), dh = head_dim, nh = num_heads
         """
         n_source = h_source.shape[0]
