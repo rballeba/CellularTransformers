@@ -78,25 +78,36 @@ class CellularTransformer(BaseModel):
                  num_hidden_layers_last_mlp: int = 2,
                  bias: bool = True,
                  initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
-                 input_preprocessing_type: dict[
-                                               int, InputPreprocessing] | InputPreprocessing = InputPreprocessing.CONCATENATION_POSITIONAL_ENCODINGS,
+                 input_preprocessing_type: dict[int, InputPreprocessing] | InputPreprocessing =
+                 InputPreprocessing.CONCATENATION_POSITIONAL_ENCODINGS,
                  layer_tensor_diagrams: Optional[list[TensorDiagram, ...] | TensorDiagram] = None,
-                 positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
+                 forget_dimensions: bool = False,  # If True, layer_tensor_diagrams must be None and attention
+                 # is performed with cells as points in a point cloud, forgetting the dimensions.
+                 positional_encoding_type: PositionalEncodingsType =
+                 PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
                  readout: Readout = Readout.GLOBAL_ADD_POOLING,
                  ):
         super().__init__(dataset_modality=DataModality.CELL_COMPLEX)
         self.readout = readout
         self.num_layers = num_layers
         self.num_heads = num_heads
-        self.layer_tensor_diagrams = _get_layer_tensor_diagrams(layer_tensor_diagrams, input_sizes, num_layers)
+        # Configuring the attention type. Here, we decide if we drop the hierarchical structure of the cellular complex
+        # to perform attention.
+        self.forget_dimensions = forget_dimensions
+        if self.forget_dimensions and layer_tensor_diagrams is not None:
+            raise ValueError("If forget_dimensions is True, layer_tensor_diagrams must be None.")
+        if self.forget_dimensions:
+            self.layer_tensor_diagrams = None
+        else:
+            self.layer_tensor_diagrams = _get_layer_tensor_diagrams(layer_tensor_diagrams, input_sizes, num_layers)
         # Input preprocessing layers
         self.preproc_layers = _get_input_preprocessing_layers(input_preprocessing_type, input_sizes,
                                                               positional_encodings_dims, hidden_size, initialization)
         # If the positional encodings are of eigenvector type, we randomly flip the sign of the positional encodings
         # each time we forward pass the input with the objective of learning invariance to the sign of the eigenvectors.
         self.flip_sign_pe = (positional_encoding_type
-                          in [PositionalEncodingsType.HODGE_LAPLACIAN_EIGENVECTORS,
-                              PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS])
+                             in [PositionalEncodingsType.HODGE_LAPLACIAN_EIGENVECTORS,
+                                 PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS])
         self.input_dropout_layers = nn.ModuleList([nn.Dropout(dropout_input_projections) for _ in input_sizes.keys()])
         # TODO: here -> add the transformer layers
 

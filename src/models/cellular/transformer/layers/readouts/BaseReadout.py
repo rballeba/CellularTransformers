@@ -11,6 +11,7 @@ class BaseReadout(nn.Module, ABC):
     of the different cells into a common signal for the whole skeleton or for the whole cellular complex, depending
     on the implementation.
     """
+
     @abstractmethod
     def forward(self, x: dict[int, Float[torch.Tensor, "..."], ...], x_belongings: dict[int, list[int]]) \
             -> dict[int, Float[torch.Tensor, "..."], ...] | Float[torch.Tensor, "..."]:

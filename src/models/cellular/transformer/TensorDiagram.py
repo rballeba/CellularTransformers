@@ -24,6 +24,7 @@ class TensorDiagram:
     between dimensions 1 and 2, the second interaction is between dimensions 2 and 3, and the third interaction is
     between dimensions 3 and 3. Note that the dimensions must be non-negative integers.
     """
+
     def __init__(self, tensor_diagram_string_representation: str):
         self.tensor_diagram_string_representation = tensor_diagram_string_representation
         self._interactions = []
@@ -48,5 +49,3 @@ class TensorDiagram:
     @property
     def interactions(self) -> Sequence[Interaction]:
         return self._interactions
-
-

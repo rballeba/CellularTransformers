@@ -1,6 +1,6 @@
 import torch
-from jaxtyping import Float
 import torch_geometric.nn as pyg_nn
+from jaxtyping import Float
 
 from models.cellular.transformer.layers.readouts.BaseReadout import BaseReadout
 
