@@ -1,8 +1,8 @@
 import torch
+import torch.nn.functional as F
 from dgl.sparse import SparseMatrix
 from jaxtyping import Float
 from torch import nn
-import torch.nn.functional as F
 
 from models.WeightInitialization import WeightInitialization, get_initialization_function
 from models.cellular.transformer.layers.attention.MaskType import MaskType
@@ -58,7 +58,8 @@ class PairwiseAttentionLayer(nn.Module):
         # MultiHead Attention
         self.MHA = SparseMultiHeadAttention(
             hidden_size=hidden_size, num_heads=num_heads, use_bias=use_bias,
-            dropout=attention_dropout, attention_mask_type=attention_mask_type
+            dropout=attention_dropout, attention_mask_type=attention_mask_type,
+            initialization=initialization,
         )
         # Feedforward layers used in the pre-norm transformer layer.
         self.FFN1 = nn.Linear(hidden_size, hidden_size * mlp_embedding_dim_multiplier, bias=use_bias)
@@ -77,7 +78,7 @@ class PairwiseAttentionLayer(nn.Module):
                 h_source_normalized: Float[torch.Tensor, "n_source, dh, nh"],
                 h_target_normalized: Float[torch.Tensor, "n_target, dh, nh"],
                 batch_mask: SparseMatrix,
-                attention_mask: SparseMatrix):
+                attention_mask: SparseMatrix) -> Float[torch.Tensor, "n_target, dh, nh"]:
         """
         Performs a pairwise pre-norm transformer layer using batch and attention masks.
         :param h_target: Unnormalized target dim signals. Shape (n_target, dh, nh)

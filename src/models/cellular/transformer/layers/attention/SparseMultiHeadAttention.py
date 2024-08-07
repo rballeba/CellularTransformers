@@ -6,6 +6,7 @@ from dgl.sparse import SparseMatrix
 from jaxtyping import Float
 from torch import nn
 
+from models.WeightInitialization import WeightInitialization, get_initialization_function
 from models.cellular.transformer.layers.attention.MaskType import MaskType
 from utils import generate_repeated_sparse_matrix
 
@@ -34,6 +35,7 @@ class SparseMultiHeadAttention(nn.Module):
                  use_bias: bool = True,
                  dropout: float = 0.0,
                  attention_mask_type: MaskType = MaskType.NO_MASK,
+                 initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
                  ):
         super().__init__()
         # Parameters of the MultiHeadAttention
@@ -54,13 +56,16 @@ class SparseMultiHeadAttention(nn.Module):
         if self.attention_mask_type == MaskType.SUM:
             self.bias_importance = nn.Parameter(torch.tensor(0.0))
 
+        # Initialization
+        self.initialization = initialization
         self.reset_parameters()
 
     def reset_parameters(self, gain: float = 0.7071):
-        nn.init.xavier_uniform_(self.q_proj.weight, gain)
-        nn.init.xavier_uniform_(self.k_proj.weight, gain)
-        nn.init.xavier_uniform_(self.v_proj.weight, gain)
-        nn.init.xavier_uniform_(self.out_proj.weight, gain)
+        init_fn = get_initialization_function(self.initialization, gain)
+        init_fn(self.q_proj.weight, gain)
+        init_fn(self.k_proj.weight, gain)
+        init_fn(self.v_proj.weight, gain)
+        init_fn(self.out_proj.weight, gain)
 
     def apply_dropout_to_attention_coefficients(self, attention_coefficients: SparseMatrix) -> SparseMatrix:
         """
@@ -83,7 +88,7 @@ class SparseMultiHeadAttention(nn.Module):
     def forward(self, h_source: Float[torch.Tensor, "n_source, dh, nh"],
                 h_target: Float[torch.Tensor, "n_target, dh, nh"],
                 batch_mask: Optional[SparseMatrix] = None,
-                attention_mask: Optional[SparseMatrix] = None):
+                attention_mask: Optional[SparseMatrix] = None) -> Float[torch.Tensor, "n_target, dh, nh"]:
         """
         Performs multi-head attention with sparse masks for batches and attention.
         Batch mask is used to allow only attention between signals of the same batch.
