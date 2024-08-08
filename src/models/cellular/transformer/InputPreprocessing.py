@@ -35,6 +35,10 @@ def generate_input_preprocessing_layer(input_preprocessing_type: InputPreprocess
     input_preproccesing_layer_class = get_input_preprocessing_layer(input_preprocessing_type)
     if input_preprocessing_type == InputPreprocessing.NO_POSITIONAL_ENCODINGS:
         return input_preproccesing_layer_class(dim_features=dim_features,
+                                               hidden_dim=hidden_dim,
+                                               initialization=initialization)
+    else:
+        return input_preproccesing_layer_class(dim_features=dim_features,
                                                dim_positional_encoding=dim_positional_encoding,
                                                hidden_dim=hidden_dim,
                                                initialization=initialization)

@@ -2,6 +2,7 @@ import itertools
 from typing import Optional
 
 import torch
+from dgl.sparse import SparseMatrix
 from jaxtyping import Float
 from torch import nn
 from torch_geometric.data import Data
@@ -10,10 +11,13 @@ from datasets.BaseDataset import DataModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData
 from datasets.positional_encodings.PositionalEncodings import PositionalEncodingsType
 from models.BaseModel import BaseModel
+from models.MLP import BottleneckMLP
 from models.WeightInitialization import WeightInitialization
 from models.cellular.transformer.InputPreprocessing import InputPreprocessing, generate_input_preprocessing_layer
 from models.cellular.transformer.Readout import Readout
-from models.cellular.transformer.TensorDiagram import TensorDiagram
+from models.cellular.transformer.TensorDiagram import TensorDiagram, Interaction
+from models.cellular.transformer.layers.attention.HierarchicalAttentionLayer import HierarchicalAttentionLayer
+from models.cellular.transformer.layers.attention.PointCloudAttentionLayer import PointCloudAttentionLayer
 
 
 # TODO: Make a builder that creates the transformer from the model config
@@ -91,6 +95,10 @@ class CellularTransformer(BaseModel):
         self.readout = readout
         self.num_layers = num_layers
         self.num_heads = num_heads
+        self.positional_encoding_type = positional_encoding_type
+        self.input_preprocessing_type = input_preprocessing_type
+        self.dropout_attention = dropout_attention
+        self.use_bias = use_bias
         # Configuring the attention type. Here, we decide if we drop the hierarchical structure of the cellular complex
         # to perform attention.
         self.forget_dimensions = forget_dimensions
@@ -109,10 +117,115 @@ class CellularTransformer(BaseModel):
                              in [PositionalEncodingsType.HODGE_LAPLACIAN_EIGENVECTORS,
                                  PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS])
         self.input_dropout_layers = nn.ModuleList([nn.Dropout(dropout_input_projections) for _ in input_sizes.keys()])
-        # TODO: here -> add the transformer layers. Recuerda. Hay CellularPointCloudAttentionLayer para el caso en el
-        # que se olviden las dimensiones y CellularTransformerLayer donde no olvidamos nada.
+        # Attention layers
+        self.attention_layers = self.get_attention_layers()
+        # Final MLP block
+        self.predictor = BottleneckMLP(in_features=hidden_size,
+                                       out_features=out_sizes,
+                                       num_hidden_layers=num_hidden_layers_last_mlp,
+                                       dropout=dropout_final_mlp)
+        # TODO: Add Readout
+
+    def get_attention_layers(self) -> nn.ModuleList:
+        """
+        Returns the attention layers of the transformer. If forget_dimensions is True, the attention is performed
+        considering the cells as points in a point cloud, forgetting the dimensions. If forget_dimensions is False,
+        the attention is performed considering the hierarchical structure of the cellular complex.
+        These two mechanisms are implemented by the attention layers PointCloudAttentionLayer and
+        HierarchicalAttentionLayer, respectively.
+        :return: ModuleList containing self.num_layers attention layers of the requested type according to
+        self.forget_dimensions.
+        """
+        if self.forget_dimensions:
+            return nn.ModuleList([
+                PointCloudAttentionLayer(hidden_size=self.hidden_size,
+                                         num_heads=self.num_heads,
+                                         use_bias=self.use_bias,
+                                         dropout=self.dropout_attention,
+                                         initialization=self.initialization)
+                for _ in range(self.num_layers)
+            ])
+        else:
+            return nn.ModuleList([
+                HierarchicalAttentionLayer(hidden_size=self.hidden_size,
+                                           num_heads=self.num_heads,
+                                           use_bias=self.use_bias,
+                                           dropout=self.dropout_attention,
+                                           initialization=self.initialization,
+                                           tensor_diagram=self.layer_tensor_diagrams[layer_idx])
+                for layer_idx in range(self.num_layers)
+            ])
+
+    def apply_random_sign_flip_if_needed(self, positional_encodings: dict[int, Float[torch.Tensor, "..."]]) \
+            -> dict[int, Float[torch.Tensor, "..."]]:
+        with torch.no_grad():
+            if self.training and self.flip_sign_pe:
+                # We apply a random flip of the sign of the positional encodings only if we are training AND it is
+                # needed by the nature of the positional encodings. This is indicated by the variable self.flip_sign_pe.
+                updated_positional_encodings = dict()
+                for dim in positional_encodings:
+                    pe_dim = positional_encodings[dim]
+                    rand_sign = 2 * (torch.rand(pe_dim.shape[0], 1, device=pe_dim.device) > 0.5).float() - 1.0
+                    pe_dim_updated = rand_sign * pe_dim
+                    updated_positional_encodings[dim] = pe_dim_updated
+                return updated_positional_encodings
+            else:
+                return positional_encodings
+
+    def get_attention_matrices(self, x: CellComplexData) -> dict[Interaction, SparseMatrix]:
+        # TODO
+        pass
+
+    def get_batch_matrices(self, x: CellComplexData) -> dict[Interaction, SparseMatrix]:
+        # TODO
+        pass
+
+    def forward_point_cloud_attention(self, h: dict[int, Float[torch.Tensor, "..."]],
+                                      batch_matrices: dict[Interaction, SparseMatrix],
+                                      attention_matrices: dict[Interaction, SparseMatrix]) \
+            -> dict[int, Float[torch.Tensor, "..."]]:
+        joint_batch_matrix, joint_attention_matrix = PointCloudAttentionLayer.get_joint_batch_and_attention_matrices(
+            batch_masks=batch_matrices, attention_masks=attention_matrices)
+        h_joint = PointCloudAttentionLayer.get_joint_signals(h)
+        for layer_idx in range(self.num_layers):
+            h_joint = self.attention_layers[layer_idx](h_joint, joint_batch_matrix, joint_attention_matrix)
+        h_updated = PointCloudAttentionLayer.disentangle_signals(h_joint)
+        return h_updated
+
+    def forward_hierarchical_attention(self, h: dict[int, Float[torch.Tensor, "..."]],
+                                       batch_matrices: dict[Interaction, SparseMatrix],
+                                       attention_matrices: dict[Interaction, SparseMatrix]) \
+            -> dict[int, Float[torch.Tensor, "..."]]:
+        for layer_idx in range(self.num_layers):
+            h = self.attention_layers[layer_idx](h, batch_matrices, attention_matrices)
+        return h
 
     def forward_cell_complex(self, x: CellComplexData) -> Float[torch.Tensor, "..."]:
+        # h will contain the updated signals at each step.
+        h = dict()
+        # First we get the positional encodings and apply a random flip of the sign if needed.
+        if self.input_preprocessing_type == InputPreprocessing.NO_POSITIONAL_ENCODINGS:
+            positional_encodings = None
+        else:
+            positional_encodings = x.other_features["positional_encodings"]
+            positional_encodings = self.apply_random_sign_flip_if_needed(positional_encodings)
+        # Get attention matrices
+        attention_matrices = self.get_attention_matrices(x)
+        # Get batch matrices
+        batch_matrices = self.get_batch_matrices(x)
+        # TODO: Implement the computation of the attention matrices and batch matrices
+        # Apply input preprocessing
+        for dim in x.signals:
+            pe_dim = None if self.input_preprocessing_type == InputPreprocessing.NO_POSITIONAL_ENCODINGS else \
+                positional_encodings[dim]
+            h[dim] = self.preproc_layers[dim](x.signals[dim], pe_dim)
+            h[dim] = self.input_dropout_layers[dim](x.signals[dim])
+        # Apply the attention layers.
+        if self.forget_dimensions:
+            h = self.forward_point_cloud_attention(h, batch_matrices, attention_matrices)
+        else:
+            h = self.forward_hierarchical_attention(h, batch_matrices, attention_matrices)
+        # Perform predictions and readout
         pass
 
     def forward_simplicial_complex(self, x: SimplicialComplexData) -> Float[torch.Tensor, "..."]:
