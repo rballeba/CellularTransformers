@@ -115,4 +115,9 @@ class PointCloudAttentionLayer(nn.Module):
         n_samples = {dim: reference_disentangled_x[dim].shape[0] for dim in dims}
         # We disentangle the signals by splitting the tensor x into the signals of the different dimensions.
         disentangled_x = dict()
-        # TODO: Por aquí
+        start = 0
+        for dim in dims:
+            n_samples_dim = n_samples[dim]
+            disentangled_x[dim] = x[start:start + n_samples_dim]
+            start += n_samples_dim
+        return disentangled_x
