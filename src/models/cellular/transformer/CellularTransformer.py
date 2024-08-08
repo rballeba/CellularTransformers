@@ -105,9 +105,9 @@ class CellularTransformer(BaseModel):
         if self.forget_dimensions and layer_tensor_diagrams is not None:
             raise ValueError("If forget_dimensions is True, layer_tensor_diagrams must be None.")
         if self.forget_dimensions:
-            self.layer_tensor_diagrams = None
-        else:
-            self.layer_tensor_diagrams = _get_layer_tensor_diagrams(layer_tensor_diagrams, input_sizes, num_layers)
+            layer_tensor_diagrams = None  # We use a fully connected tensor diagram, that is generated when
+            # layer tensor diagrams is None.
+        self.layer_tensor_diagrams = _get_layer_tensor_diagrams(layer_tensor_diagrams, input_sizes, num_layers)
         # Input preprocessing layers
         self.preproc_layers = _get_input_preprocessing_layers(input_preprocessing_type, input_sizes,
                                                               positional_encodings_dims, hidden_size, initialization)
@@ -184,12 +184,14 @@ class CellularTransformer(BaseModel):
                                       batch_matrices: dict[Interaction, SparseMatrix],
                                       attention_matrices: dict[Interaction, SparseMatrix]) \
             -> dict[int, Float[torch.Tensor, "..."]]:
-        joint_batch_matrix, joint_attention_matrix = PointCloudAttentionLayer.get_joint_batch_and_attention_matrices(
-            batch_masks=batch_matrices, attention_masks=attention_matrices)
-        h_joint = PointCloudAttentionLayer.get_joint_signals(h)
+        (h_joint,
+         joint_batch_matrix,
+         joint_attention_matrix) = PointCloudAttentionLayer.get_joint_signals_and_batch_and_attention_matrices(
+            x=h, batch_masks=batch_matrices, attention_masks=attention_matrices)
         for layer_idx in range(self.num_layers):
             h_joint = self.attention_layers[layer_idx](h_joint, joint_batch_matrix, joint_attention_matrix)
-        h_updated = PointCloudAttentionLayer.disentangle_signals(h_joint)
+        h_updated = PointCloudAttentionLayer.disentangle_signals(reference_disentangled_x=h,
+                                                                 x=h_joint)
         return h_updated
 
     def forward_hierarchical_attention(self, h: dict[int, Float[torch.Tensor, "..."]],

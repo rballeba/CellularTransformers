@@ -1,5 +1,8 @@
+from itertools import product
+
 import torch
 from dgl.sparse import SparseMatrix
+import dgl.sparse as dglsp
 from jaxtyping import Float
 from torch import nn
 
@@ -51,15 +54,66 @@ class PointCloudAttentionLayer(nn.Module):
                                     attention_mask=attention_mask)
 
     @staticmethod
-    def get_joint_batch_and_attention_matrices(batch_masks: dict[Interaction, SparseMatrix],
-                                               attention_masks: dict[Interaction, SparseMatrix]) \
-            -> tuple[SparseMatrix, SparseMatrix]:
-        pass # TODO: Implement
+    def _get_joint_mask(masks: dict[Interaction, SparseMatrix],
+                        dims: list[int],
+                        n_samples: dict[int, int]) -> SparseMatrix:
+        # We iterate over all the pairs of dimensions to get the joint batch mask.
+        indices_to_concat = []
+        values_to_concat = []
+        for i, j in list(product(dims, repeat=2)):
+            # For each interaction, we generate a submatrix of the complete batch masks by translating the coefficients
+            # to its corresponding part.
+            interaction = Interaction(i, j)
+            batch_mask = masks[interaction]
+            bm_indices = batch_mask.indices()
+            bm_values = batch_mask.values()
+            # We translate the indices to the corresponding part of the complete batch mask.
+            indices = torch.stack([bm_indices[0] + sum(n_samples[d] for d in dims[:i]),
+                                   bm_indices[1] + sum(n_samples[d] for d in dims[:j])], dim=0)
+            indices_to_concat.append(indices)
+            values_to_concat.append(bm_values)
+        # Concatenate indices and values to generate the sparse matrix
+        indices = torch.cat(indices_to_concat, dim=1)
+        values = torch.cat(values_to_concat, dim=0)
+        total_samples = sum(n_samples.values())
+        return dglsp.spmatrix(indices, values, shape=(total_samples, total_samples))
 
     @staticmethod
-    def get_joint_signals(x: dict[int, Float[torch.Tensor, "..."]]) -> Float[torch.Tensor, "..."]:
-        pass # TODO: Implement
+    def get_joint_signals_and_batch_and_attention_matrices(x: dict[int, Float[torch.Tensor, "..."]],
+                                                           batch_masks: dict[Interaction, SparseMatrix],
+                                                           attention_masks: dict[Interaction, SparseMatrix]) \
+            -> tuple[Float[torch.Tensor, "..."], SparseMatrix, SparseMatrix]:
+        # First, we get dimensions that we will concatenate from x
+        dims = list(x.keys())
+        n_samples = {dim: x[dim].shape[0] for dim in dims}
+        # We concatenate the signals in the order given by dims. We assume that the signals of dim dims[i] have shape
+        # [n_samples[i], hidden_size] and we concatenate them along the first dimension to have a tensor of shape
+        # [n_samples_[0] + n_samples[1], + ... + n_samples[n], hidden_size], where n_sample[i] represents
+        # x[dim].shape[0] that is, the number of signals of dimension dims[i].
+        x_concatenated = torch.cat([x[dim] for dim in dims], dim=0)
+        # Now we get the attention and batch masks for the concatenated signals.
+        batch_mask = PointCloudAttentionLayer._get_joint_mask(batch_masks, dims, n_samples)
+        attention_mask = PointCloudAttentionLayer._get_joint_mask(attention_masks, dims, n_samples)
+        return x_concatenated, batch_mask, attention_mask
 
     @staticmethod
-    def disentangle_signals(x: Float[torch.Tensor, "..."]) -> dict[int, Float[torch.Tensor, "..."]]:
-        pass # TODO: Implement
+    def disentangle_signals(reference_disentangled_x: dict[int, Float[torch.Tensor, "..."]],
+                            x: Float[torch.Tensor, "..."]) -> dict[int, Float[torch.Tensor, "..."]]:
+        """
+        Disentangles the signals of the concatenated tensor x into signals arranged as reference_disentangled_x.
+        It is assumed that x was first obtained by calling the method
+        get_joint_signals_and_batch_and_attention_matrices with x equal to reference_disentangled_x.
+        :param reference_disentangled_x: Dictionary of signals with the structure that the disentangled x should follow.
+        :param x: Entangled signals. May be processed or not after using
+        get_joint_signals_and_batch_and_attention_matrices
+        :return: Dictionary of disentangled signals.
+        """
+        # First, we get dimensions that we will use to disentangle x. As keys() returns a stable view, this means
+        # that when converting keys() to list we obtain the same list as the one we obtained in
+        # get_joint_signals_and_batch_and_attention_matrices when we first entangled reference_disentangled_x
+        dims = list(reference_disentangled_x.keys())
+        n_samples = {dim: reference_disentangled_x[dim].shape[0] for dim in dims}
+        # We disentangle the signals by splitting the tensor x into the signals of the different dimensions.
+        disentangled_x = dict()
+        # TODO: Por aquí
+
