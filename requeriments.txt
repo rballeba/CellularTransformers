@@ -1,11 +1,13 @@
 scipy==1.14.0
 # First we install torch, that is the base of the project.
 --extra-index-url https://download.pytorch.org/whl/cu121
-torch==2.3.1
+torch==2.3.0
 # Then, we install dgl and torch geometric. We use them to process
 # the graph data and sparse operations.
 --find-links https://data.dgl.ai/wheels/torch-2.3/cu121/repo.html
 dgl==2.3.0
+# Pydantic for dgl
+pydantic==2.8.2
 --find-links https://data.pyg.org/whl/torch-2.3.0+cu121.html
 torch_geometric
 pyg_lib

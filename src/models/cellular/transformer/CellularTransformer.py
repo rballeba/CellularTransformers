@@ -6,21 +6,58 @@ from dgl.sparse import SparseMatrix
 from jaxtyping import Float
 from torch import nn
 from torch_geometric.data import Data
+import dgl.sparse as dglsp
 
 from datasets.BaseDataset import DataModality
-from datasets.DataTypes import SimplicialComplexData, CellComplexData
+from datasets.DataTypes import SimplicialComplexData, CellComplexData, NeighborhoodMatrixType, NeighborhoodType
 from datasets.positional_encodings.PositionalEncodings import PositionalEncodingsType
 from models.BaseModel import BaseModel
 from models.MLP import BottleneckMLP
 from models.WeightInitialization import WeightInitialization
 from models.cellular.transformer.InputPreprocessing import InputPreprocessing, generate_input_preprocessing_layer
-from models.cellular.transformer.Readout import Readout
+from models.cellular.transformer.Readout import Readout, get_readout_layer
 from models.cellular.transformer.TensorDiagram import TensorDiagram, Interaction
 from models.cellular.transformer.layers.attention.HierarchicalAttentionLayer import HierarchicalAttentionLayer
 from models.cellular.transformer.layers.attention.PointCloudAttentionLayer import PointCloudAttentionLayer
 
 
 # TODO: Make a builder that creates the transformer from the model config
+
+def _get_batch_mask(x: CellComplexData, interaction: Interaction):
+    target_belongings = x.other_features["signals_belonging"][interaction.out_dim]
+    source_belongings = x.other_features["signals_belonging"][interaction.in_dim]
+    batch_mask_dense = (target_belongings.unsqueeze(1) == source_belongings).to_sparse()
+    batch_mask = dglsp.spmatrix(batch_mask_dense.indices().to(target_belongings.device),
+                                batch_mask_dense.shape)
+    return batch_mask
+
+
+def _get_attention_mask(x: CellComplexData, interaction: Interaction):
+    # Let i, j be the input and output dimensions of the interaction. Five possibilities possibilities:
+    # 1. i = j: The attention mask is given by adjacency if i=j=0, and by coadjacency if i=j>0.
+    # 2. i = j-1: The attention mask is given by the transpose of the incidence matrix from j to i.
+    # 3. i = j+1: The attention mask is given by the incidence matrix from i to j.
+    # 4. |i-j| > 1: The attention matrix is the zero matrix.
+    if interaction.in_dim == interaction.out_dim:
+        if interaction.in_dim == 0:
+            neighborhood_type = NeighborhoodMatrixType(type=NeighborhoodType.ADJACENCY, dimension=0)
+            attention_masks = x.neighborhood_matrices[neighborhood_type]
+        else:
+            neighborhood_type = NeighborhoodMatrixType(type=NeighborhoodType.COADJACENCY, dimension=interaction.in_dim)
+            attention_masks = x.neighborhood_matrices[neighborhood_type]
+    elif interaction.in_dim == interaction.out_dim - 1:
+        neighborhood_type = NeighborhoodMatrixType(type=NeighborhoodType.BOUNDARY, dimension=interaction.out_dim)
+        attention_masks = x.neighborhood_matrices[neighborhood_type].transpose()
+    elif interaction.in_dim == interaction.out_dim + 1:
+        neighborhood_type = NeighborhoodMatrixType(type=NeighborhoodType.BOUNDARY, dimension=interaction.in_dim)
+        attention_masks = x.neighborhood_matrices[neighborhood_type]
+    else:
+        attention_masks = dglsp.spmatrix(indices=torch.tensor([[0], [0]]).to(x.signals[0].device),
+                                         val=torch.tensor([0.0]).to(x.signals[0].device),
+                                         shape=(x.signals[interaction.out_dim].shape[0],
+                                                x.signals[interaction.in_dim].shape[0]))
+    return attention_masks
+
 
 def _get_layer_tensor_diagrams(tensor_diagram_input: Optional[list[TensorDiagram, ...] | TensorDiagram],
                                input_sizes: dict[int, int],
@@ -119,12 +156,12 @@ class CellularTransformer(BaseModel):
         self.input_dropout_layers = nn.ModuleList([nn.Dropout(dropout_input_projections) for _ in input_sizes.keys()])
         # Attention layers
         self.attention_layers = self.get_attention_layers()
-        # Final MLP block
+        # Final MLP block and readout layer
         self.predictor = BottleneckMLP(in_features=hidden_size,
                                        out_features=out_sizes,
                                        num_hidden_layers=num_hidden_layers_last_mlp,
                                        dropout=dropout_final_mlp)
-        # TODO: Add Readout
+        self.readout_layer = get_readout_layer(readout)
 
     def get_attention_layers(self) -> nn.ModuleList:
         """
@@ -173,12 +210,33 @@ class CellularTransformer(BaseModel):
                 return positional_encodings
 
     def get_attention_matrices(self, x: CellComplexData) -> dict[Interaction, SparseMatrix]:
-        # TODO
-        pass
+        attention_masks = dict()
+        # We iterate over all possible interactions through the whole set of layers.
+        for tensor_diagram in self.layer_tensor_diagrams:
+            for interaction in tensor_diagram.interactions:
+                # We avoid recomputing the attention mask if it has already been computed.
+                if interaction not in attention_masks:
+                    attention_masks[interaction] = _get_attention_mask(x, interaction)
+        return attention_masks
 
     def get_batch_matrices(self, x: CellComplexData) -> dict[Interaction, SparseMatrix]:
-        # TODO
-        pass
+        batch_masks = dict()
+        # We iterate over all possible interactions through the whole set of layers.
+        for tensor_diagram in self.layer_tensor_diagrams:
+            for interaction in tensor_diagram.interactions:
+                # We avoid recomputing the batch mask if it has already been computed.
+                if interaction not in batch_masks:
+                    batch_masks[interaction] = _get_batch_mask(x, interaction)
+        return batch_masks
+
+    def forward_readout(self, h: dict[int, Float[torch.Tensor, "..."]]) -> Float[torch.Tensor, "..."]:
+        match self.readout:
+            case Readout.GLOBAL_ADD_POOLING:
+                out = self.readout_layer(h)
+                out = out[0] / self.num_heads  # We use the vertex outputs and we normalize by the number of heads.
+            case _:
+                raise NotImplementedError(f"Readout {self.readout} is not implemented.")
+        return out
 
     def forward_point_cloud_attention(self, h: dict[int, Float[torch.Tensor, "..."]],
                                       batch_matrices: dict[Interaction, SparseMatrix],
@@ -215,7 +273,6 @@ class CellularTransformer(BaseModel):
         attention_matrices = self.get_attention_matrices(x)
         # Get batch matrices
         batch_matrices = self.get_batch_matrices(x)
-        # TODO: Implement the computation of the attention matrices and batch matrices
         # Apply input preprocessing
         for dim in x.signals:
             pe_dim = None if self.input_preprocessing_type == InputPreprocessing.NO_POSITIONAL_ENCODINGS else \
@@ -228,7 +285,9 @@ class CellularTransformer(BaseModel):
         else:
             h = self.forward_hierarchical_attention(h, batch_matrices, attention_matrices)
         # Perform predictions and readout
-        pass
+        h = self.predictor(h)
+        out = self.forward_readout(h)
+        return out
 
     def forward_simplicial_complex(self, x: SimplicialComplexData) -> Float[torch.Tensor, "..."]:
         raise NotImplementedError("Simplicial complexes cannot be used as input for the cellular transformer.")
