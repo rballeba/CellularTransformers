@@ -1,8 +1,8 @@
 from itertools import product
 
+import dgl.sparse as dglsp
 import torch
 from dgl.sparse import SparseMatrix
-import dgl.sparse as dglsp
 from jaxtyping import Float
 from torch import nn
 
@@ -116,4 +116,3 @@ class PointCloudAttentionLayer(nn.Module):
         # We disentangle the signals by splitting the tensor x into the signals of the different dimensions.
         disentangled_x = dict()
         # TODO: Por aquí
-
