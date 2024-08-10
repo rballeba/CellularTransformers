@@ -9,7 +9,7 @@ from torch_geometric.data import Data
 
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData, NeighborhoodMatrixType
-from datasets.molecules.smiles2cell import smiles2cell, smiles2cell_length
+from datasets.molecules.Smiles2Cell import smiles2cell, smiles2cell_length
 from datasets.positional_encodings.PositionalEncodings import PositionalEncodingsType
 from ogb.lsc import PCQM4Mv2Dataset
 
