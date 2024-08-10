@@ -8,7 +8,7 @@ from torch import nn
 class BaseReadout(nn.Module, ABC):
     """
     BaseReadout class implementing a layer to perform signals readout. Concretely, it converts the signals on top
-    of the different cells into a common signal for the whole skeleton or for the whole cellular complex, depending
+    of the different cells into a common signal for the whole skeleton or for the whole cellular_data complex, depending
     on the implementation.
     """
 

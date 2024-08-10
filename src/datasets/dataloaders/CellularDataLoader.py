@@ -149,7 +149,7 @@ def convert_sparse_matrices_to_sparse_block_matrix(
     )
 
 
-def collate_cell_complex(batch: Sequence[CellComplexData]) -> CellComplexData:
+def collate_cell_complex(batch: list[CellComplexData]) -> CellComplexData:
     # Collate the signals and make a belonging vector
     signals, signals_belonging = collate_signals(batch)
     # Concatenate other features. Take all the feature names from all the examples in the batch.

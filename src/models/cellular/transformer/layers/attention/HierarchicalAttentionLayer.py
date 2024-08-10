@@ -67,7 +67,7 @@ class HierarchicalAttentionLayer(nn.Module):
         The keys are the interactions and the values are matrices of shape (n_interaction_out, n_interaction_in)
         where n_interaction_out is the number of elements in the output dimension of the interaction and
         n_interaction_in is the number of elements in the input dimension of the interaction.
-        A common example of attention mask is the incidence matrix of the cellular complex.
+        A common example of attention mask is the incidence matrix of the cellular_data complex.
         :return: Dictionary of updated signals. The keys are the dimensions considered in the tensor diagram.
         """
         # The following dictionaries will store the updated signals and the accumulated signals for each dimension.

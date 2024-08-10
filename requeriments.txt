@@ -24,3 +24,5 @@ torchmetrics==1.4.0.post0
 jaxtyping==0.2.33
 # PyYAML for configuration files
 pyyaml==6.0.1
+# Molecules
+rdkit==2024.3.5

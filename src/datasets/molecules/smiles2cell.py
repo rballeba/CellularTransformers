@@ -1,0 +1,203 @@
+import torch
+from toponetx import CellComplex
+from rdkit import Chem
+from rdkit.Chem.rdchem import BondStereo as BS
+from rdkit.Chem.rdchem import BondType as BT
+from rdkit.Chem.rdchem import BondDir as BD
+from rdkit.Chem.rdchem import HybridizationType
+from torch_geometric.utils import one_hot, scatter
+
+
+def compute_ring_features(ring: tuple[int], molecule: Chem.Mol) -> torch.Tensor:
+    """
+    Computes the features of a ring in a molecule as described in the method smiles2cell.
+    :param ring: A tuple with the indices of the atoms in the ring.
+    :param molecule: The RDKit molecule object.
+    :return: A tensor with the features of the ring.
+    """
+    ring_atoms = [molecule.GetAtomWithIdx(idx) for idx in ring]
+    ring_size = int(len(ring))
+    is_aromatic = int(all(atom.GetIsAromatic() for atom in ring_atoms))
+    has_heteroatom = int(
+        any(atom.GetSymbol() not in ("C", "H") for atom in ring_atoms)
+    )
+    is_saturated = int(
+        all(
+            atom.GetHybridization() == Chem.HybridizationType.SP3
+            for atom in ring_atoms
+        )
+    )
+    return torch.tensor(
+        [ring_size, is_aromatic, has_heteroatom, is_saturated], dtype=torch.long
+    )
+
+
+def smiles2cell(smiles: str) -> CellComplex:
+    r"""Converts a SMILES string into a cellular_data complex following
+    the procedure described in the paper "E(n) Equivariant Topological Neural Networks"
+    https://arxiv.org/abs/2405.15429. In particular, the features are:
+    - Atom features (in the order appearing in the x tensor). Dtype: torch.float:
+        type_idx: One-hot encoding of the atom type where the number to each atom is assigned as
+        {"H": 0, "C": 1, "N": 2, "O": 3, "F": 4}. Dim. values: 5.
+        atomic_number: Atomic number of the atom. Dim. values: 1.
+        aromatic: 0 = False, 1 = True. Dim. values: 1.
+        sp: 0 = False, 1 = True. Dim. values: 1.
+        sp2: 0 = False, 1 = True. Dim. values: 1.
+        sp3: 0 = False, 1 = True. Dim. values: 1.
+        num_hs: Number of hydrogen atoms. Dim. values: 1.
+
+    - Bond features (in the order appearing in the x tensor). Dtype: torch.long:
+        type_idx: One-hot encoding of the bond type. 0 single, 1 double, 2 triple, 3 aromatic. Dim. values: 4
+        bond_stereo: One-hot encoding of the bond stereochemistry. Stereonone, stereoany, stereoz, stereoe, stereocis,
+                     stereotrans, stereoatropcw, stereoatropccw. Dim. values: 8 .
+        bond_dir: One-hot encoding of the bond direction. None, Beginwedge, Begindash, Enddownright, Endupright,
+        Eitherdouble, Unknown. Dim. values: 7
+        is_conjugated: 0 = True, 1 = False
+        is_in_ring: 0 = True, 1 = False
+
+    - Cell features (in the order appearing in the x tensor). Cells are obtained by adding 2-cells that represent
+    cycles of length 3 or more in the molecular graph. Dtype: torch.long.
+      ring_size: Cycle size.
+      is_aromatic: 1 if all atoms in the cycle are aromatic, 0 otherwise.
+      has_heteroatom: 1 if the cycle contains a heteroatom (i.e., an atom that is not C or H), 0 otherwise.
+      is_saturated: 1 if all atoms in the cycle are sp3 hybridized, 0 otherwise.
+
+    - Cell features (in the order appearing in the x tensor).
+
+    Additionally, each atom as a node in the cell complex is equipped with its position according to RDKit
+    ("pos" attribute) and with its atomic number ("atomic_number" attribute).
+
+    Extra information is added to each cell. In particular, the following features are added:
+    - name: name of the molecule according to RDKit.
+    - smiles: smiles input string representing the molecule.
+    - mol: RDKit molecule object obtained by Chem.MolFromSmiles from the input smiles.
+    Args:
+        smiles (str): A SMILES string.
+
+    Returns:
+        CellComplex: A cellular_data complex.
+    """
+    # Preprocess important data to assign features to the molecular graph
+    atom_types = {"H": 0, "C": 1, "N": 2, "O": 3, "F": 4}
+    bonds = {BT.SINGLE: 0, BT.DOUBLE: 1, BT.TRIPLE: 2, BT.AROMATIC: 3}
+    # rdkit version 2024.3.5 returns 8 stereos
+    bond_stereo_types = {
+        stereo: torch.tensor([idx]) for idx, stereo in BS.values.items()
+    }
+    # bond directions
+    bond_direction_types = {
+        direction: torch.tensor([idx]) for idx, direction in BD.values.items()
+    }
+    # Get molecule from smiles.
+    mol = Chem.MolFromSmiles(smiles)
+    # Get atoms and bonds properties
+    N = mol.GetNumAtoms()
+    conf = mol.GetConformer()
+    pos = conf.GetPositions()
+    pos = torch.tensor(pos, dtype=torch.float)
+    type_idx = []
+    atomic_number = []
+    aromatic = []
+    sp = []
+    sp2 = []
+    sp3 = []
+    for atom in mol.GetAtoms():
+        type_idx.append(atom_types[atom.GetSymbol()])
+        atomic_number.append(atom.GetAtomicNum())
+        aromatic.append(1 if atom.GetIsAromatic() else 0)
+        hybridization = atom.GetHybridization()
+        sp.append(1 if hybridization == HybridizationType.SP else 0)
+        sp2.append(1 if hybridization == HybridizationType.SP2 else 0)
+        sp3.append(1 if hybridization == HybridizationType.SP3 else 0)
+    z = torch.tensor(
+        atomic_number, dtype=torch.long
+    )  # Atomic numbers of the molecule.
+    rows, cols = [], []
+    edge_types, bond_stereos, bond_dirs, other_bonds_features = [], [], [], []
+    for bond in mol.GetBonds():
+        other_bond_feat = []
+        start, end = bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()
+        rows += [start, end]
+        cols += [end, start]
+        edge_types += 2 * [bonds[bond.GetBondType()]]
+        # Get the conjugation status of the bond
+        is_conjugated = int(bond.GetIsConjugated())  # float
+        other_bond_feat.append(is_conjugated)
+        # Get the ring status of the bond
+        is_in_ring = int(bond.IsInRing())  # float
+        other_bond_feat.append(is_in_ring)
+        # Get the bond stereochemistry and encode it as a one-hot tensor
+        bond_stereo = int(bond_stereo_types[bond.GetStereo()])
+        bond_stereos += 2 * [bond_stereo]
+        # Get the bond direction and encode it as a one-hot tensor
+        bond_dir = int(bond_direction_types[bond.GetBondDir()])
+        bond_dirs += 2 * [bond_dir]
+        # Add other features.
+        other_bonds_features += 2 * [other_bond_feat]
+    edge_index = torch.tensor([rows, cols], dtype=torch.long)
+    edge_type = torch.tensor(edge_types, dtype=torch.long)
+    bond_stereo = torch.tensor(bond_stereos, dtype=torch.long)
+    bond_dir = torch.tensor(bond_dirs, dtype=torch.long)
+    other_bonds_features = torch.tensor(other_bonds_features, dtype=torch.long)
+    edge_type = one_hot(edge_type, num_classes=len(bonds), dtype=torch.long)
+    bond_stereo = one_hot(
+        bond_stereo, num_classes=len(bond_stereo_types), dtype=torch.long
+    )
+    bond_dir = one_hot(
+        bond_dir, num_classes=len(bond_direction_types), dtype=torch.long
+    )
+    edge_attr = torch.cat(
+        [edge_type, bond_stereo, bond_dir, other_bonds_features], dim=1
+    )
+    perm = (edge_index[0] * N + edge_index[1]).argsort()
+    edge_index = edge_index[:, perm]
+    edge_attr = edge_attr[perm]
+    row, col = edge_index
+    hs = (z == 1).to(torch.float)
+    num_hs = scatter(hs[row], col, dim_size=N, reduce="sum").tolist()
+    x1 = one_hot(torch.tensor(type_idx), num_classes=len(atom_types))
+    x2 = (
+        torch.tensor(
+            [atomic_number, aromatic, sp, sp2, sp3, num_hs], dtype=torch.float
+        )
+        .t()
+        .contiguous()
+    )
+    x = torch.cat([x1, x2], dim=-1)
+    name = mol.GetProp("_Name")
+    # Create cell complex and add general features of the complex
+    cell_complex = CellComplex()
+    cell_complex.name = name
+    cell_complex.smiles = smiles
+    cell_complex.mol = mol
+    # Add node and edge features to the cell complex.
+    # Iterate through all the nodes and their features and add them to the cellular complex
+    for i in range(N):
+        cell_complex.add_node(i, x=x[i], pos=pos[i], atomic_number=z[i])
+    # Iterate through all the edges and their features and add them to the cellular complex
+    for i in range(edge_index.size(1)):
+        cell_complex.add_edge(
+            edge_index[0, i], edge_index[1, i], x=edge_attr[i]
+        )
+    # Now, we create the rings (minimal rings) and we add the corresponding features.
+    cells = set()
+    ring_info = mol.GetRingInfo()
+    for ring in ring_info.AtomRings():
+        node_idc = frozenset(ring)
+        feature_vector = compute_ring_features(node_idc, mol)
+        cells.add((node_idc, feature_vector))
+    # Remove rings with less than 3 atoms
+    cells = {cell for cell in cells if len(cell[0]) >= 3}
+
+    # Filter out rings that contain simpler rings within themselves
+    filtered_cells = {
+        cell
+        for cell in cells
+        if not any(
+            cell[0] > other_cell[0] for other_cell in cells if cell != other_cell
+        )
+    }
+    # Add cells to the simplicial complex
+    for cell in filtered_cells:
+        cell_complex.add_cell(cell=list(cell[0]), rank=2, x=cell[1])
+    return cell_complex

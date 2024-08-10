@@ -136,7 +136,7 @@ class CellularTransformer(BaseModel):
         self.input_preprocessing_type = input_preprocessing_type
         self.dropout_attention = dropout_attention
         self.use_bias = use_bias
-        # Configuring the attention type. Here, we decide if we drop the hierarchical structure of the cellular complex
+        # Configuring the attention type. Here, we decide if we drop the hierarchical structure of the cellular_data complex
         # to perform attention.
         self.forget_dimensions = forget_dimensions
         if self.forget_dimensions and layer_tensor_diagrams is not None:
@@ -167,7 +167,7 @@ class CellularTransformer(BaseModel):
         """
         Returns the attention layers of the transformer. If forget_dimensions is True, the attention is performed
         considering the cells as points in a point cloud, forgetting the dimensions. If forget_dimensions is False,
-        the attention is performed considering the hierarchical structure of the cellular complex.
+        the attention is performed considering the hierarchical structure of the cellular_data complex.
         These two mechanisms are implemented by the attention layers PointCloudAttentionLayer and
         HierarchicalAttentionLayer, respectively.
         :return: ModuleList containing self.num_layers attention layers of the requested type according to
@@ -290,7 +290,7 @@ class CellularTransformer(BaseModel):
         return out
 
     def forward_simplicial_complex(self, x: SimplicialComplexData) -> Float[torch.Tensor, "..."]:
-        raise NotImplementedError("Simplicial complexes cannot be used as input for the cellular transformer.")
+        raise NotImplementedError("Simplicial complexes cannot be used as input for the cellular_data transformer.")
 
     def forward_graph(self, x: Data) -> Float[torch.Tensor, "..."]:
-        raise NotImplementedError("Pytorch_geometric graphs cannot be used as input for the cellular transformer.")
+        raise NotImplementedError("Pytorch_geometric graphs cannot be used as input for the cellular_data transformer.")
