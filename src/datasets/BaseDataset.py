@@ -42,7 +42,9 @@ class BaseDataset(Dataset, ABC):
     - train_indices: returns the indices of the training samples as a tensor vector.
     - test_indices: returns the indices of the test samples as a tensor vector.
     - valid_indices: returns the indices of the validation samples as a tensor vector.
-    -
+    - label_length: returns the length of the label used in the dataset. This is usually 1 for regression and binary
+    classification and the number of classes for multilabel classification.
+    - features_length: returns the length of the features used in the dataset.
 
     Additionally, the setup method can be implemented to set up the dataset after its initialization.
     This method is called by the LightningDataModule instance that uses the dataset, and it is usually not needed.
@@ -73,6 +75,17 @@ class BaseDataset(Dataset, ABC):
         :return: Length of the label used.
         """
         pass
+
+    @abstractmethod
+    @property
+    def features_length(self) -> dict[int, int]:
+        """
+        Features length of the dataset for each dimension i. This is a dictionary where the keys are the dimensions
+        and the values are the length of the features used for each dimension. For example, for i=0, the length
+        of node features is returned. For i=1, the length of edge features is returned. It is not guaranteed
+        that all dimensions have features, so it should not be treated as a list and keys must be considered.
+        :return: Length of the features used for each dimension i.
+        """
 
     @abstractmethod
     @property

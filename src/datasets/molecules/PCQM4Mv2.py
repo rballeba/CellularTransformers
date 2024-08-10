@@ -9,7 +9,7 @@ from torch_geometric.data import Data
 
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData, NeighborhoodMatrixType
-from datasets.molecules.smiles2cell import smiles2cell
+from datasets.molecules.smiles2cell import smiles2cell, smiles2cell_length
 from datasets.positional_encodings.PositionalEncodings import PositionalEncodingsType
 from ogb.lsc import PCQM4Mv2Dataset
 
@@ -88,9 +88,11 @@ class PCQM4Mv2(BaseDataset):
         torch.save(len(smiles_ds), self.length_file)
         # Process all the smiles and generate cellular_data complexes from it.
         for i in range(len(smiles_ds)):
-            smiles = smiles_ds[i]
+            smiles, y = smiles_ds[i]
             # Generate and save molecule cell complexes
             molecule_cell_cmplx = smiles2cell(smiles)
+            # Add labels to the cell complex
+            molecule_cell_cmplx.y = torch.tensor(y, dtype=torch.float32)
             torch.save(molecule_cell_cmplx, self.molecules_path(i))
             # Generate and save neighborhood matrices
             neighborhood_matrices = _get_neighborhood_matrices(molecule_cell_cmplx)
@@ -103,6 +105,10 @@ class PCQM4Mv2(BaseDataset):
     def generate_and_save_splits(self) -> None:
         # TODO: Save in disk
         pass
+
+    @property
+    def features_length(self) -> dict[int, int]:
+        return smiles2cell_length()
 
     def process(self) -> None:
         if not self.molecules_are_generated or self.force_reload:

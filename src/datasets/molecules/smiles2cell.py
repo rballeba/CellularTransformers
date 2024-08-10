@@ -32,6 +32,14 @@ def compute_ring_features(ring: tuple[int], molecule: Chem.Mol) -> torch.Tensor:
     )
 
 
+def smiles2cell_length() -> dict[int, int]:
+    return {
+        0: 11,  # Atom features
+        1: 21,  # Bond features
+        2: 4,  # Cell features
+    }
+
+
 def smiles2cell(smiles: str) -> CellComplex:
     r"""Converts a SMILES string into a cellular_data complex following
     the procedure described in the paper "E(n) Equivariant Topological Neural Networks"
@@ -49,7 +57,7 @@ def smiles2cell(smiles: str) -> CellComplex:
     - Bond features (in the order appearing in the x tensor). Dtype: torch.long:
         type_idx: One-hot encoding of the bond type. 0 single, 1 double, 2 triple, 3 aromatic. Dim. values: 4
         bond_stereo: One-hot encoding of the bond stereochemistry. Stereonone, stereoany, stereoz, stereoe, stereocis,
-                     stereotrans, stereoatropcw, stereoatropccw. Dim. values: 8 .
+                     stereotrans, stereoatropcw, stereoatropccw. Dim. values: 8.
         bond_dir: One-hot encoding of the bond direction. None, Beginwedge, Begindash, Enddownright, Endupright,
         Eitherdouble, Unknown. Dim. values: 7
         is_conjugated: 0 = True, 1 = False
@@ -61,8 +69,6 @@ def smiles2cell(smiles: str) -> CellComplex:
       is_aromatic: 1 if all atoms in the cycle are aromatic, 0 otherwise.
       has_heteroatom: 1 if the cycle contains a heteroatom (i.e., an atom that is not C or H), 0 otherwise.
       is_saturated: 1 if all atoms in the cycle are sp3 hybridized, 0 otherwise.
-
-    - Cell features (in the order appearing in the x tensor).
 
     Additionally, each atom as a node in the cell complex is equipped with its position according to RDKit
     ("pos" attribute) and with its atomic number ("atomic_number" attribute).
