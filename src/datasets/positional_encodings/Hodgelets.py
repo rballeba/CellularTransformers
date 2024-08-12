@@ -1,9 +1,13 @@
 import numpy as np
+import torch
+from jaxtyping import Float
 from scipy.linalg import svdvals
 from sklearn.linear_model import OrthogonalMatchingPursuitCV, OrthogonalMatchingPursuit, Lasso
 from toponetx.classes import CellComplex, SimplicialComplex
 
 from MathUtils import IHT, gram_matrix
+from datasets.positional_encodings.BasePositionalEncodings import BasePositionalEncodings
+from datasets.positional_encodings.SignalProcessing import hodgelets_positional_encoding
 from datasets.positional_encodings.TopologicalSlepians import compute_hodge_laplacian, sort_rows, \
     compute_b1b2_boundary_matrices
 
@@ -257,3 +261,16 @@ def get_hodgelets(
                              kernel_upper)
     W_cat = np.concatenate([W_joint.atoms_flat, W_sep.atoms_flat], axis=1)
     return W_cat
+
+
+class HodgeletsPE(BasePositionalEncodings):
+    def generate_positional_encodings(self, t_complex: CellComplex | SimplicialComplex,
+                                      length_positional_encodings: int) \
+            -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
+        pe = dict()
+        for dim in range(t_complex.dim + 1):
+            pes = hodgelets_positional_encoding(t_complex=t_complex,
+                                                dim_positional_encodings=dim,
+                                                length_pos_enc=length_positional_encodings)
+            pe[dim] = torch.tensor(pes, dtype=torch.float32)
+        return pe

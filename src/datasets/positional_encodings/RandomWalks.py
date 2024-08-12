@@ -1,7 +1,10 @@
 import numpy as np
+import torch
+from jaxtyping import Float
 from toponetx.classes import CellComplex, SimplicialComplex
 
 from CellComplexCombinatorics import lower_adjacency, upper_adjacency
+from datasets.positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 
 
 def random_walk_positional_encoding(
@@ -69,3 +72,16 @@ def generate_pe_from_transition_matrix(RW, length_pos_enc: int):
         diagonals_rw.append(RW_acc.diagonal())
     random_walk_probs = np.stack(diagonals_rw, axis=1)
     return random_walk_probs
+
+
+class RandomWalkPE(BasePositionalEncodings):
+    def generate_positional_encodings(self, t_complex: CellComplex | SimplicialComplex,
+                                      length_positional_encodings: int) \
+            -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
+        pe = dict()
+        for dim in range(t_complex.dim + 1):
+            pes = random_walk_positional_encoding(t_complex=t_complex,
+                                                  dim_positional_encodings=dim,
+                                                  length_pos_enc=length_positional_encodings)
+            pe[dim] = torch.tensor(pes, dtype=torch.float32)
+        return pe

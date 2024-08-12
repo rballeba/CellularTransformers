@@ -4,7 +4,12 @@ import torch
 from jaxtyping import Float
 from toponetx import SimplicialComplex, CellComplex
 
+from datasets.positional_encodings.BarycentricSubdivision import BarycentricSubdivisionRandomWalkPE, \
+    BarycentricSubdivisionEigenvectorsPE
 from datasets.positional_encodings.HodgeLaplacianEigenvectors import HodgeLaplacianEigenvectorsPE
+from datasets.positional_encodings.Hodgelets import HodgeletsPE
+from datasets.positional_encodings.RandomWalks import RandomWalkPE
+from datasets.positional_encodings.TopologicalSlepians import TopologicalSlepiansPE
 from datasets.positional_encodings.ZeroPositionalEncodings import ZeroPE
 
 
@@ -28,14 +33,16 @@ def get_positional_encodings(t_complex: CellComplex | SimplicialComplex,
         case PositionalEncodingsType.ZEROS:
             pe_builder = ZeroPE()
         case PositionalEncodingsType.TOPOLOGICAL_SLEPIANS:
-            pass
+            pe_builder = TopologicalSlepiansPE()
         case PositionalEncodingsType.RANDOM_WALKS:
-            pass
+            pe_builder = RandomWalkPE()
         case PositionalEncodingsType.HODGELETS:
-            pass
+            pe_builder = HodgeletsPE()
         case PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS:
-            pass
+            pe_builder = BarycentricSubdivisionRandomWalkPE()
         case PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_RANDOM_WALKS_GRAPH:
-            pass
+            pe_builder = BarycentricSubdivisionEigenvectorsPE()
+        case _:
+            raise ValueError("Non-recognized positional encoding type")
     return pe_builder.generate_positional_encodings(t_complex=t_complex,
                                                     length_positional_encodings=length_positional_encodings)

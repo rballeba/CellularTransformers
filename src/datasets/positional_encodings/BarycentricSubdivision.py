@@ -3,9 +3,12 @@ from itertools import chain, combinations
 import networkx as nx
 import numpy as np
 import scipy.sparse as sp
+import torch
+from jaxtyping import Float
 from toponetx.classes import SimplicialComplex, CellComplex
 
 from MathUtils import eigenvectors_smallest_k_eigenvalues
+from datasets.positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 from datasets.positional_encodings.RandomWalks import generate_pe_from_transition_matrix
 
 
@@ -155,3 +158,25 @@ def get_barycentric_subdivision_graph_laplacian(
     else:
         H = nx.laplacian_matrix(G)
     return H, map_cells_graph_vertices
+
+
+class BarycentricSubdivisionRandomWalkPE(BasePositionalEncodings):
+    def generate_positional_encodings(self, t_complex: CellComplex | SimplicialComplex,
+                                      length_positional_encodings: int) \
+            -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
+        pes = barycentric_subdivision_random_walk_positional_encoding(
+            t_complex=t_complex,
+            length_pos_enc=length_positional_encodings)
+        pe = {i: torch.tensor(pes[i], dtype=torch.float32) for i in range(len(pes))}
+        return pe
+
+
+class BarycentricSubdivisionEigenvectorsPE(BasePositionalEncodings):
+    def generate_positional_encodings(self, t_complex: CellComplex | SimplicialComplex,
+                                      length_positional_encodings: int) \
+            -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
+        pes = barycentric_subdivision_positional_encoding(
+            t_complex=t_complex,
+            length_pos_enc=length_positional_encodings)
+        pe = {i: torch.tensor(pes[i], dtype=torch.float32) for i in range(len(pes))}
+        return pe

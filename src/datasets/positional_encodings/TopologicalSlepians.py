@@ -4,10 +4,14 @@
 
 
 import numpy as np
+import torch
+from jaxtyping import Float
 from toponetx.classes import CellComplex
 from toponetx.classes import SimplicialComplex
 
 from CellComplexCombinatorics import cc_incidence_matrix
+from datasets.positional_encodings.BasePositionalEncodings import BasePositionalEncodings
+from datasets.positional_encodings.SignalProcessing import pad_atoms_if_needed
 
 
 def compute_b1b2_boundary_matrices(c_complex: CellComplex | SimplicialComplex):
@@ -302,3 +306,28 @@ def get_topological_slepians(
     S = S_neigh
     t_slepians = TopologicalSlepians(B1, B2, dim_to_compute_slepians, S, R)
     return t_slepians.atoms_flat
+
+
+def topological_slepians_positional_encoding(
+        t_complex: CellComplex | SimplicialComplex,
+        dim_positional_encodings: int,
+        length_pos_enc: int,
+        padding=True,
+):
+    if isinstance(t_complex, SimplicialComplex):
+        raise NotImplementedError("SimplicialComplex not supported yet.")
+    slepians = get_topological_slepians(t_complex, dim_positional_encodings)
+    return pad_atoms_if_needed(slepians, length_pos_enc, padding)
+
+
+class TopologicalSlepiansPE(BasePositionalEncodings):
+    def generate_positional_encodings(self, t_complex: CellComplex | SimplicialComplex,
+                                      length_positional_encodings: int) \
+            -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
+        pe = dict()
+        for dim in range(t_complex.dim + 1):
+            pes = topological_slepians_positional_encoding(t_complex=t_complex,
+                                                           dim_positional_encodings=dim,
+                                                           length_pos_enc=length_positional_encodings)
+            pe[dim] = torch.tensor(pes, dtype=torch.float32)
+        return pe
