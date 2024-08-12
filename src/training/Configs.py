@@ -15,6 +15,7 @@ class ExperimentConfig:
                         for the current experiment.
     - scheduler_config: SchedulerConfig containing the scheduler and the parameters to be passed to it
                         for the current experiment.
+    - save_path: str The path where the model will be saved.
     - batch_size: int The batch size to be used for the current experiment. The same batch size will be used for
                       training, validation, and testing.
     - max_epochs: int The maximum number of epochs to be used for the current experiment.
@@ -24,6 +25,7 @@ class ExperimentConfig:
     dataset_config: "DatasetConfig"
     optimizer_config: "OptimizerConfig"
     scheduler_config: "SchedulerConfig"
+    save_path: str
     batch_size: int
     max_epochs: int
     random_seed: int

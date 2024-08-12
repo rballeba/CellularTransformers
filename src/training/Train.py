@@ -41,7 +41,8 @@ def train_individual(experiment_config: ExperimentConfig) -> None:
     )
     trainer = L.Trainer(
         max_epochs=experiment_config.max_epochs,
-        callbacks=get_callbacks()
+        callbacks=get_callbacks(),
+        default_root_dir=experiment_config.save_path,
     )
     # 1. Perform training
     trainer.fit(model=training_module, datamodule=data_module)
