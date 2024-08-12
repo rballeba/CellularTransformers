@@ -207,3 +207,7 @@ def smiles2cell(smiles: str) -> CellComplex:
     for cell in filtered_cells:
         cell_complex.add_cell(cell=list(cell[0]), rank=2, x=cell[1])
     return cell_complex
+
+
+def extract_molecule_signals(cell_complex: CellComplex) -> dict[int, Float[torch.Tensor, "..."]]:
+    pass  # TODO

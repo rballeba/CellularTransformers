@@ -4,13 +4,13 @@ import torch
 from jaxtyping import Float
 from toponetx import SimplicialComplex, CellComplex
 
-from datasets.positional_encodings.BarycentricSubdivision import BarycentricSubdivisionRandomWalkPE, \
+from positional_encodings.BarycentricSubdivision import BarycentricSubdivisionRandomWalkPE, \
     BarycentricSubdivisionEigenvectorsPE
-from datasets.positional_encodings.HodgeLaplacianEigenvectors import HodgeLaplacianEigenvectorsPE
-from datasets.positional_encodings.Hodgelets import HodgeletsPE
-from datasets.positional_encodings.RandomWalks import RandomWalkPE
-from datasets.positional_encodings.TopologicalSlepians import TopologicalSlepiansPE
-from datasets.positional_encodings.ZeroPositionalEncodings import ZeroPE
+from positional_encodings.HodgeLaplacianEigenvectors import HodgeLaplacianEigenvectorsPE
+from positional_encodings.Hodgelets import HodgeletsPE
+from positional_encodings.RandomWalks import RandomWalkPE
+from positional_encodings.TopologicalSlepians import TopologicalSlepiansPE
+from positional_encodings.ZeroPositionalEncodings import ZeroPE
 
 
 class PositionalEncodingsType(Enum):

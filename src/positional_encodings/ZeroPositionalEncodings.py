@@ -2,7 +2,7 @@ import torch
 from jaxtyping import Float
 from toponetx import CellComplex, SimplicialComplex
 
-from datasets.positional_encodings.BasePositionalEncodings import BasePositionalEncodings
+from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 
 
 class ZeroPE(BasePositionalEncodings):

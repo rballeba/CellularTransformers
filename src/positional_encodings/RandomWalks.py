@@ -4,7 +4,7 @@ from jaxtyping import Float
 from toponetx.classes import CellComplex, SimplicialComplex
 
 from CellComplexCombinatorics import lower_adjacency, upper_adjacency
-from datasets.positional_encodings.BasePositionalEncodings import BasePositionalEncodings
+from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 
 
 def random_walk_positional_encoding(

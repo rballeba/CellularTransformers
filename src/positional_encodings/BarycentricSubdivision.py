@@ -8,8 +8,8 @@ from jaxtyping import Float
 from toponetx.classes import SimplicialComplex, CellComplex
 
 from MathUtils import eigenvectors_smallest_k_eigenvalues
-from datasets.positional_encodings.BasePositionalEncodings import BasePositionalEncodings
-from datasets.positional_encodings.RandomWalks import generate_pe_from_transition_matrix
+from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
+from positional_encodings.RandomWalks import generate_pe_from_transition_matrix
 
 
 def barycentric_subdivision_positional_encoding(

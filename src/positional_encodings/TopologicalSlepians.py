@@ -10,8 +10,8 @@ from toponetx.classes import CellComplex
 from toponetx.classes import SimplicialComplex
 
 from CellComplexCombinatorics import cc_incidence_matrix
-from datasets.positional_encodings.BasePositionalEncodings import BasePositionalEncodings
-from datasets.positional_encodings.SignalProcessing import pad_atoms_if_needed
+from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
+from positional_encodings.SignalProcessing import pad_atoms_if_needed
 
 
 def compute_b1b2_boundary_matrices(c_complex: CellComplex | SimplicialComplex):

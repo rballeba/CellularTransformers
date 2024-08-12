@@ -10,7 +10,7 @@ from torch_geometric.data import Data
 
 from datasets.BaseDataset import DataModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData, NeighborhoodMatrixType, NeighborhoodType
-from datasets.positional_encodings.PositionalEncodings import PositionalEncodingsType
+from positional_encodings.PositionalEncodings import PositionalEncodingsType
 from models.BaseModel import BaseModel
 from models.MLP import BottleneckMLP
 from models.WeightInitialization import WeightInitialization
@@ -138,8 +138,8 @@ class CellularTransformer(BaseModel):
         self.input_preprocessing_type = input_preprocessing_type
         self.dropout_attention = dropout_attention
         self.use_bias = use_bias
-        # Configuring the attention type. Here, we decide if we drop the hierarchical structure of the cellular_data complex
-        # to perform attention.
+        # Configuring the attention type. Here, we decide if we drop the hierarchical structure of the
+        # cellular_data complex to perform attention.
         self.forget_dimensions = forget_dimensions
         if self.forget_dimensions and layer_tensor_diagrams is not None:
             raise ValueError("If forget_dimensions is True, layer_tensor_diagrams must be None.")

@@ -1,8 +1,8 @@
 import numpy as np
 from toponetx.classes import CellComplex, SimplicialComplex
 
-from datasets.positional_encodings.Hodgelets import get_hodgelets
-from datasets.positional_encodings.TopologicalSlepians import get_topological_slepians
+from positional_encodings.Hodgelets import get_hodgelets
+from positional_encodings.TopologicalSlepians import get_topological_slepians
 
 
 def pad_atoms_if_needed(atoms, length_pos_enc, padding):

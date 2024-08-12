@@ -6,9 +6,9 @@ from sklearn.linear_model import OrthogonalMatchingPursuitCV, OrthogonalMatching
 from toponetx.classes import CellComplex, SimplicialComplex
 
 from MathUtils import IHT, gram_matrix
-from datasets.positional_encodings.BasePositionalEncodings import BasePositionalEncodings
-from datasets.positional_encodings.SignalProcessing import hodgelets_positional_encoding
-from datasets.positional_encodings.TopologicalSlepians import compute_hodge_laplacian, sort_rows, \
+from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
+from positional_encodings.SignalProcessing import hodgelets_positional_encoding
+from positional_encodings.TopologicalSlepians import compute_hodge_laplacian, sort_rows, \
     compute_b1b2_boundary_matrices
 
 

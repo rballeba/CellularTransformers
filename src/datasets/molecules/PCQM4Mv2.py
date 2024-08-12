@@ -10,8 +10,8 @@ from tqdm import tqdm
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData
 from datasets.cellular_data.Neighborhoods import get_all_neighborhood_matrices
-from datasets.molecules.Smiles2Cell import smiles2cell, smiles2cell_length
-from datasets.positional_encodings.PositionalEncodings import PositionalEncodingsType
+from datasets.molecules.Smiles2Cell import smiles2cell, smiles2cell_length, extract_molecule_signals
+from positional_encodings.PositionalEncodings import PositionalEncodingsType, get_positional_encodings
 
 
 class PCQM4Mv2(BaseDataset):
@@ -19,7 +19,7 @@ class PCQM4Mv2(BaseDataset):
     of molecules."""
 
     def __init__(self, dataset_modality: DataModality,
-                 dim_positional_encodings: int = 8,
+                 length_positional_encodings: int = 8,
                  save_dir_root: str = "./data",
                  positional_encoding_type: PositionalEncodingsType =
                  PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
@@ -29,7 +29,7 @@ class PCQM4Mv2(BaseDataset):
                          dataset_modality=dataset_modality)
         self.force_reload = force_reload
         self.save_dir_root = save_dir_root
-        self.dim_positional_encodings = dim_positional_encodings
+        self.length_positional_encodings = length_positional_encodings
         self.positional_encoding_type = positional_encoding_type
         self.force_reload = force_reload
         # Parameters that will be filled while processing the dataset
@@ -45,18 +45,14 @@ class PCQM4Mv2(BaseDataset):
 
     @property
     def molecules_are_generated(self) -> bool:
-        # TODO Completar método
-        return True
+        return (os.path.exists(self.molecules_path())
+                and os.path.exists(self.length_file)
+                and os.path.exists(self.neighborhood_matrices_path())
+                and os.path.exists(self.split_path()))
 
     @property
     def positional_encodings_are_generated(self) -> bool:
-        # TODO: Completar método
-        return True
-
-    @property
-    def splits_are_generated(self) -> bool:
-        # TODO: Completar método
-        return True
+        return os.path.exists(self.positional_encodings_path())
 
     @property
     def raw_save_dir(self) -> str:
@@ -70,20 +66,28 @@ class PCQM4Mv2(BaseDataset):
     def length_file(self) -> str:
         return os.path.join(self.processed_save_dir, "length.pt")
 
-    def molecules_path(self, idx: Optional[int]) -> str:
+    def molecules_path(self, idx: Optional[int] = None) -> str:
         base_path = os.path.join(self.raw_save_dir, "molecules")
         if idx is not None:
             base_path = os.path.join(base_path, f"{idx}.pt")
         return base_path
 
-    def neighborhood_matrices_path(self, idx: Optional[int]) -> str:
+    def neighborhood_matrices_path(self, idx: Optional[int] = None) -> str:
         base_path = os.path.join(self.processed_save_dir, "neighborhood_matrices")
         if idx is not None:
             base_path = os.path.join(base_path, f"{idx}.pt")
         return base_path
 
-    def positional_encodings_path(self, idx: Optional[int]) -> str:
-        base_path = os.path.join(self.processed_save_dir, "positional_encodings")
+    def split_path(self, mode: Optional[str] = None) -> str:
+        base_path = os.path.join(self.processed_save_dir, "splits")
+        if mode is not None:
+            assert mode in ["train", "valid", "testdev", "testchallenge"]
+            base_path = os.path.join(base_path, f'{mode}.pt')
+        return base_path
+
+    def positional_encodings_path(self, idx: Optional[int] = None) -> str:
+        pe_folder_name = f"{self.positional_encoding_type.name}_length_{self.length_positional_encodings}"
+        base_path = os.path.join(self.processed_save_dir, "positional_encodings", pe_folder_name)
         if idx is not None:
             base_path = os.path.join(base_path, f"{idx}.pt")
         return base_path
@@ -95,6 +99,8 @@ class PCQM4Mv2(BaseDataset):
         # Save the length of the dataset
         torch.save(len(smiles_ds), self.length_file)
         # Process all the smiles and generate cellular_data complexes from it.
+        os.makedirs(self.molecules_path(), exist_ok=True)  # Create molecules folder.
+        os.makedirs(self.neighborhood_matrices_path(), exist_ok=True)  # Create neighborhood matrices.
         for i in tqdm(range(len(smiles_ds))):
             smiles, y = smiles_ds[i]
             # Generate and save molecule cell complexes
@@ -105,18 +111,40 @@ class PCQM4Mv2(BaseDataset):
             # Generate and save neighborhood matrices
             neighborhood_matrices = get_all_neighborhood_matrices(molecule_cell_cmplx)
             torch.save(neighborhood_matrices, self.neighborhood_matrices_path(i))
+        # Finally, save splits
+        self.generate_and_save_splits(smiles_ds)
         print("PCQM4Mv2 cell dataset generated.")
 
     def generate_and_save_positional_encodings(self) -> None:
         print("Generating positional encodings for the dataset...")
+        os.makedirs(self.positional_encodings_path(), exist_ok=True)  # Create pe type.
         for i in tqdm(range(len(self))):
             cell_complex = torch.load(self.molecules_path(i))
-            positional_encodings = self.generate_positional_encodings(cell_complex)
+            positional_encodings = get_positional_encodings(t_complex=cell_complex,
+                                                            pe_type=self.positional_encoding_type,
+                                                            length_positional_encodings=
+                                                            self.length_positional_encodings)
             torch.save(positional_encodings, self.positional_encodings_path(i))
 
-    def generate_and_save_splits(self) -> None:
-        # TODO: Save in disk
-        pass
+    def generate_and_save_splits(self, smiles_ds) -> None:
+        os.makedirs(self.split_path(), exist_ok=True)
+        split_dict = smiles_ds.get_idx_split()
+        train_idx = split_dict[
+            "train"
+        ]  # numpy array storing indices of training molecules
+        valid_idx = split_dict[
+            "valid"
+        ]  # numpy array storing indices of validation molecules
+        testdev_idx = split_dict[
+            "test-dev"
+        ]  # numpy array storing indices of test-dev molecules
+        testchallenge_idx = split_dict[
+            "test-challenge"
+        ]  # numpy array storing indices of test-challenge molecules
+        torch.save(torch.tensor(train_idx), self.split_path("train"))
+        torch.save(torch.tensor(valid_idx), self.split_path("valid"))
+        torch.save(torch.tensor(testdev_idx), self.split_path("test-dev"))
+        torch.save(torch.tensor(testchallenge_idx), self.split_path("test-challenge"))
 
     @property
     def features_length(self) -> dict[int, int]:
@@ -129,17 +157,26 @@ class PCQM4Mv2(BaseDataset):
         # we can safely load the length
         if not self.positional_encodings_are_generated or self.force_reload:
             self.generate_and_save_positional_encodings()
-        if not self.splits_are_generated or self.force_reload:
-            self.generate_and_save_splits()
 
     def to_data(self, index) -> Data:
-        pass
+        raise NotImplementedError("Graph format has not been implemented yet for PCQM4Mv2 dataset")
 
     def to_cell_complex(self, index) -> CellComplexData:
-        pass
+        # Load data
+        cell_complex = torch.load(self.molecules_path(index))
+        neighborhood_matrices = torch.load(self.neighborhood_matrices_path(index))
+        pe = torch.load(self.positional_encodings_path(index))
+        signals = extract_molecule_signals(cell_complex)
+        # Set data
+        other_features = dict()
+        other_features["positional_encodings"] = pe
+        other_features["y"] = cell_complex.y
+        return CellComplexData(signals=signals,
+                               neighborhood_matrices=neighborhood_matrices,
+                               other_features=other_features)
 
     def to_simplicial_complex(self, index) -> SimplicialComplexData:
-        pass
+        raise NotImplementedError("Simplicial complex format has not been implemented yet for PCQM4Mv2 dataset")
 
     @property
     def label_length(self) -> int:
@@ -147,15 +184,18 @@ class PCQM4Mv2(BaseDataset):
 
     @property
     def train_indices(self) -> Int[torch.Tensor, "number_of_training_samples"]:
-        pass
+        if self._train_indices is None:
+            self._train_indices = torch.load(self.split_path("train"))
+        return self._train_indices
 
     @property
     def test_indices(self) -> Int[torch.Tensor, "number_of_test_samples"]:
-        pass
+        if self._test_indices is None:
+            self._test_indices = torch.load(self.split_path("test_dev"))
+        return self._test_indices
 
     @property
     def valid_indices(self) -> Optional[Int[torch.Tensor, "number_of_validation_samples"]]:
-        pass
-
-    def generate_positional_encodings(self, cell_complex):
-        pass
+        if self._val_indices is None:
+            self._val_indices = torch.load(self.split_path("valid"))
+        return self._val_indices

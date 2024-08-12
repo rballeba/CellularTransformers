@@ -4,7 +4,7 @@ from jaxtyping import Float
 from toponetx import CellComplex, SimplicialComplex
 
 from MathUtils import compute_hodge_laplacian_matrix, normalize_laplacian, eigenvectors_smallest_k_eigenvalues
-from datasets.positional_encodings.BasePositionalEncodings import BasePositionalEncodings
+from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 
 
 def _hodge_laplacian_positional_encoding_precomputed(
