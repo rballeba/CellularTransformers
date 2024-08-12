@@ -1,10 +1,10 @@
 import torch
-from toponetx import CellComplex
 from rdkit import Chem
+from rdkit.Chem.rdchem import BondDir as BD
 from rdkit.Chem.rdchem import BondStereo as BS
 from rdkit.Chem.rdchem import BondType as BT
-from rdkit.Chem.rdchem import BondDir as BD
 from rdkit.Chem.rdchem import HybridizationType
+from toponetx import CellComplex
 from torch_geometric.utils import one_hot, scatter
 
 

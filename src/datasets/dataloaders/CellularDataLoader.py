@@ -109,7 +109,7 @@ def convert_sparse_matrices_to_sparse_block_matrix(
         if matrix is None:
             # Depending on the neighborhood matrix, we need to perform different operations
             match key.type:
-                case NeighborhoodType.ADJACENCY | NeighborhoodType.COADJACENCY:
+                case NeighborhoodType.UPPER_ADJACENCY | NeighborhoodType.LOWER_ADJACENCY:
                     # We do not do anything, as if the matrix is None, it is because there are no cells
                     # of that dimension in the cell complex, so we do not need to add any row or column
                     pass

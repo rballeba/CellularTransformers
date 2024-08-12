@@ -1,12 +1,12 @@
 import itertools
 from typing import Optional
 
+import dgl.sparse as dglsp
 import torch
 from dgl.sparse import SparseMatrix
 from jaxtyping import Float
 from torch import nn
 from torch_geometric.data import Data
-import dgl.sparse as dglsp
 
 from datasets.BaseDataset import DataModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData, NeighborhoodMatrixType, NeighborhoodType
@@ -38,12 +38,14 @@ def _get_attention_mask(x: CellComplexData, interaction: Interaction):
     # 2. i = j-1: The attention mask is given by the transpose of the incidence matrix from j to i.
     # 3. i = j+1: The attention mask is given by the incidence matrix from i to j.
     # 4. |i-j| > 1: The attention matrix is the zero matrix.
+    # TODO: Use absolute value for boundaries
     if interaction.in_dim == interaction.out_dim:
         if interaction.in_dim == 0:
-            neighborhood_type = NeighborhoodMatrixType(type=NeighborhoodType.ADJACENCY, dimension=0)
+            neighborhood_type = NeighborhoodMatrixType(type=NeighborhoodType.UPPER_ADJACENCY, dimension=0)
             attention_masks = x.neighborhood_matrices[neighborhood_type]
         else:
-            neighborhood_type = NeighborhoodMatrixType(type=NeighborhoodType.COADJACENCY, dimension=interaction.in_dim)
+            neighborhood_type = NeighborhoodMatrixType(type=NeighborhoodType.LOWER_ADJACENCY,
+                                                       dimension=interaction.in_dim)
             attention_masks = x.neighborhood_matrices[neighborhood_type]
     elif interaction.in_dim == interaction.out_dim - 1:
         neighborhood_type = NeighborhoodMatrixType(type=NeighborhoodType.BOUNDARY, dimension=interaction.out_dim)

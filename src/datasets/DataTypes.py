@@ -11,9 +11,12 @@ from utils import scipy_sparse_matrix_to_dgl_sparse, dict_of_tensors_to_device, 
 
 
 class NeighborhoodType(Enum):
-    ADJACENCY = 0
-    COADJACENCY = 1
+    UPPER_ADJACENCY = 0
+    LOWER_ADJACENCY = 1
     BOUNDARY = 2
+    UPPER_HODGE_LAPLACIAN = 3
+    LOWER_HODGE_LAPLACIAN = 4
+    HODGE_LAPLACIAN = 5
 
 
 @dataclass
