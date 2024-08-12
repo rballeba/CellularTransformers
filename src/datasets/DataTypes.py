@@ -24,6 +24,9 @@ class NeighborhoodMatrixType:
     type: NeighborhoodType
     dimension: int
 
+    def __hash__(self):
+        return hash((self.type, self.dimension))
+
 
 def _other_features_to_device(feature: torch.Tensor | list[torch.Tensor] | dict[Any, torch.Tensor],
                               device: torch.device) -> torch.Tensor | list[torch.Tensor] | dict[Any, torch.Tensor]:

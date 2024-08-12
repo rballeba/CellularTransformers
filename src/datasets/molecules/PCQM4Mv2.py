@@ -67,7 +67,7 @@ class PCQM4Mv2(BaseDataset):
         return os.path.join(self.processed_save_dir, "length.pt")
 
     def molecules_path(self, idx: Optional[int] = None) -> str:
-        base_path = os.path.join(self.raw_save_dir, "molecules")
+        base_path = os.path.join(self.processed_save_dir, "molecules")
         if idx is not None:
             base_path = os.path.join(base_path, f"{idx}.pt")
         return base_path
@@ -106,7 +106,7 @@ class PCQM4Mv2(BaseDataset):
         for i in tqdm(range(len(smiles_ds))):
             smiles, y = smiles_ds[i]
             # Generate and save molecule cell complexes
-            molecule_cell_cmplx = smiles2cell(smiles)
+            molecule_cell_cmplx = smiles2cell(smiles, use_positions=False)
             # Add labels to the cell complex
             molecule_cell_cmplx.y = torch.tensor(y, dtype=torch.float32)
             torch.save(molecule_cell_cmplx, self.molecules_path(i))

@@ -42,20 +42,27 @@ def smiles2cell_length() -> dict[int, int]:
     }
 
 
-def get_molecule_and_conformer(smiles: str, conformer_max_attempts: int = 5000) -> tuple[Chem.Mol, Chem.Conformer]:
+def get_molecule_and_conformer(smiles: str, use_conformer: bool = False,
+                               conformer_max_attempts: int = 5000) -> tuple[Chem.Mol, Chem.Conformer]:
     """
     Get the molecule and a conformer from a SMILES string.
     :param smiles: The SMILES string.
+    :param use_conformer: If True, a conformer is generated. If False, the molecule is returned without a conformer.
+    (conformer is None in the output)
     :param conformer_max_attempts: Maximum number of attempts to generate a conformer.
     :return: A tuple with the molecule and the conformer.
     """
     mol = Chem.MolFromSmiles(smiles)
-    AllChem.EmbedMolecule(mol, maxAttempts=conformer_max_attempts)
-    conf = mol.GetConformer()
-    return mol, conf
+    mh = Chem.AddHs(mol)
+    if use_conformer:
+        AllChem.EmbedMolecule(mh, maxAttempts=conformer_max_attempts)
+        conf = mh.GetConformer()
+    else:
+        conf = None
+    return mh, conf
 
 
-def smiles2cell(smiles: str) -> CellComplex:
+def smiles2cell(smiles: str, use_positions: bool) -> CellComplex:
     r"""Converts a SMILES string into a cellular_data complex following
     the procedure described in the paper "E(n) Equivariant Topological Neural Networks"
     https://arxiv.org/abs/2405.15429. In particular, the features are:
@@ -85,22 +92,21 @@ def smiles2cell(smiles: str) -> CellComplex:
       has_heteroatom: 1 if the cycle contains a heteroatom (i.e., an atom that is not C or H), 0 otherwise.
       is_saturated: 1 if all atoms in the cycle are sp3 hybridized, 0 otherwise.
 
-    Additionally, each atom as a node in the cell complex is equipped with its position according to RDKit
-    ("pos" attribute) and with its atomic number ("atomic_number" attribute).
+    Additionally, each atom as a node in the cell complex is equipped with its position (if use_position==True)
+     according to RDKit ("pos" attribute) and with its atomic number ("atomic_number" attribute).
 
     Extra information is added to each cell. In particular, the following features are added:
-    - name: name of the molecule according to RDKit.
     - smiles: smiles input string representing the molecule.
     - mol: RDKit molecule object obtained by Chem.MolFromSmiles from the input smiles.
     Args:
         smiles (str): A SMILES string.
-        conformer_max_attempts (int): Maximum number of attempts to generate a conformer for the molecule.
-
+        use_positions (bool): If True, the positions of the atoms are used as node features.
     Returns:
         CellComplex: A cellular_data complex.
     """
     # Preprocess important data to assign features to the molecular graph
-    atom_types = {"H": 0, "C": 1, "N": 2, "O": 3, "F": 4}
+    atom_types = {elem: num for num, elem in enumerate(["H", "C", "N", "O", "F", "Cl", "S", "Br", "B", "Ge", "Si",
+                                                        "P", "Se"])}
     bonds = {BT.SINGLE: 0, BT.DOUBLE: 1, BT.TRIPLE: 2, BT.AROMATIC: 3}
     # rdkit version 2024.3.5 returns 8 stereos
     bond_stereo_types = {
@@ -113,8 +119,9 @@ def smiles2cell(smiles: str) -> CellComplex:
     # Get molecule from smiles.
     mol, conf = get_molecule_and_conformer(smiles)
     N = mol.GetNumAtoms()
-    pos = conf.GetPositions()
-    pos = torch.tensor(pos, dtype=torch.float)
+    if use_positions:
+        pos = conf.GetPositions()
+        pos = torch.tensor(pos, dtype=torch.float)
     type_idx = []
     atomic_number = []
     aromatic = []
@@ -184,16 +191,17 @@ def smiles2cell(smiles: str) -> CellComplex:
         .contiguous()
     )
     x = torch.cat([x1, x2], dim=-1)
-    name = mol.GetProp("_Name")
     # Create cell complex and add general features of the complex
     cell_complex = CellComplex()
-    cell_complex.name = name
     cell_complex.smiles = smiles
     cell_complex.mol = mol
     # Add node and edge features to the cell complex.
     # Iterate through all the nodes and their features and add them to the cellular complex
     for i in range(N):
-        cell_complex.add_node(i, x=x[i], pos=pos[i], atomic_number=z[i])
+        if use_positions:
+            cell_complex.add_node(i, x=x[i], pos=pos[i], atomic_number=z[i])
+        else:
+            cell_complex.add_node(i, x=x[i], atomic_number=z[i])
     # Iterate through all the edges and their features and add them to the cellular complex
     for i in range(edge_index.size(1)):
         cell_complex.add_edge(
