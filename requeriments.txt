@@ -1,4 +1,5 @@
 scipy==1.14.0
+numpy==1.26.4
 # First we install torch, that is the base of the project.
 --extra-index-url https://download.pytorch.org/whl/cu121
 torch==2.3.0

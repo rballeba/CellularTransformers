@@ -66,8 +66,8 @@ class BaseDataset(Dataset, ABC):
     def to_simplicial_complex(self, index) -> SimplicialComplexData:
         pass
 
-    @abstractmethod
     @property
+    @abstractmethod
     def label_length(self) -> int:
         """
         Label length of the dataset. Usually, this is 1 for regression and binary classification and the number of
@@ -76,8 +76,8 @@ class BaseDataset(Dataset, ABC):
         """
         pass
 
-    @abstractmethod
     @property
+    @abstractmethod
     def features_length(self) -> dict[int, int]:
         """
         Features length of the dataset for each dimension i. This is a dictionary where the keys are the dimensions
@@ -87,8 +87,8 @@ class BaseDataset(Dataset, ABC):
         :return: Length of the features used for each dimension i.
         """
 
-    @abstractmethod
     @property
+    @abstractmethod
     def train_indices(self) -> Int[torch.Tensor, "number_of_training_samples"]:
         """
         Returns the indices of the training samples.
@@ -96,8 +96,8 @@ class BaseDataset(Dataset, ABC):
         """
         pass
 
-    @abstractmethod
     @property
+    @abstractmethod
     def test_indices(self) -> Int[torch.Tensor, "number_of_test_samples"]:
         """
         Returns the indices of the test samples.
@@ -105,8 +105,8 @@ class BaseDataset(Dataset, ABC):
         """
         pass
 
-    @abstractmethod
     @property
+    @abstractmethod
     def valid_indices(self) -> Optional[Int[torch.Tensor, "number_of_validation_samples"]]:
         """
         Returns the indices of the validation samples, if existing.
