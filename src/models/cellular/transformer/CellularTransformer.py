@@ -10,7 +10,6 @@ from torch_geometric.data import Data
 
 from datasets.BaseDataset import DataModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData, NeighborhoodMatrixType, NeighborhoodType
-from positional_encodings.PositionalEncodings import PositionalEncodingsType
 from models.BaseModel import BaseModel
 from models.MLP import BottleneckMLP
 from models.WeightInitialization import WeightInitialization
@@ -19,6 +18,7 @@ from models.cellular.transformer.Readout import Readout, get_readout_layer
 from models.cellular.transformer.TensorDiagram import TensorDiagram, Interaction
 from models.cellular.transformer.layers.attention.HierarchicalAttentionLayer import HierarchicalAttentionLayer
 from models.cellular.transformer.layers.attention.PointCloudAttentionLayer import PointCloudAttentionLayer
+from positional_encodings.PositionalEncodings import PositionalEncodingsType
 
 
 def _get_batch_mask(x: CellComplexData, interaction: Interaction):

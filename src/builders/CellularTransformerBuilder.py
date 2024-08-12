@@ -1,10 +1,10 @@
 from builders.BaseBuilder import BaseBuilder
 from models.WeightInitialization import WeightInitialization
+from models.cellular.transformer.CellularTransformer import CellularTransformer
 from models.cellular.transformer.InputPreprocessing import InputPreprocessing
 from models.cellular.transformer.Readout import Readout
 from models.cellular.transformer.TensorDiagram import TensorDiagram
 from positional_encodings.PositionalEncodings import PositionalEncodingsType
-from models.cellular.transformer.CellularTransformer import CellularTransformer
 
 
 class CellularTransformerBuilder(BaseBuilder):

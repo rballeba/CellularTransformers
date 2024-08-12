@@ -8,6 +8,6 @@ class BaseBuilder(ABC):
     configuration files. Simply, extend it by implementing one builder per each model/dataset, and use it
     in the config files.
     """
+
     def build(self) -> Any:
         pass
-
