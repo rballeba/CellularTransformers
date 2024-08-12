@@ -41,5 +41,5 @@ class CellularTransformerBuilder(BaseBuilder):
 
             setattr(self, key, value)
 
-    def build(self):
+    def build(self) -> CellularTransformer:
         return CellularTransformer(**self.init_params)

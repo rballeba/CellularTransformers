@@ -18,5 +18,5 @@ class PCQM4Mv2Builder(BaseBuilder):
                 case _:
                     self.init_params[key] = value
 
-    def build(self):
+    def build(self) -> PCQM4Mv2:
         return PCQM4Mv2(**self.init_params)
