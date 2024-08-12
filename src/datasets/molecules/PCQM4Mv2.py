@@ -96,11 +96,13 @@ class PCQM4Mv2(BaseDataset):
         print("Loading raw PCQM4Mv2 dataset...")
         smiles_ds = PCQM4Mv2Dataset(root=self.raw_save_dir, only_smiles=True)
         print("Raw PCQM4Mv2 loaded. Generating cell complex dataset...")
+        os.makedirs(self.processed_save_dir, exist_ok=True)
+        # Create folders were the data will be saved.
+        os.makedirs(self.molecules_path(), exist_ok=True)  # Create molecules folder.
+        os.makedirs(self.neighborhood_matrices_path(), exist_ok=True)  # Create neighborhood matrices.
         # Save the length of the dataset
         torch.save(len(smiles_ds), self.length_file)
         # Process all the smiles and generate cellular_data complexes from it.
-        os.makedirs(self.molecules_path(), exist_ok=True)  # Create molecules folder.
-        os.makedirs(self.neighborhood_matrices_path(), exist_ok=True)  # Create neighborhood matrices.
         for i in tqdm(range(len(smiles_ds))):
             smiles, y = smiles_ds[i]
             # Generate and save molecule cell complexes

@@ -6,8 +6,7 @@ from training.Configs import DatasetConfig
 
 
 def generate_dataset(dataset_config: DatasetConfig) -> None:
-    dataset_builder = eval(dataset_config.class_path)(**dataset_config.init_args)
-    dataset_builder.build()
+    dataset_config.build_dataset()
 
 
 def generate_dataset_all_positional_encodings(dataset_config_example: DatasetConfig) -> None:

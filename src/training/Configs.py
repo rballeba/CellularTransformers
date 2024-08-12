@@ -46,7 +46,7 @@ class DatasetConfig:
         Builds the dataset using the class_path and init_args.
         :return: Dataset A dataset instance.
         """
-        dataset_builder = build_class(self.class_path, kwargs=self.init_args)
+        dataset_builder = build_class(self.class_path, **self.init_args)
         return dataset_builder.build()
 
 
@@ -64,7 +64,7 @@ class ModelConfig:
         Builds the model using the class_path and init_args.
         :return: BaseModel A model instance.
         """
-        model_builder = build_class(self.class_path, kwargs=self.init_args)
+        model_builder = build_class(self.class_path, **self.init_args)
         return model_builder.build()
 
 
