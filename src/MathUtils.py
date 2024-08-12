@@ -1,6 +1,10 @@
 import types
 
 import numpy as np
+import scipy
+from toponetx import SimplicialComplex, CellComplex
+
+from CellComplexCombinatorics import hodge_laplacian_matrix
 
 
 def eigenvectors_smallest_k_eigenvalues(L, k):
@@ -233,7 +237,7 @@ def IHT(x, A, AT, m, M, thresh=1e-15):
     return [s, err_mse]
 
 
-def gram_matrix(W):
+def gram_matrix(W: np.ndarray):
     # helper function
     # compute Gram matrix from matrix of atoms
     # where each column is an atoms
@@ -242,3 +246,20 @@ def gram_matrix(W):
     W_norm = W[:, pos_idx] / norms[:, pos_idx]
     G = W_norm.T @ W_norm
     return np.abs(G)
+
+
+def compute_hodge_laplacian_matrix(
+        t_complex: SimplicialComplex | CellComplex, dim: int, signed=True
+):
+    # Check type of t_complex
+    if isinstance(t_complex, SimplicialComplex):
+        return t_complex.hodge_laplacian_matrix(dim, signed=signed)
+    else:
+        return hodge_laplacian_matrix(t_complex, dim, signed=signed)
+
+
+def normalize_laplacian(H: scipy.sparse.spmatrix):
+    # We assume that the matrix is a scipy sparse matrix. We normalize by multiplying by D^{-1/2} where D is the
+    # diagonal matrix of the Hodge Laplacian H.
+    inverse_squared_diagonal = (scipy.sparse.diags(H.diagonal()).sqrt()).power(-1)
+    return inverse_squared_diagonal @ H @ inverse_squared_diagonal
