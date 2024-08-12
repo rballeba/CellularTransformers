@@ -21,8 +21,6 @@ from models.cellular.transformer.layers.attention.HierarchicalAttentionLayer imp
 from models.cellular.transformer.layers.attention.PointCloudAttentionLayer import PointCloudAttentionLayer
 
 
-# TODO: Make a builder that creates the transformer from the model config
-
 def _get_batch_mask(x: CellComplexData, interaction: Interaction):
     target_belongings = x.other_features["signals_belonging"][interaction.out_dim]
     source_belongings = x.other_features["signals_belonging"][interaction.in_dim]

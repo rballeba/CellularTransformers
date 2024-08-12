@@ -1,4 +1,5 @@
 import os
+from enum import Enum
 from typing import Any, IO
 
 import yaml
@@ -20,6 +21,15 @@ class NestedYamlLoader(yaml.SafeLoader):
         filename = os.path.join(self._root, self.construct_scalar(node))
         with open(filename, 'r') as f:
             return yaml.load(f, NestedYamlLoader)
+
+    def enum_constructor(self, node: yaml.Node) -> Any:
+        value = self.construct_scalar(node)
+        for enum_class in _available_enums:
+            try:
+                return enum_class[value]
+            except KeyError:
+                pass
+        raise ValueError(f"Unknown enum value: {value}")
 
 
 # We add this line to be able to use the !include tag during recursivity
