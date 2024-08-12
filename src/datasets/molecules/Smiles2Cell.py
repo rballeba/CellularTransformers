@@ -1,4 +1,5 @@
 import torch
+from jaxtyping import Float
 from rdkit import Chem
 from rdkit.Chem.rdchem import BondDir as BD
 from rdkit.Chem.rdchem import BondStereo as BS
@@ -210,4 +211,10 @@ def smiles2cell(smiles: str) -> CellComplex:
 
 
 def extract_molecule_signals(cell_complex: CellComplex) -> dict[int, Float[torch.Tensor, "..."]]:
-    pass  # TODO
+    signals = dict()
+    for dim in range(cell_complex.dim + 1):
+        concatenated_features = []
+        for cell in cell_complex.skeleton(dim):
+            concatenated_features.append(cell.x)
+        signals[dim] = torch.tensor(concatenated_features, dtype=torch.float32)
+    return signals

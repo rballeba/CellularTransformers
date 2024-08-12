@@ -2,6 +2,9 @@ import types
 
 import numpy as np
 import scipy
+import torch
+from dgl.sparse import SparseMatrix
+import dgl.sparse as dglsp
 from toponetx import SimplicialComplex, CellComplex
 
 from CellComplexCombinatorics import hodge_laplacian_matrix
@@ -263,3 +266,7 @@ def normalize_laplacian(H: scipy.sparse.spmatrix):
     # diagonal matrix of the Hodge Laplacian H.
     inverse_squared_diagonal = (scipy.sparse.diags(H.diagonal()).sqrt()).power(-1)
     return inverse_squared_diagonal @ H @ inverse_squared_diagonal
+
+
+def sparse_abs(M: SparseMatrix) -> SparseMatrix:
+    dglsp.val_like(M, torch.abs(M.val))

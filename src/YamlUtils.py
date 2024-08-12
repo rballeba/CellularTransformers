@@ -54,3 +54,9 @@ def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
                         step=config["scheduler_config"]["step"],
                         init_args=config["scheduler_config"]["init_args"])
     )
+
+
+def load_dataset_config(config_path: str) -> DatasetConfig:
+    with open(config_path, "r") as file:
+        config_data = yaml.safe_load(file)
+    return DatasetConfig(**config_data)

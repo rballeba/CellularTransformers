@@ -1,0 +1,42 @@
+import argparse
+
+from YamlUtils import load_dataset_config
+from positional_encodings.PositionalEncodings import PositionalEncodingsType
+from training.Configs import DatasetConfig
+
+
+def generate_dataset(dataset_config: DatasetConfig) -> None:
+    dataset_builder = eval(dataset_config.class_path)(**dataset_config.init_args)
+    dataset_builder.build()
+
+
+def generate_dataset_all_positional_encodings(dataset_config_example: DatasetConfig) -> None:
+    if "positional_encoding_type" in dataset_config_example.init_args:
+        print("Generating dataset for all positional encodings...")
+        for positional_encoding_type in PositionalEncodingsType:
+            new_init_args = dataset_config_example.init_args.copy()
+            new_init_args["positional_encoding_type"] = positional_encoding_type.name
+            dataset_config = DatasetConfig(class_path=dataset_config_example.class_path, init_args=new_init_args)
+            generate_dataset(dataset_config)
+    else:
+        print("This dataset does not support positional encodings. Generating only the config example...")
+        generate_dataset(dataset_config_example)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Generate datasets with optional positional encodings.")
+    parser.add_argument("config_path", type=str, help="Path to the example configuration file")
+    parser.add_argument("--all_encodings", action="store_true", help="Generate datasets for all positional encodings")
+
+    args = parser.parse_args()
+
+    dataset_config = load_dataset_config(args.config_path)
+
+    if args.all_encodings:
+        generate_dataset_all_positional_encodings(dataset_config)
+    else:
+        generate_dataset(dataset_config)
+
+
+if __name__ == "__main__":
+    main()
