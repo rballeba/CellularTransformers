@@ -2,7 +2,7 @@ import torch
 from jaxtyping import Float
 from rdkit import Chem
 from rdkit.Chem import AllChem
-from rdkit.Chem.rdchem import BondDir as BD
+from rdkit.Chem.rdchem import BondDir as BD, ChiralType
 from rdkit.Chem.rdchem import BondStereo as BS
 from rdkit.Chem.rdchem import BondType as BT
 from rdkit.Chem.rdchem import HybridizationType
@@ -36,7 +36,7 @@ def compute_ring_features(ring: tuple[int], molecule: Chem.Mol) -> torch.Tensor:
 
 def smiles2cell_length() -> dict[int, int]:
     return {
-        0: 11,  # Atom features
+        0: 27,  # Atom features
         1: 21,  # Bond features
         2: 4,  # Cell features
     }
@@ -65,16 +65,25 @@ def get_molecule_and_conformer(smiles: str, use_conformer: bool = False,
 def smiles2cell(smiles: str, use_positions: bool) -> CellComplex:
     r"""Converts a SMILES string into a cellular_data complex following
     the procedure described in the paper "E(n) Equivariant Topological Neural Networks"
-    https://arxiv.org/abs/2405.15429. In particular, the features are:
+    https://arxiv.org/abs/2405.15429 plus the extra features given in the ogb-lsc package. In particular,
+    the features are:
     - Atom features (in the order appearing in the x tensor). Dtype: torch.float:
         type_idx: One-hot encoding of the atom type where the number to each atom is assigned as
-        {"H": 0, "C": 1, "N": 2, "O": 3, "F": 4}. Dim. values: 5.
+        enumerate(["H", "C", "N", "O", "F", "Cl", "S", "Br", "B", "Ge", "Si", "P", "Se", "As"]).
+        Dim. values: 14.
         atomic_number: Atomic number of the atom. Dim. values: 1.
         aromatic: 0 = False, 1 = True. Dim. values: 1.
         sp: 0 = False, 1 = True. Dim. values: 1.
         sp2: 0 = False, 1 = True. Dim. values: 1.
         sp3: 0 = False, 1 = True. Dim. values: 1.
         num_hs: Number of hydrogen atoms. Dim. values: 1.
+        chirality: One-hot encoding of the chirality type where the number to each atom is assigned as
+        {ChiralType.CHI_UNSPECIFIED: 0, ChiralType.CHI_TETRAHEDRAL_CW: 1, ChiralType.CHI_TETRAHEDRAL_CCW: 2,
+         ChiralType.CHI_OTHER: 3}.
+        Dim. values: 4.
+        total_degree: Total degree of the atom. Dim. values: 1.
+        formal_charge: Formal charge of the atom. Dim. values: 1.
+        num_radical_electrons: Number of radical electrons. Dim. values: 1.
 
     - Bond features (in the order appearing in the x tensor). Dtype: torch.long:
         type_idx: One-hot encoding of the bond type. 0 single, 1 double, 2 triple, 3 aromatic. Dim. values: 4
@@ -106,8 +115,11 @@ def smiles2cell(smiles: str, use_positions: bool) -> CellComplex:
     """
     # Preprocess important data to assign features to the molecular graph
     atom_types = {elem: num for num, elem in enumerate(["H", "C", "N", "O", "F", "Cl", "S", "Br", "B", "Ge", "Si",
-                                                        "P", "Se"])}
+                                                        "P", "Se", "As"])}
     bonds = {BT.SINGLE: 0, BT.DOUBLE: 1, BT.TRIPLE: 2, BT.AROMATIC: 3}
+    chirality_types = {ChiralType.CHI_UNSPECIFIED: 0, ChiralType.CHI_TETRAHEDRAL_CW: 1, ChiralType.CHI_TETRAHEDRAL_CCW: 2,
+                   ChiralType.CHI_OTHER: 3}
+
     # rdkit version 2024.3.5 returns 8 stereos
     bond_stereo_types = {
         stereo: torch.tensor([idx]) for idx, stereo in BS.values.items()
@@ -128,6 +140,11 @@ def smiles2cell(smiles: str, use_positions: bool) -> CellComplex:
     sp = []
     sp2 = []
     sp3 = []
+    chiralities = []
+    total_degrees = []
+    formal_charges = []
+    num_radical_electrons = []
+
     for atom in mol.GetAtoms():
         type_idx.append(atom_types[atom.GetSymbol()])
         atomic_number.append(atom.GetAtomicNum())
@@ -136,6 +153,11 @@ def smiles2cell(smiles: str, use_positions: bool) -> CellComplex:
         sp.append(1 if hybridization == HybridizationType.SP else 0)
         sp2.append(1 if hybridization == HybridizationType.SP2 else 0)
         sp3.append(1 if hybridization == HybridizationType.SP3 else 0)
+        chiralities.append(chirality_types[atom.GetChiralTag()])
+        total_degrees.append(atom.GetTotalDegree())
+        formal_charges.append(atom.GetFormalCharge())
+        num_radical_electrons.append(atom.GetNumRadicalElectrons())
+
     z = torch.tensor(
         atomic_number, dtype=torch.long
     )  # Atomic numbers of the molecule.
@@ -190,7 +212,9 @@ def smiles2cell(smiles: str, use_positions: bool) -> CellComplex:
         .t()
         .contiguous()
     )
-    x = torch.cat([x1, x2], dim=-1)
+    x3 = one_hot(torch.tensor(chiralities), num_classes=len(chirality_types))
+    x4 = torch.tensor([total_degrees, formal_charges, num_radical_electrons], dtype=torch.float).t().contiguous()
+    x = torch.cat([x1, x2, x3, x4], dim=-1)
     # Create cell complex and add general features of the complex
     cell_complex = CellComplex()
     cell_complex.smiles = smiles
