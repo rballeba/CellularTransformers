@@ -1,0 +1,2 @@
+class_path: datasets.molecules.PCQM4Mv2.PCQM4Mv2
+init_args:

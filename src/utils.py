@@ -1,3 +1,4 @@
+import importlib
 from typing import Any
 
 import numpy as np
@@ -38,3 +39,14 @@ def generate_repeated_sparse_matrix(S: SparseMatrix, times: int) -> SparseMatrix
     values = S.val
     new_values = values.repeat_interleave(times).view(-1, times)
     return dglsp.spmatrix(indices, new_values, shape=(S.shape[0], S.shape[1]))
+
+
+def import_and_retrieve_class(class_string: str) -> Any:
+    module_name, class_name = class_string.rsplit('.', 1)
+    module = importlib.import_module(module_name)
+    return getattr(module, class_name)
+
+
+def build_class(class_string: str, *args, **kwargs) -> Any:
+    class_ = import_and_retrieve_class(class_string)
+    return class_(*args, **kwargs)
