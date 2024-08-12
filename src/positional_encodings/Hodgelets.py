@@ -3,11 +3,12 @@ import torch
 from jaxtyping import Float
 from scipy.linalg import svdvals
 from sklearn.linear_model import OrthogonalMatchingPursuitCV, OrthogonalMatchingPursuit, Lasso
+from toponetx import CellComplex, SimplicialComplex
 from toponetx.classes import CellComplex, SimplicialComplex
 
 from MathUtils import IHT, gram_matrix
 from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
-from positional_encodings.SignalProcessing import hodgelets_positional_encoding
+from positional_encodings.SignalProcessing import pad_atoms_if_needed
 from positional_encodings.TopologicalSlepians import compute_hodge_laplacian, sort_rows, \
     compute_b1b2_boundary_matrices
 
@@ -274,3 +275,17 @@ class HodgeletsPE(BasePositionalEncodings):
                                                 length_pos_enc=length_positional_encodings)
             pe[dim] = torch.tensor(pes, dtype=torch.float32)
         return pe
+
+
+def hodgelets_positional_encoding(
+        t_complex: CellComplex | SimplicialComplex,
+        dim_positional_encodings: int,
+        length_pos_enc: int,
+        padding=True,
+):
+    if isinstance(t_complex, SimplicialComplex):
+        raise NotImplementedError("SimplicialComplex not supported yet.")
+    if t_complex.dim == 0 and dim_positional_encodings == 0:
+        return np.zeros(shape=(t_complex.shape[0], length_pos_enc))
+    hodgelets = get_hodgelets(t_complex, dim_positional_encodings)
+    return pad_atoms_if_needed(hodgelets, length_pos_enc, padding)
