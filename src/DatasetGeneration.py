@@ -26,7 +26,8 @@ def generate_dataset_all_positional_encodings(dataset_config_example: DatasetCon
 def main():
     parser = argparse.ArgumentParser(description="Generate datasets with optional positional encodings.")
     parser.add_argument("config_path", type=str, help="Path to the example configuration file")
-    parser.add_argument("--all_encodings", action="store_true", help="Generate datasets for all positional encodings")
+    parser.add_argument("--all_encodings", action="store_true",
+                        help="Generate datasets for all positional encodings")
 
     args = parser.parse_args()
 
