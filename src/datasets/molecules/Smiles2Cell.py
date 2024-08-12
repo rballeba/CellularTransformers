@@ -1,6 +1,7 @@
 import torch
 from jaxtyping import Float
 from rdkit import Chem
+from rdkit.Chem import AllChem
 from rdkit.Chem.rdchem import BondDir as BD
 from rdkit.Chem.rdchem import BondStereo as BS
 from rdkit.Chem.rdchem import BondType as BT
@@ -39,6 +40,19 @@ def smiles2cell_length() -> dict[int, int]:
         1: 21,  # Bond features
         2: 4,  # Cell features
     }
+
+
+def get_molecule_and_conformer(smiles: str, conformer_max_attempts: int = 5000) -> tuple[Chem.Mol, Chem.Conformer]:
+    """
+    Get the molecule and a conformer from a SMILES string.
+    :param smiles: The SMILES string.
+    :param conformer_max_attempts: Maximum number of attempts to generate a conformer.
+    :return: A tuple with the molecule and the conformer.
+    """
+    mol = Chem.MolFromSmiles(smiles)
+    AllChem.EmbedMolecule(mol, maxAttempts=conformer_max_attempts)
+    conf = mol.GetConformer()
+    return mol, conf
 
 
 def smiles2cell(smiles: str) -> CellComplex:
@@ -80,6 +94,7 @@ def smiles2cell(smiles: str) -> CellComplex:
     - mol: RDKit molecule object obtained by Chem.MolFromSmiles from the input smiles.
     Args:
         smiles (str): A SMILES string.
+        conformer_max_attempts (int): Maximum number of attempts to generate a conformer for the molecule.
 
     Returns:
         CellComplex: A cellular_data complex.
@@ -96,10 +111,8 @@ def smiles2cell(smiles: str) -> CellComplex:
         direction: torch.tensor([idx]) for idx, direction in BD.values.items()
     }
     # Get molecule from smiles.
-    mol = Chem.MolFromSmiles(smiles)
-    # Get atoms and bonds properties
+    mol, conf = get_molecule_and_conformer(smiles)
     N = mol.GetNumAtoms()
-    conf = mol.GetConformer()
     pos = conf.GetPositions()
     pos = torch.tensor(pos, dtype=torch.float)
     type_idx = []
