@@ -1,8 +1,10 @@
 import os
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from multiprocessing import cpu_count
 from typing import Optional
 
 import torch
-from jaxtyping import Int
+from jaxtyping import Int, Float
 from ogb.lsc import PCQM4Mv2Dataset
 from torch_geometric.data import Data
 from tqdm import tqdm
@@ -92,7 +94,18 @@ class PCQM4Mv2(BaseDataset):
             base_path = os.path.join(base_path, f"{idx}.pt")
         return base_path
 
-    def generate_and_save_molecules(self) -> None:
+    def process_single_molecule(self, args: tuple[int, str, Float[torch.Tensor, "..."]]) -> None:
+        i, smiles, y = args
+        # Generate and save molecule cell complexes
+        molecule_cell_cmplx = smiles2cell(smiles, use_positions=False)
+        # Add labels to the cell complex
+        molecule_cell_cmplx.y = torch.tensor(y, dtype=torch.float32)
+        torch.save(molecule_cell_cmplx, self.molecules_path(i))
+        # Generate and save neighborhood matrices
+        neighborhood_matrices = get_all_neighborhood_matrices(molecule_cell_cmplx)
+        torch.save(neighborhood_matrices, self.neighborhood_matrices_path(i))
+
+    def generate_and_save_molecules(self, max_workers: int = 8) -> None:
         print("Loading raw PCQM4Mv2 dataset...")
         smiles_ds = PCQM4Mv2Dataset(root=self.raw_save_dir, only_smiles=True)
         print("Raw PCQM4Mv2 loaded. Generating cell complex dataset...")
@@ -103,30 +116,37 @@ class PCQM4Mv2(BaseDataset):
         # Save the length of the dataset
         torch.save(len(smiles_ds), self.length_file)
         # Process all the smiles and generate cellular_data complexes from it.
-        for i in tqdm(range(len(smiles_ds))):
-            smiles, y = smiles_ds[i]
-            # Generate and save molecule cell complexes
-            molecule_cell_cmplx = smiles2cell(smiles, use_positions=False)
-            # Add labels to the cell complex
-            molecule_cell_cmplx.y = torch.tensor(y, dtype=torch.float32)
-            torch.save(molecule_cell_cmplx, self.molecules_path(i))
-            # Generate and save neighborhood matrices
-            neighborhood_matrices = get_all_neighborhood_matrices(molecule_cell_cmplx)
-            torch.save(neighborhood_matrices, self.neighborhood_matrices_path(i))
+        # Prepare arguments for parallel processing.
+        max_workers = min(max_workers, cpu_count())  # Number of workers used during preprocessing.
+        print("Preparing smiles for parallel processing...")
+        args_list = [(i, *smiles_ds[i]) for i in range(len(smiles_ds))]
+        # Use ProcessPoolExecutor for parallel processing
+        print("Processing smiles...")
+        with ProcessPoolExecutor(max_workers=max_workers) as executor:
+            futures = [executor.submit(self.process_single_molecule, arg) for arg in args_list]
+            for _ in tqdm(as_completed(futures), total=len(futures)):
+                pass  # This will update the progress bar as tasks complete
         # Finally, save splits
         self.generate_and_save_splits(smiles_ds)
         print("PCQM4Mv2 cell dataset generated.")
 
-    def generate_and_save_positional_encodings(self) -> None:
+    def process_single_positional_encoding(self, i: int) -> None:
+        cell_complex = torch.load(self.molecules_path(i))
+        positional_encodings = get_positional_encodings(t_complex=cell_complex,
+                                                        pe_type=self.positional_encoding_type,
+                                                        length_positional_encodings=
+                                                        self.length_positional_encodings)
+        torch.save(positional_encodings, self.positional_encodings_path(i))
+
+    def generate_and_save_positional_encodings(self, max_workers: int = 8) -> None:
         print("Generating positional encodings for the dataset...")
         os.makedirs(self.positional_encodings_path(), exist_ok=True)  # Create pe type.
-        for i in tqdm(range(len(self))):
-            cell_complex = torch.load(self.molecules_path(i))
-            positional_encodings = get_positional_encodings(t_complex=cell_complex,
-                                                            pe_type=self.positional_encoding_type,
-                                                            length_positional_encodings=
-                                                            self.length_positional_encodings)
-            torch.save(positional_encodings, self.positional_encodings_path(i))
+        # Prepare arguments for parallel processing.
+        max_workers = min(max_workers, cpu_count())  # Number of workers used during preprocessing.
+        with ProcessPoolExecutor(max_workers=max_workers) as executor:
+            futures = [executor.submit(self.process_single_positional_encoding, arg) for arg in range(len(self))]
+            for _ in tqdm(as_completed(futures), total=len(futures)):
+                pass  # This will update the progress bar as tasks complete
 
     def generate_and_save_splits(self, smiles_ds) -> None:
         os.makedirs(self.split_path(), exist_ok=True)
