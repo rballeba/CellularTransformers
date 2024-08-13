@@ -1,4 +1,4 @@
-class_path: datasets.molecules.PCQM4Mv2.PCQM4Mv2
+class_path: builders.PCQM4Mv2Builder.PCQM4Mv2Builder
 init_args:
   dataset_modality: 'cell_complex'
   length_positional_encodings: 12

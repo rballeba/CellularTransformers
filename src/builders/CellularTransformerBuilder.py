@@ -15,14 +15,14 @@ class CellularTransformerBuilder(BaseBuilder):
         for key, value in kwargs.items():
             match key:
                 case "initialization":
-                    self.init_params["initialization"] = WeightInitialization[value]
+                    self.init_params["initialization"] = WeightInitialization(value)
                 case "input_preprocessing_type":
                     if isinstance(value, dict):
                         proc_preprocessing_type = dict()
                         for k, v in value.items():
                             proc_preprocessing_type[k] = InputPreprocessing[v]
                     else:
-                        proc_preprocessing_type = InputPreprocessing[value]
+                        proc_preprocessing_type = InputPreprocessing(value)
                     self.init_params["input_preprocessing_type"] = proc_preprocessing_type
                 case "layer_tensor_diagrams":
                     if isinstance(value, list):
@@ -33,9 +33,9 @@ class CellularTransformerBuilder(BaseBuilder):
                         proc_layer_tensor_diagrams = TensorDiagram(value)
                     self.init_params["layer_tensor_diagrams"] = proc_layer_tensor_diagrams
                 case "positional_encoding_type":
-                    self.init_params["positional_encoding_type"] = PositionalEncodingsType[value]
+                    self.init_params["positional_encoding_type"] = PositionalEncodingsType(value)
                 case "readout":
-                    self.init_params["readout"] = Readout[value]
+                    self.init_params["readout"] = Readout(value)
                 case _:
                     self.init_params[key] = value
 

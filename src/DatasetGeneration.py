@@ -14,7 +14,7 @@ def generate_dataset_all_positional_encodings(dataset_config_example: DatasetCon
         print("Generating dataset for all positional encodings...")
         for positional_encoding_type in PositionalEncodingsType:
             new_init_args = dataset_config_example.init_args.copy()
-            new_init_args["positional_encoding_type"] = positional_encoding_type.name
+            new_init_args["positional_encoding_type"] = positional_encoding_type.value
             dataset_config = DatasetConfig(class_path=dataset_config_example.class_path, init_args=new_init_args)
             generate_dataset(dataset_config)
     else:

@@ -83,12 +83,12 @@ class PCQM4Mv2(BaseDataset):
     def split_path(self, mode: Optional[str] = None) -> str:
         base_path = os.path.join(self.processed_save_dir, "splits")
         if mode is not None:
-            assert mode in ["train", "valid", "testdev", "testchallenge"]
+            assert mode in ["train", "valid", "test-dev", "testchallenge"]
             base_path = os.path.join(base_path, f'{mode}.pt')
         return base_path
 
     def positional_encodings_path(self, idx: Optional[int] = None) -> str:
-        pe_folder_name = f"{self.positional_encoding_type.name}_length_{self.length_positional_encodings}"
+        pe_folder_name = f"{self.positional_encoding_type.value}_length_{self.length_positional_encodings}"
         base_path = os.path.join(self.processed_save_dir, "positional_encodings", pe_folder_name)
         if idx is not None:
             base_path = os.path.join(base_path, f"{idx}.pt")
