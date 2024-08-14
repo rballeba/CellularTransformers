@@ -29,6 +29,9 @@ class Interaction:
             raise ValueError("Invalid pair format. Both N and M should be integers.")
         return Interaction(int(in_dim), int(out_dim))
 
+    def __hash__(self):
+        return hash((self.in_dim, self.out_dim))
+
 
 class TensorDiagram:
     """
