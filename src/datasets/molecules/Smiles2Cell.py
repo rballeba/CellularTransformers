@@ -230,7 +230,7 @@ def smiles2cell(smiles: str, use_positions: bool) -> CellComplex:
     # Iterate through all the edges and their features and add them to the cellular complex
     for i in range(edge_index.size(1)):
         cell_complex.add_edge(
-            edge_index[0, i], edge_index[1, i], x=edge_attr[i]
+            int(edge_index[0, i]), int(edge_index[1, i]), x=edge_attr[i]
         )
     # Now, we create the rings (minimal rings) and we add the corresponding features.
     cells = set()
@@ -261,6 +261,6 @@ def extract_molecule_signals(cell_complex: CellComplex) -> dict[int, Float[torch
     for dim in range(cell_complex.dim + 1):
         concatenated_features = []
         for cell in cell_complex.skeleton(dim):
-            concatenated_features.append(cell.x)
+            concatenated_features.append(cell_complex[cell]['x'])
         signals[dim] = torch.tensor(concatenated_features, dtype=torch.float32)
     return signals
