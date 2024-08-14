@@ -85,10 +85,10 @@ class SparseMultiHeadAttention(nn.Module):
             return attention_coefficients_d
         return attention_coefficients
 
-    def forward(self, h_source: Float[torch.Tensor, "n_source, dh, nh"],
-                h_target: Float[torch.Tensor, "n_target, dh, nh"],
+    def forward(self, h_source: Float[torch.Tensor, "n_source dh  nh"],
+                h_target: Float[torch.Tensor, "n_target dh nh"],
                 batch_mask: Optional[SparseMatrix] = None,
-                attention_mask: Optional[SparseMatrix] = None) -> Float[torch.Tensor, "n_target, dh, nh"]:
+                attention_mask: Optional[SparseMatrix] = None) -> Float[torch.Tensor, "n_target dh nh"]:
         """
         Performs multi-head attention with sparse masks for batches and attention.
         Batch mask is used to allow only attention between signals of the same batch.

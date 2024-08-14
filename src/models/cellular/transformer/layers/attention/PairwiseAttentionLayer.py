@@ -26,7 +26,7 @@ def _get_attending_cells(batch_mask: SparseMatrix) -> Float[torch.Tensor, "n_tar
     return batch_mask.smin(dim=1)
 
 
-def _correct_non_attending_outputs(h: Float[torch.Tensor, "n_target, dh, nh"], batch_mask: SparseMatrix):
+def _correct_non_attending_outputs(h: Float[torch.Tensor, "n_target dh nh"], batch_mask: SparseMatrix):
     """
     Corrects the outputs of the layer that are not attending anything.
     :param h: Target dim signals. Shape (n_target, dh, nh)
@@ -74,11 +74,11 @@ class PairwiseAttentionLayer(nn.Module):
         init_fn(self.FFN2.weight)
 
     def forward(self,
-                h_target: Float[torch.Tensor, "n_target, dh, nh"],
-                h_source_normalized: Float[torch.Tensor, "n_source, dh, nh"],
-                h_target_normalized: Float[torch.Tensor, "n_target, dh, nh"],
+                h_target: Float[torch.Tensor, "n_target dh nh"],
+                h_source_normalized: Float[torch.Tensor, "n_source dh nh"],
+                h_target_normalized: Float[torch.Tensor, "n_target dh nh"],
                 batch_mask: SparseMatrix,
-                attention_mask: SparseMatrix) -> Float[torch.Tensor, "n_target, dh, nh"]:
+                attention_mask: SparseMatrix) -> Float[torch.Tensor, "n_target dh nh"]:
         """
         Performs a pairwise pre-norm transformer layer using batch and attention masks.
         :param h_target: Unnormalized target dim signals. Shape (n_target, dh, nh)
