@@ -262,5 +262,5 @@ def extract_molecule_signals(cell_complex: CellComplex) -> dict[int, Float[torch
         concatenated_features = []
         for cell in cell_complex.skeleton(dim):
             concatenated_features.append(cell_complex[cell]['x'])
-        signals[dim] = torch.tensor(concatenated_features, dtype=torch.float32)
+        signals[dim] = torch.stack(concatenated_features).to(torch.float32)
     return signals
