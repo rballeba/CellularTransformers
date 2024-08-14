@@ -237,7 +237,7 @@ def smiles2cell(smiles: str, use_positions: bool) -> CellComplex:
     ring_info = mol.GetRingInfo()
     for ring in ring_info.AtomRings():
         feature_vector = compute_ring_features(frozenset(ring), mol)
-        cells.add((list(ring), feature_vector))
+        cells.add((tuple(ring), feature_vector))
     # Remove rings with less than 3 atoms
     cells = {cell for cell in cells if len(cell[0]) >= 3}
 
