@@ -13,7 +13,6 @@ from datasets.DataTypes import CellComplexData, NeighborhoodMatrixType, Neighbor
 
 class CellularDataLoader(DataLoader):
     def __init__(self, dataset: BaseDataset, **kwargs):
-        super().__init__(dataset, **kwargs)
         collate_fn = kwargs.get("collate_fn", collate_cell_complex)
         kwargs = {k: v for k, v in kwargs.items() if k != "collate_fn"}
         super().__init__(dataset, collate_fn=collate_fn, **kwargs)
