@@ -106,6 +106,7 @@ def _get_input_preprocessing_layers(input_preprocessing_type: dict[int, InputPre
 
 
 class CellularTransformer(BaseModel):
+
     def __init__(self,
                  input_sizes: dict[int, int],
                  positional_encodings_lengths: dict[int, int],
@@ -138,6 +139,7 @@ class CellularTransformer(BaseModel):
         self.use_bias = use_bias
         self.hidden_size = hidden_size
         self.initialization = initialization
+        self.out_size = out_size
         # Configuring the attention type. Here, we decide if we drop the hierarchical structure of the
         # cellular_data complex to perform attention.
         self.forget_dimensions = forget_dimensions
@@ -160,7 +162,7 @@ class CellularTransformer(BaseModel):
         self.attention_layers = self.get_attention_layers()
         # Final MLP block and readout layer
         self.predictor = BottleneckMLP(in_features=hidden_size,
-                                       out_features=out_size,
+                                       out_features=self.out_size,
                                        num_hidden_layers=num_hidden_layers_last_mlp,
                                        dropout=dropout_final_mlp)
         self.readout_layer = get_readout_layer(readout)
@@ -299,3 +301,7 @@ class CellularTransformer(BaseModel):
 
     def forward_graph(self, x: Data) -> Float[torch.Tensor, "..."]:
         raise NotImplementedError("Pytorch_geometric graphs cannot be used as input for the cellular_data transformer.")
+
+    @property
+    def label_length(self) -> int:
+        return self.out_size

@@ -69,3 +69,12 @@ class BaseModel(nn.Module, ABC):
                 return self.forward_graph(x)
             case _:
                 raise ValueError(f"Unknown dataset modality {self.dataset_modality}")
+
+    @property
+    @abstractmethod
+    def label_length(self) -> int:
+        """
+        Length of the labels.
+        :return: Length of the labels.
+        """
+        pass
