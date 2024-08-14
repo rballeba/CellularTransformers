@@ -13,10 +13,11 @@ class BaseDataModule(LightningDataModule):
     the DataModule is agnostic to the data modality and can be used in all the experiments.
     """
 
-    def __init__(self, dataset: BaseDataset, batch_size: int):
+    def __init__(self, dataset: BaseDataset, batch_size: int, num_workers_per_dataloader: int = 4):
         super().__init__()
         self.dataset = dataset
         self.batch_size = batch_size
+        self.num_workers_per_dataloader = num_workers_per_dataloader
         # Split version of the dataset. Created during the DataModule setup.
         self.train_dataset, self.val_dataset, self.test_dataset = None, None, None
 
@@ -30,12 +31,15 @@ class BaseDataModule(LightningDataModule):
         self.test_dataset = self.dataset[self.dataset.test_indices]
 
     def train_dataloader(self) -> DataLoader:
-        return get_dataloader(self.train_dataset, batch_size=self.batch_size, shuffle=True)
+        return get_dataloader(self.train_dataset, batch_size=self.batch_size, shuffle=True,
+                              num_workers=self.num_workers_per_dataloader)
 
     def val_dataloader(self) -> DataLoader:
         if self.val_dataset is None:
             return None
-        return get_dataloader(self.val_dataset, batch_size=self.batch_size, shuffle=False)
+        return get_dataloader(self.val_dataset, batch_size=self.batch_size, shuffle=False,
+                              num_workers=self.num_workers_per_dataloader)
 
     def test_dataloader(self) -> DataLoader:
-        return get_dataloader(self.test_dataset, batch_size=self.batch_size, shuffle=False)
+        return get_dataloader(self.test_dataset, batch_size=self.batch_size, shuffle=False,
+                              num_workers=self.num_workers_per_dataloader)

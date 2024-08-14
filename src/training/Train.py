@@ -30,8 +30,8 @@ def train_individual(experiment_config: ExperimentConfig) -> None:
     dataset = experiment_config.dataset_config.build_dataset()
     data_module = BaseDataModule(
         dataset=dataset,
-        batch_size=experiment_config.batch_size
-
+        batch_size=experiment_config.batch_size,
+        num_workers_per_dataloader=experiment_config.num_workers_per_dataloader
     )
     training_module = BaseTrainingModule(
         model=model,

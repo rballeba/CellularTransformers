@@ -21,6 +21,7 @@ class ExperimentConfig:
                       training, validation, and testing.
     - max_epochs: int The maximum number of epochs to be used for the current experiment.
     - random_seed: int The random seed to be used for the current experiment.
+    - num_workers_per_dataloader: The number of workers to use in each dataloader (train/val/test).
     """
     model_config: "ModelConfig"
     dataset_config: "DatasetConfig"
@@ -30,6 +31,7 @@ class ExperimentConfig:
     batch_size: int
     max_epochs: int
     random_seed: int
+    num_workers_per_dataloader: int
 
 
 @dataclass
