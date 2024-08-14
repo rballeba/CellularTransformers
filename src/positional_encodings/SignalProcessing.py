@@ -16,5 +16,3 @@ def pad_atoms_if_needed(atoms, length_pos_enc, padding):
             constant_values=(0, 0),
         )
     return atoms[:, :length_pos_enc]
-
-

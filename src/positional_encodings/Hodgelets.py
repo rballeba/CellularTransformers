@@ -3,7 +3,6 @@ import torch
 from jaxtyping import Float
 from scipy.linalg import svdvals
 from sklearn.linear_model import OrthogonalMatchingPursuitCV, OrthogonalMatchingPursuit, Lasso
-from toponetx import CellComplex, SimplicialComplex
 from toponetx.classes import CellComplex, SimplicialComplex
 
 from MathUtils import IHT, gram_matrix

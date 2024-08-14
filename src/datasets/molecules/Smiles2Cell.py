@@ -117,8 +117,9 @@ def smiles2cell(smiles: str, use_positions: bool) -> CellComplex:
     atom_types = {elem: num for num, elem in enumerate(["H", "C", "N", "O", "F", "Cl", "S", "Br", "B", "Ge", "Si",
                                                         "P", "Se", "As"])}
     bonds = {BT.SINGLE: 0, BT.DOUBLE: 1, BT.TRIPLE: 2, BT.AROMATIC: 3}
-    chirality_types = {ChiralType.CHI_UNSPECIFIED: 0, ChiralType.CHI_TETRAHEDRAL_CW: 1, ChiralType.CHI_TETRAHEDRAL_CCW: 2,
-                   ChiralType.CHI_OTHER: 3}
+    chirality_types = {ChiralType.CHI_UNSPECIFIED: 0, ChiralType.CHI_TETRAHEDRAL_CW: 1,
+                       ChiralType.CHI_TETRAHEDRAL_CCW: 2,
+                       ChiralType.CHI_OTHER: 3}
 
     # rdkit version 2024.3.5 returns 8 stereos
     bond_stereo_types = {

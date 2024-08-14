@@ -1,0 +1,9 @@
+model_config: !include '../configs/models/CellTransformer.yaml'
+dataset_config: !include '../configs/datasets/PCQM4Mv2.yaml'
+optimizer_config: !include '../configs/train/optimizers/AdamW.yaml'
+scheduler_config: !include '../configs/train/schedulers/' #TODO
+save_path: ../results/pcqm4v2/cell_transformer
+batch_size: 256
+max_epochs: 200
+random_seed: 8
+num_workers_per_dataloader: 8

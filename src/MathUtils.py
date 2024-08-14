@@ -1,10 +1,10 @@
 import types
 
+import dgl.sparse as dglsp
 import numpy as np
 import scipy
 import torch
 from dgl.sparse import SparseMatrix
-import dgl.sparse as dglsp
 from toponetx import SimplicialComplex, CellComplex
 
 from CellComplexCombinatorics import hodge_laplacian_matrix
