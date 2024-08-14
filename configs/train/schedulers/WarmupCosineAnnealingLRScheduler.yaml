@@ -1,4 +1,0 @@
-class_path: training.optim.WarmupCosineAnnealingLRScheduler.WarmupCosineAnnealingLRScheduler
-init_args:
-  warmup_iterations: 35
-  max_iterations: 350

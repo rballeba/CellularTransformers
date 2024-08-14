@@ -1,6 +1,0 @@
-class_path: torch.optim.AdamW
-init_args:
-    lr: 0.0002
-    weight_decay: 0.0
-    eps: 1.0e-8
-    betas: [ 0.9, 0.999 ]

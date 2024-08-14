@@ -13,11 +13,10 @@ def load_yaml(file_path: str) -> dict[str, Any]:
 
 class NestedYamlLoader(yaml.SafeLoader):
     def __init__(self, stream: IO):
-        self._root = os.path.split(stream.name)[0]
         super(NestedYamlLoader, self).__init__(stream)
 
     def include(self, node: yaml.Node) -> dict[str, Any]:
-        filename = os.path.join(self._root, self.construct_scalar(node))
+        filename = self.construct_scalar(node)
         with open(filename, 'r') as f:
             return yaml.load(f, NestedYamlLoader)
 
@@ -33,7 +32,7 @@ def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
     :return: ExperimentConfig The ExperimentConfig object.
     """
     with open(yaml_file, "r") as file:
-        config = yaml.safe_load(file)
+        config = yaml.load(file, NestedYamlLoader)
 
     return ExperimentConfig(
         ModelConfig(class_path=config["model_config"]["class_path"], init_args=config["model_config"]["init_args"]),
@@ -43,7 +42,13 @@ def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
                         init_args=config["optimizer_config"]["init_args"]),
         SchedulerConfig(class_path=config["scheduler_config"]["class_path"],
                         step=config["scheduler_config"]["step"],
-                        init_args=config["scheduler_config"]["init_args"])
+                        init_args=config["scheduler_config"]["init_args"]),
+        save_path=config["save_path"],
+        batch_size=config["batch_size"],
+        max_epochs=config["max_epochs"],
+        random_seed=config["random_seed"],
+        num_workers_per_dataloader=config["num_workers_per_dataloader"]
+
     )
 
 

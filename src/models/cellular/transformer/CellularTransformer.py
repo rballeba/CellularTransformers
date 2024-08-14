@@ -83,7 +83,7 @@ def _get_layer_tensor_diagrams(tensor_diagram_input: Optional[list[TensorDiagram
 
 def _get_input_preprocessing_layers(input_preprocessing_type: dict[int, InputPreprocessing] | InputPreprocessing,
                                     input_sizes: dict[int, int],
-                                    positional_encodings_dims: dict[int, int],
+                                    positional_encodings_lengths: dict[int, int],
                                     hidden_size: int,
                                     initialization: WeightInitialization
                                     ) -> nn.ModuleList:
@@ -97,7 +97,7 @@ def _get_input_preprocessing_layers(input_preprocessing_type: dict[int, InputPre
     input_preprocessing_layers = nn.ModuleList([
         generate_input_preprocessing_layer(input_preprocessing_type=input_preprocessing_type[dim],
                                            dim_features=input_sizes[dim],
-                                           dim_positional_encoding=positional_encodings_dims[dim],
+                                           dim_positional_encoding=positional_encodings_lengths[dim],
                                            hidden_dim=hidden_size,
                                            initialization=initialization)
         for dim in input_sizes
@@ -108,7 +108,7 @@ def _get_input_preprocessing_layers(input_preprocessing_type: dict[int, InputPre
 class CellularTransformer(BaseModel):
     def __init__(self,
                  input_sizes: dict[int, int],
-                 positional_encodings_dims: dict[int, int],
+                 positional_encodings_lengths: dict[int, int],
                  out_sizes: dict[int, int],
                  num_layers: int = 8,
                  hidden_size: int = 80,
@@ -147,7 +147,7 @@ class CellularTransformer(BaseModel):
         self.layer_tensor_diagrams = _get_layer_tensor_diagrams(layer_tensor_diagrams, input_sizes, num_layers)
         # Input preprocessing layers
         self.preproc_layers = _get_input_preprocessing_layers(input_preprocessing_type, input_sizes,
-                                                              positional_encodings_dims, hidden_size, initialization)
+                                                              positional_encodings_lengths, hidden_size, initialization)
         # If the positional encodings are of eigenvector type, we randomly flip the sign of the positional encodings
         # each time we forward pass the input with the objective of learning invariance to the sign of the eigenvectors.
         self.flip_sign_pe = (positional_encoding_type
