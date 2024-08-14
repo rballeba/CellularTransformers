@@ -5,10 +5,14 @@ model_config:
     input_sizes:
       # These input sizes can be found in the file datasets/molecules/Smiles2Cell.py
       0: 27 # Atom features
-      1: 21, # Bond features
+      1: 21 # Bond features
       2: 4 # Cell features
-
-    positional_encoding_lengths: 12
+    positional_encodings_lengths:
+      # Right now, we have fixed sizes
+      0: 12
+      1: 12
+      2: 12
+    out_size: 1 # Regression task. Only one out size because by convention this model uses only vertex signals at output
     num_layers: 12
     hidden_size: 80
     num_heads: 8

@@ -30,7 +30,7 @@ class HierarchicalAttentionLayer(nn.Module):
         self.tensor_diagram = tensor_diagram
         # Normalization layers. We have one for each dimension considered.
         self.layers_norm = nn.ModuleDict(
-            {dim: nn.LayerNorm(hidden_size) for dim in self.tensor_diagram.considered_dimensions}
+            {str(dim): nn.LayerNorm(hidden_size) for dim in self.tensor_diagram.considered_dimensions}
         )
         # Attention layers. We have one for each interaction in the tensor diagram considered.
         self.attention_layers = nn.ModuleDict(
@@ -75,7 +75,7 @@ class HierarchicalAttentionLayer(nn.Module):
         updated_x = dict()
         accumulated_signals = {dim: list() for dim in x}
         # First, we get normalized signals for each dimension.
-        normalized_x = {dim: self.layers_norm[dim](x[dim]) for dim in x}
+        normalized_x = {dim: self.layers_norm[str(dim)](x[dim]) for dim in x}
         # Secondly, we compute the transformer layer for each interaction in the tensor diagram if signals of
         # interacting dimensions are available.
         for interacting_dims, attention_layer in self.attention_layers.items():

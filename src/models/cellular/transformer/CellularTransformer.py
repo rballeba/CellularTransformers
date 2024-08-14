@@ -109,7 +109,7 @@ class CellularTransformer(BaseModel):
     def __init__(self,
                  input_sizes: dict[int, int],
                  positional_encodings_lengths: dict[int, int],
-                 out_sizes: dict[int, int],
+                 out_size: int,
                  num_layers: int = 8,
                  hidden_size: int = 80,
                  num_heads: int = 8,
@@ -136,6 +136,8 @@ class CellularTransformer(BaseModel):
         self.input_preprocessing_type = input_preprocessing_type
         self.dropout_attention = dropout_attention
         self.use_bias = use_bias
+        self.hidden_size = hidden_size
+        self.initialization = initialization
         # Configuring the attention type. Here, we decide if we drop the hierarchical structure of the
         # cellular_data complex to perform attention.
         self.forget_dimensions = forget_dimensions
@@ -158,7 +160,7 @@ class CellularTransformer(BaseModel):
         self.attention_layers = self.get_attention_layers()
         # Final MLP block and readout layer
         self.predictor = BottleneckMLP(in_features=hidden_size,
-                                       out_features=out_sizes,
+                                       out_features=out_size,
                                        num_hidden_layers=num_hidden_layers_last_mlp,
                                        dropout=dropout_final_mlp)
         self.readout_layer = get_readout_layer(readout)
@@ -230,9 +232,13 @@ class CellularTransformer(BaseModel):
         return batch_masks
 
     def forward_readout(self, h: dict[int, Float[torch.Tensor, "..."]]) -> Float[torch.Tensor, "..."]:
+        # Predictions and readout are computed with vertex features by convention,
+        # because they are generally available. This can be changed by simply changing the dimension/the way the
+        # output feature vectors are computed using a predictor.
+        h = self.predictor(h[0])
         match self.readout:
             case Readout.GLOBAL_ADD_POOLING:
-                out = self.readout_layer(h)
+                out = self.readout_layer({0: h})
                 out = out[0] / self.num_heads  # We use the vertex outputs and we normalize by the number of heads.
             case _:
                 raise NotImplementedError(f"Readout {self.readout} is not implemented.")
@@ -284,8 +290,7 @@ class CellularTransformer(BaseModel):
             h = self.forward_point_cloud_attention(h, batch_matrices, attention_matrices)
         else:
             h = self.forward_hierarchical_attention(h, batch_matrices, attention_matrices)
-        # Perform predictions and readout
-        h = self.predictor(h)
+        # Perform predictions and readout.
         out = self.forward_readout(h)
         return out
 

@@ -62,10 +62,10 @@ class SparseMultiHeadAttention(nn.Module):
 
     def reset_parameters(self, gain: float = 0.7071):
         init_fn = get_initialization_function(self.initialization, gain)
-        init_fn(self.q_proj.weight, gain)
-        init_fn(self.k_proj.weight, gain)
-        init_fn(self.v_proj.weight, gain)
-        init_fn(self.out_proj.weight, gain)
+        init_fn(self.q_proj.weight)
+        init_fn(self.k_proj.weight)
+        init_fn(self.v_proj.weight)
+        init_fn(self.out_proj.weight)
 
     def apply_dropout_to_attention_coefficients(self, attention_coefficients: SparseMatrix) -> SparseMatrix:
         """
