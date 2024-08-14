@@ -57,4 +57,4 @@ save_path: ../results/pcqm4v2/cell_transformer
 batch_size: 256
 max_epochs: 200
 random_seed: 8
-num_workers_per_dataloader: 1
+num_workers_per_dataloader: 0

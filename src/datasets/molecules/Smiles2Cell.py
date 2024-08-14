@@ -236,9 +236,8 @@ def smiles2cell(smiles: str, use_positions: bool) -> CellComplex:
     cells = set()
     ring_info = mol.GetRingInfo()
     for ring in ring_info.AtomRings():
-        node_idc = frozenset(ring)
-        feature_vector = compute_ring_features(node_idc, mol)
-        cells.add((node_idc, feature_vector))
+        feature_vector = compute_ring_features(frozenset(ring), mol)
+        cells.add((list(ring), feature_vector))
     # Remove rings with less than 3 atoms
     cells = {cell for cell in cells if len(cell[0]) >= 3}
 
@@ -247,12 +246,13 @@ def smiles2cell(smiles: str, use_positions: bool) -> CellComplex:
         cell
         for cell in cells
         if not any(
-            cell[0] > other_cell[0] for other_cell in cells if cell != other_cell
+            frozenset(cell[0]) > frozenset(other_cell[0]) for other_cell in cells if cell != other_cell
         )
     }
     # Add cells to the simplicial complex
     for cell in filtered_cells:
-        cell_complex.add_cell(cell=list(cell[0]), rank=2, x=cell[1])
+        cell_complex.add_cell(cell=cell[0], rank=2, x=cell[1])
+    assert cell_complex.shape[0] == N and cell_complex.shape[1] == mol.GetNumBonds()
     return cell_complex
 
 
