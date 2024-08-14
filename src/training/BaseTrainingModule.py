@@ -1,5 +1,4 @@
 from enum import Enum
-from functools import partial
 from typing import Any, Callable
 
 import lightning as L

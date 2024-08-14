@@ -27,7 +27,7 @@ class BaseDataModule(LightningDataModule):
         # We use them to split the dataset. We assume that we always have training and test indices.
         self.train_dataset = Subset(self.dataset, self.dataset.train_indices)
         # The dataset may not have validation indices. In this case, we expect to receive a None from the property.
-        self.val_dataset = Subset(self.dataset, self.dataset.valid_indices) if self.dataset.valid_indices is not None\
+        self.val_dataset = Subset(self.dataset, self.dataset.valid_indices) if self.dataset.valid_indices is not None \
             else None
         self.test_dataset = Subset(self.dataset, self.dataset.test_indices)
 
