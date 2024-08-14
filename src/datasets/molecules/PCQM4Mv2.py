@@ -83,7 +83,7 @@ class PCQM4Mv2(BaseDataset):
     def split_path(self, mode: Optional[str] = None) -> str:
         base_path = os.path.join(self.processed_save_dir, "splits")
         if mode is not None:
-            assert mode in ["train", "valid", "test-dev", "testchallenge"]
+            assert mode in ["train", "valid", "test-dev", "test-challenge"]
             base_path = os.path.join(base_path, f'{mode}.pt')
         return base_path
 
@@ -213,7 +213,7 @@ class PCQM4Mv2(BaseDataset):
     @property
     def test_indices(self) -> Int[torch.Tensor, "number_of_test_samples"]:
         if self._test_indices is None:
-            self._test_indices = torch.load(self.split_path("test_dev"))
+            self._test_indices = torch.load(self.split_path("test-dev"))
         return self._test_indices
 
     @property

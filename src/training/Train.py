@@ -13,7 +13,7 @@ def get_callbacks() -> Optional[list[Checkpoint]]:
     callbacks = []
     # The following checkpoint allows to save the best model based on the validation loss.
     best_model_callback = ModelCheckpoint(
-        monitor=f"{StepMode.value}_loss",
+        monitor=f"{StepMode.VALID.value}_loss",
         mode="min",
         save_top_k=1,
         filename="best_model_at_epoch_{epoch}",

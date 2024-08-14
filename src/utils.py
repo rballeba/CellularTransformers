@@ -1,4 +1,5 @@
 import importlib
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -50,3 +51,8 @@ def import_and_retrieve_class(class_string: str) -> Any:
 def build_class(class_string: str, *args, **kwargs) -> Any:
     class_ = import_and_retrieve_class(class_string)
     return class_(*args, **kwargs)
+
+
+def partial_class_initialization(class_string: str, *args, **kwargs) -> Any:
+    class_ = import_and_retrieve_class(class_string)
+    return partial(class_, *args, **kwargs)

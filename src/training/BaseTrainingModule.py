@@ -15,6 +15,7 @@ from datasets.BaseDataset import TaskModality
 from datasets.DataTypes import CellComplexData, SimplicialComplexData
 from models.BaseModel import BaseModel
 from training.Configs import OptimizerConfig, SchedulerConfig
+from utils import partial_class_initialization
 
 
 class StepMode(Enum):
@@ -127,22 +128,18 @@ class BaseTrainingModule(L.LightningModule):
         return batch.to(device)
 
     def create_optimizer(self):
-        optimizer_fn = partial(
-            eval(self.optimizer_config.class_path),
-            **self.optimizer_config.init_args,
-        )
+        optimizer_fn = partial_class_initialization(self.optimizer_config.class_path,
+                                                    **self.optimizer_config.init_args)
         return optimizer_fn(self.parameters())
 
     def create_scheduler(self, optimizer):
-        scheduler_fn = partial(
-            eval(self.scheduler_config.class_path),
-            **self.scheduler_config.init_args,
-        )
+        scheduler_fn = partial_class_initialization(self.scheduler_config.class_path,
+                                                    **self.scheduler_config.init_args)
         return scheduler_fn(optimizer)
 
     def configure_optimizers(self) -> OptimizerLRScheduler:
         optimizer = self.create_optimizer()
         scheduler = self.create_scheduler(optimizer)
-        interval = "step" if self.scheduler_step else "epoch"
+        interval = "step" if self.scheduler_config.step else "epoch"
         lr_scheduler_config = {"scheduler": scheduler, "interval": interval}
         return {"optimizer": optimizer, "lr_scheduler": lr_scheduler_config}
