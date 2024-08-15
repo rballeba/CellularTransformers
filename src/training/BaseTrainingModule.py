@@ -103,8 +103,8 @@ class BaseTrainingModule(L.LightningModule):
             case _:
                 raise ValueError(f"Unsupported mode: {mode}")
         # Perform prediction, compute loss, and update the metric
-        y_hat = self(batch)
-        y = get_y(batch)
+        y_hat = self(batch).squeeze()
+        y = get_y(batch).squeeze()
         loss = self.loss_fn(y_hat, y)
         metric.update(y_hat, y)
         # Log the generated metrics, including loss
@@ -112,6 +112,7 @@ class BaseTrainingModule(L.LightningModule):
                  batch_size=batch.batch_size, prog_bar=True, sync_dist=True)
         self.log(f"{mode.value}_metric", metric, on_step=True, on_epoch=True,
                  batch_size=batch.batch_size, prog_bar=True, sync_dist=True)
+        return loss
 
     def training_step(self, batch: CellComplexData | SimplicialComplexData | Batch, batch_idx: int) -> STEP_OUTPUT:
         return self.general_step(batch, batch_idx, StepMode.TRAIN)

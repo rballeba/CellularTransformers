@@ -1,3 +1,5 @@
+from typing import Optional
+
 import torch
 import torch.nn.functional as F
 from dgl.sparse import SparseMatrix
@@ -77,8 +79,8 @@ class PairwiseAttentionLayer(nn.Module):
                 h_target: Float[torch.Tensor, "n_target dh nh"],
                 h_source_normalized: Float[torch.Tensor, "n_source dh nh"],
                 h_target_normalized: Float[torch.Tensor, "n_target dh nh"],
-                batch_mask: SparseMatrix,
-                attention_mask: SparseMatrix) -> Float[torch.Tensor, "n_target dh nh"]:
+                batch_mask: Optional[SparseMatrix],
+                attention_mask: Optional[SparseMatrix]) -> Float[torch.Tensor, "n_target dh nh"]:
         """
         Performs a pairwise pre-norm transformer layer using batch and attention masks.
         :param h_target: Unnormalized target dim signals. Shape (n_target, dh, nh)

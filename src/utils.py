@@ -56,3 +56,9 @@ def build_class(class_string: str, *args, **kwargs) -> Any:
 def partial_class_initialization(class_string: str, *args, **kwargs) -> Any:
     class_ = import_and_retrieve_class(class_string)
     return partial(class_, *args, **kwargs)
+
+
+def concat_tensors(tensors: list[torch.Tensor], dim: int = 0) -> torch.Tensor:
+    if tensors[0].dim() == 0:
+        return torch.stack(tensors, dim=dim)
+    return torch.cat(tensors, dim=dim)

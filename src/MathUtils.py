@@ -269,4 +269,4 @@ def normalize_laplacian(H: scipy.sparse.spmatrix):
 
 
 def sparse_abs(M: SparseMatrix) -> SparseMatrix:
-    dglsp.val_like(M, torch.abs(M.val))
+    return dglsp.val_like(M, torch.abs(M.val))

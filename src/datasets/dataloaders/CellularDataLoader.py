@@ -9,6 +9,7 @@ from torch.utils.data import DataLoader
 
 from datasets.BaseDataset import BaseDataset
 from datasets.DataTypes import CellComplexData, NeighborhoodMatrixType, NeighborhoodType
+from utils import concat_tensors
 
 
 class CellularDataLoader(DataLoader):
@@ -44,11 +45,12 @@ def collate_other_features_type_dependent(feature_list: list[
     collated_subfeatures = None
     if isinstance(data_example, dict):
         collated_subfeatures = dict()
-        # We assume that all the subdictionaries have the same keys.
-        for key in data_example.keys():
-            collated_subfeatures[key] = torch.cat([example[key] for example in feature_list], dim=0)
+        feature_names = set([key for example in feature_list for key in example.keys()])
+        for key in feature_names:
+            collated_subfeatures[key] = torch.cat([example[key] for example in feature_list if
+                                                   key in example], dim=0)
     if isinstance(data_example, torch.Tensor):
-        collated_subfeatures = torch.cat(feature_list, dim=0)
+        collated_subfeatures = concat_tensors(feature_list, dim=0)
     if isinstance(data_example, list):
         # We assume that all the lists have the same length.
         collated_subfeatures = [torch.cat([example[i] for example in feature_list], dim=0)
@@ -128,7 +130,9 @@ def convert_sparse_matrices_to_sparse_block_matrix(
         if matrix is None:
             # Depending on the neighborhood matrix, we need to perform different operations
             match key.type:
-                case NeighborhoodType.UPPER_ADJACENCY | NeighborhoodType.LOWER_ADJACENCY:
+                case (NeighborhoodType.UPPER_ADJACENCY | NeighborhoodType.LOWER_ADJACENCY |
+                      NeighborhoodType.LOWER_HODGE_LAPLACIAN | NeighborhoodType.UPPER_HODGE_LAPLACIAN |
+                      NeighborhoodType.HODGE_LAPLACIAN):
                     # We do not do anything, as if the matrix is None, it is because there are no cells
                     # of that dimension in the cell complex, so we do not need to add any row or column
                     pass

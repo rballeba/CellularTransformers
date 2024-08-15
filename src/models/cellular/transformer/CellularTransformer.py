@@ -4,7 +4,7 @@ from typing import Optional
 import dgl.sparse as dglsp
 import torch
 from dgl.sparse import SparseMatrix
-from jaxtyping import Float
+from jaxtyping import Float, Int
 from torch import nn
 from torch_geometric.data import Data
 
@@ -26,8 +26,8 @@ def _get_batch_mask(x: CellComplexData, interaction: Interaction):
     target_belongings = x.other_features["signals_belonging"][interaction.out_dim]
     source_belongings = x.other_features["signals_belonging"][interaction.in_dim]
     batch_mask_dense = (target_belongings.unsqueeze(1) == source_belongings).to_sparse()
-    batch_mask = dglsp.spmatrix(batch_mask_dense.indices().to(target_belongings.device),
-                                batch_mask_dense.shape)
+    batch_mask = dglsp.spmatrix(indices=batch_mask_dense.indices().to(target_belongings.device),
+                                shape=tuple(batch_mask_dense.shape))
     return batch_mask
 
 
@@ -233,14 +233,15 @@ class CellularTransformer(BaseModel):
                     batch_masks[interaction] = _get_batch_mask(x, interaction)
         return batch_masks
 
-    def forward_readout(self, h: dict[int, Float[torch.Tensor, "..."]]) -> Float[torch.Tensor, "..."]:
+    def forward_readout(self, h: dict[int, Float[torch.Tensor, "..."]],
+                        h_belongings: dict[int, Int[torch.Tensor, "total_signals"]]) -> Float[torch.Tensor, "..."]:
         # Predictions and readout are computed with vertex features by convention,
         # because they are generally available. This can be changed by simply changing the dimension/the way the
         # output feature vectors are computed using a predictor.
         h = self.predictor(h[0])
         match self.readout:
             case Readout.GLOBAL_ADD_POOLING:
-                out = self.readout_layer({0: h})
+                out = self.readout_layer(x={0: h}, x_belongings={0: h_belongings[0]})
                 out = out[0] / self.num_heads  # We use the vertex outputs and we normalize by the number of heads.
             case _:
                 raise NotImplementedError(f"Readout {self.readout} is not implemented.")
@@ -286,14 +287,14 @@ class CellularTransformer(BaseModel):
             pe_dim = None if self.input_preprocessing_type == InputPreprocessing.NO_POSITIONAL_ENCODINGS else \
                 positional_encodings[dim]
             h[dim] = self.preproc_layers[dim](x.signals[dim], pe_dim)
-            h[dim] = self.input_dropout_layers[dim](x.signals[dim])
+            h[dim] = self.input_dropout_layers[dim](h[dim])
         # Apply the attention layers.
         if self.forget_dimensions:
             h = self.forward_point_cloud_attention(h, batch_matrices, attention_matrices)
         else:
             h = self.forward_hierarchical_attention(h, batch_matrices, attention_matrices)
         # Perform predictions and readout.
-        out = self.forward_readout(h)
+        out = self.forward_readout(h, x.other_features["signals_belonging"])
         return out
 
     def forward_simplicial_complex(self, x: SimplicialComplexData) -> Float[torch.Tensor, "..."]:
