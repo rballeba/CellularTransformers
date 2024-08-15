@@ -30,6 +30,8 @@ class CellularTransformerBuilder(BaseBuilder):
                         proc_layer_tensor_diagrams = list()
                         for v in value:
                             proc_layer_tensor_diagrams.append(TensorDiagram(v))
+                    elif value is None:
+                        proc_layer_tensor_diagrams = None
                     else:
                         proc_layer_tensor_diagrams = TensorDiagram(value)
                     self.init_params["layer_tensor_diagrams"] = proc_layer_tensor_diagrams

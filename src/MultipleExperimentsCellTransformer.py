@@ -10,9 +10,12 @@ from positional_encodings.PositionalEncodings import PositionalEncodingsType
 from training.Configs import ExperimentConfig
 from training.Train import train_individual
 
+# Global queue to share GPUs among all processes.
+gpu_queue = Queue()
 
-def run_experiment(args: tuple[ExperimentConfig, str, str, bool, Queue]) -> None:
-    experiment_config, pe, mask, forget_dims, gpu_queue = args
+
+def run_experiment(args: tuple[ExperimentConfig, str, str, bool]) -> None:
+    experiment_config, pe, mask, forget_dims = args
     # Get a GPU from the queue
     gpu = gpu_queue.get()
     try:
@@ -30,7 +33,10 @@ def run_experiment(args: tuple[ExperimentConfig, str, str, bool, Queue]) -> None
         experiment_config_instance.dataset_config.init_args["positional_encoding_type"] = pe
         # Set mask type.
         experiment_config_instance.model_config.init_args["attention_mask_types"] = mask
+        # Set forget dimensions. If True, then tensor diagrams must not be provided.
         experiment_config_instance.model_config.init_args["forget_dimensions"] = forget_dims
+        if forget_dims:
+            experiment_config_instance.model_config.init_args["layer_tensor_diagrams"] = None
         # Change save path taking into account the positional encoding, mask, and forget dimensions.
         save_path: str = experiment_config_instance.save_path
         save_path = os.path.join(save_path, f"pe_{pe}_mask_{mask}_forget_{forget_dims}_gpu_{gpu}")
@@ -54,9 +60,8 @@ def perform_experiment(experiment_config: ExperimentConfig,
     pe_values = pe_values if pe_values is not None else [pe_type.value for pe_type in PositionalEncodingsType]
     mask_values = mask_values if mask_values is not None else [mask_type.value for mask_type in MaskType]
     forget_values = [True, False] if try_forget_dims else [False]
-    # Create a queue and fill it with available GPUs. This queue is shared among all processes, and it is
+    # Fill it with available GPUs. This queue is shared among all processes, and it is
     # parallel-safe.
-    gpu_queue: Queue = Queue()
     for gpu in available_gpus:
         gpu_queue.put(gpu)
 
@@ -64,7 +69,7 @@ def perform_experiment(experiment_config: ExperimentConfig,
     for pe in pe_values:
         for mask in mask_values:
             for forget_dims in forget_values:
-                experiment_args.append((experiment_config, pe, mask, forget_dims, gpu_queue))
+                experiment_args.append((experiment_config, pe, mask, forget_dims))
         with Pool(processes=len(available_gpus)) as pool:
             pool.map(run_experiment, experiment_args)
 
