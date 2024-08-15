@@ -1,4 +1,5 @@
 import argparse
+import os
 from copy import deepcopy
 from typing import Optional
 
@@ -28,6 +29,10 @@ def perform_experiment(experiment_config: ExperimentConfig,
                 # Set mask type.
                 experiment_config_instance.model_config.init_args["attention_mask_types"] = mask
                 experiment_config_instance.model_config.init_args["forget_dimensions"] = forget_dims
+                # Change save path taking into account the positional encoding, mask, and forget dimensions.
+                save_path = experiment_config_instance.save_path
+                save_path = os.path.join(save_path, f"pe_{pe}_mask_{mask}_forget_{forget_dims}")
+                experiment_config_instance.save_path = save_path
                 # Finally, perform training.
                 train_individual(experiment_config_instance)
 

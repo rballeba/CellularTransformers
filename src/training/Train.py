@@ -1,5 +1,6 @@
 import os
 from typing import Optional
+import yaml
 
 import lightning as L
 from lightning.fabric.utilities.seed import seed_everything
@@ -44,6 +45,10 @@ def train(experiment_config: ExperimentConfig) -> None:
     # Now, we set the save path for the model taking into account the random seed. This way,
     # different trials will be saved in different directories.
     final_save_path = os.path.join(experiment_config.save_path, f"seed_{experiment_config.random_seed}")
+    # Create the path and save the experiment config as a yaml
+    os.makedirs(final_save_path, exist_ok=True)
+    with open(os.path.join(final_save_path, "experiment_config.yaml"), "w") as file:
+        yaml.dump(experiment_config, file)
     # We build the model, dataset, training datamodule, and trainer to perform training using the Lightning framework.
     model = experiment_config.model_config.build_model()
     dataset = experiment_config.dataset_config.build_dataset()

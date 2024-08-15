@@ -48,8 +48,8 @@ def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
         random_seed=config["random_seed"],
         num_workers_per_dataloader=config["num_workers_per_dataloader"],
         gradient_clip=config["gradient_clip"],
-        accumulate_grad_batches=config["accumulate_grad_batches"]
-
+        accumulate_grad_batches=config["accumulate_grad_batches"],
+        number_of_trials=config["number_of_trials"]
     )
 
 
