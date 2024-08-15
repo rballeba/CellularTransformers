@@ -39,6 +39,7 @@ dict[int, Int[torch.Tensor, "..."]]]:
 def collate_other_features_type_dependent(feature_list: list[
     Float[torch.Tensor, '...'] |dict[Any, Float[torch.Tensor, '...']] | list[Float[torch.Tensor, '...']]]) \
         -> :
+    type_
 
 def collate_other_features(batch: Sequence[CellComplexData]) -> dict[Any, Float[torch.Tensor, "..."]]:
     feature_names = set(
