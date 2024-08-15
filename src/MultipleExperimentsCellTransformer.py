@@ -60,7 +60,7 @@ def perform_experiment(experiment_config: ExperimentConfig,
                        ) -> None:
     pe_values = pe_values if pe_values is not None else [pe_type.value for pe_type in PositionalEncodingsType]
     mask_values = mask_values if mask_values is not None else [mask_type.value for mask_type in MaskType]
-    forget_values = [True, False] if try_forget_dims else [False]
+    forget_values = [False, True] if try_forget_dims else [False]
     # Fill it with available GPUs. This queue is shared among all processes, and it is
     # parallel-safe.
     for gpu in available_gpus:
