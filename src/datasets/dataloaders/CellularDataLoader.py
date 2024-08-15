@@ -36,10 +36,27 @@ dict[int, Int[torch.Tensor, "..."]]]:
         signals_belonging[key] = torch.cat(signals_of_dim_belonging, dim=0)
     return signals, signals_belonging
 
+
 def collate_other_features_type_dependent(feature_list: list[
-    Float[torch.Tensor, '...'] |dict[Any, Float[torch.Tensor, '...']] | list[Float[torch.Tensor, '...']]]) \
-        -> :
-    type_
+    Float[torch.Tensor, '...'] | dict[Any, Float[torch.Tensor, '...']] | list[Float[torch.Tensor, '...']]]) \
+        -> Float[torch.Tensor, '...'] | dict[Any, Float[torch.Tensor, '...']] | list[Float[torch.Tensor, '...']]:
+    data_example = feature_list[0]
+    collated_subfeatures = None
+    if isinstance(data_example, dict):
+        collated_subfeatures = dict()
+        # We assume that all the subdictionaries have the same keys.
+        for key in data_example.keys():
+            collated_subfeatures[key] = torch.cat([example[key] for example in feature_list], dim=0)
+    if isinstance(data_example, torch.Tensor):
+        collated_subfeatures = torch.cat(feature_list, dim=0)
+    if isinstance(data_example, list):
+        # We assume that all the lists have the same length.
+        collated_subfeatures = [torch.cat([example[i] for example in feature_list], dim=0)
+                                for i in range(len(data_example))]
+    if collated_subfeatures is None:
+        raise ValueError("Unknown other features type")
+    return collated_subfeatures
+
 
 def collate_other_features(batch: Sequence[CellComplexData]) -> dict[Any, Float[torch.Tensor, "..."]]:
     feature_names = set(
@@ -55,13 +72,12 @@ def collate_other_features(batch: Sequence[CellComplexData]) -> dict[Any, Float[
     else:
         other_features = {}
         for key in feature_names:
-            other_features[key] = torch.cat(
+            other_features[key] = collate_other_features_type_dependent(
                 [
                     example.other_features[key]
                     for example in batch
                     if key in example.other_features
-                ],
-                dim=0,
+                ]
             )
     return other_features
 
