@@ -34,9 +34,9 @@ def train_individual(experiment_config: ExperimentConfig, random_seed_addition: 
     assert random_seed_addition != 0, "random_seed_addition must be different from 0."
     number_of_trials = experiment_config.number_of_trials
     for trial in range(number_of_trials):
+        train(experiment_config)
         # Change random seed
         experiment_config.random_seed += random_seed_addition
-        train(experiment_config)
 
 
 def train(experiment_config: ExperimentConfig) -> None:

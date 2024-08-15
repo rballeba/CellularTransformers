@@ -2,7 +2,8 @@ import argparse
 import os
 from copy import deepcopy
 from typing import Optional
-from multiprocessing import Pool, Queue
+from multiprocessing import Queue
+from concurrent.futures import ProcessPoolExecutor as Pool
 
 from YamlUtils import load_experiment_config
 from models.cellular.transformer.layers.attention.MaskType import MaskType
@@ -70,7 +71,7 @@ def perform_experiment(experiment_config: ExperimentConfig,
         for mask in mask_values:
             for forget_dims in forget_values:
                 experiment_args.append((experiment_config, pe, mask, forget_dims))
-        with Pool(processes=len(available_gpus)) as pool:
+        with Pool(max_workers=len(available_gpus)) as pool:
             pool.map(run_experiment, experiment_args)
 
 
