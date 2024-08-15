@@ -66,7 +66,7 @@ class PointCloudAttentionLayer(nn.Module):
             interaction = Interaction(i, j)
             batch_mask = masks[interaction]
             bm_indices = batch_mask.indices()
-            bm_values = batch_mask.values()
+            bm_values = batch_mask.val
             # We translate the indices to the corresponding part of the complete batch mask.
             indices = torch.stack([bm_indices[0] + sum(n_samples[d] for d in dims[:i]),
                                    bm_indices[1] + sum(n_samples[d] for d in dims[:j])], dim=0)

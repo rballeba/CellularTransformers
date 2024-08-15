@@ -1,5 +1,7 @@
 import os
 from typing import Optional
+
+import torch
 import yaml
 
 import lightning as L
@@ -42,6 +44,8 @@ def train_individual(experiment_config: ExperimentConfig, random_seed_addition: 
 def train(experiment_config: ExperimentConfig) -> None:
     # First of all, we seed everything to ensure reproducibility.
     seed_everything(experiment_config.random_seed)
+    # Set medium precision to speed up training.
+    torch.set_float32_matmul_precision('medium')
     # Now, we set the save path for the model taking into account the random seed. This way,
     # different trials will be saved in different directories.
     final_save_path = os.path.join(experiment_config.save_path, f"seed_{experiment_config.random_seed}")
