@@ -5,4 +5,5 @@ python3 ./MultipleExperimentsCellTransformer.py ../configs/experiments/PCQM4Mv2C
 
 # Kill all your own python processes
 
-pkill -9 -u $USER python
+pkill -u $USER -f python
+pkill -u $USER -f python3
