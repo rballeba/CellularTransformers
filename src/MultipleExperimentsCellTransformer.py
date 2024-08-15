@@ -72,13 +72,13 @@ def perform_experiment(experiment_config: ExperimentConfig,
 def main():
     parser = argparse.ArgumentParser(description="Generate datasets with optional positional encodings.")
     parser.add_argument("config_path", type=str, help="Path to the experiment configuration file")
-    parser.add_argument("--pe", type=str, action="append",
+    parser.add_argument("-p", "--pe", type=str, action="append",
                         help="Positional encoding to be used. If not provided, all positional encoding will be used.")
-    parser.add_argument("--mask", type=str, action="append",
+    parser.add_argument("-m", "--mask", type=str, action="append",
                         help="Mask type to be used. If not provided, all masks will be used.")
-    parser.add_argument("--try_forget_dims", action="store_true",
+    parser.add_argument("-f", "--try_forget_dims", action="store_true",
                         help="If provided, the experiment will try to forget some dimensions.")
-    parser.add_argument("--gpus", type=int, nargs='+', required=True,
+    parser.add_argument("-g", "--gpus", type=int, nargs='+', required=True,
                         help="List of GPU indices to use. Default is all available GPUs.")
     args = parser.parse_args()
     experiment_config = load_experiment_config(args.config_path)
