@@ -25,6 +25,7 @@ model_config:
     layer_tensor_diagrams: '0->0,0->1,0->2,1->0,1->1,1->2,2->0,2->1,2->2'
     forget_dimensions: False
     positional_encoding_type: 'BSPe'
+    attention_mask_types: 'sum'
 
 # Dataset builder details
 dataset_config:

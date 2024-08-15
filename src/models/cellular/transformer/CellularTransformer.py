@@ -18,6 +18,7 @@ from models.cellular.transformer.InputPreprocessing import InputPreprocessing, g
 from models.cellular.transformer.Readout import Readout, get_readout_layer
 from models.cellular.transformer.TensorDiagram import TensorDiagram, Interaction
 from models.cellular.transformer.layers.attention.HierarchicalAttentionLayer import HierarchicalAttentionLayer
+from models.cellular.transformer.layers.attention.MaskType import MaskType
 from models.cellular.transformer.layers.attention.PointCloudAttentionLayer import PointCloudAttentionLayer
 from positional_encodings.PositionalEncodings import PositionalEncodingsType
 
@@ -57,6 +58,19 @@ def _get_attention_mask(x: CellComplexData, interaction: Interaction):
                                          shape=(x.signals[interaction.out_dim].shape[0],
                                                 x.signals[interaction.in_dim].shape[0]))
     return attention_masks
+
+
+def _get_layer_mask_types(attention_mask_types: Optional[list[MaskType, ...] | MaskType],
+                          number_of_layers: int) -> list[MaskType, ...]:
+    if attention_mask_types is None:
+        attention_mask_types = [MaskType.NO_MASK for _ in range(number_of_layers)]
+    else:
+        if not isinstance(attention_mask_types, list):
+            # If only one mask type is provided, we repeat it for all layers.
+            attention_mask_types = [attention_mask_types for _ in range(number_of_layers)]
+    assert len(attention_mask_types) == number_of_layers, ("The number of attention mask types must be equal "
+                                                           "to the number of layers.")
+    return attention_mask_types
 
 
 def _get_layer_tensor_diagrams(tensor_diagram_input: Optional[list[TensorDiagram, ...] | TensorDiagram],
@@ -123,6 +137,7 @@ class CellularTransformer(BaseModel):
                  input_preprocessing_type: dict[int, InputPreprocessing] | InputPreprocessing =
                  InputPreprocessing.CONCATENATION_POSITIONAL_ENCODINGS,
                  layer_tensor_diagrams: Optional[list[TensorDiagram, ...] | TensorDiagram] = None,
+                 attention_mask_types: Optional[list[MaskType, ...] | MaskType] = None,
                  forget_dimensions: bool = False,  # If True, layer_tensor_diagrams must be None and attention
                  # is performed with cells as points in a point cloud, forgetting the dimensions.
                  positional_encoding_type: PositionalEncodingsType =
@@ -149,6 +164,7 @@ class CellularTransformer(BaseModel):
             layer_tensor_diagrams = None  # We use a fully connected tensor diagram, that is generated when
             # layer tensor diagrams is None.
         self.layer_tensor_diagrams = _get_layer_tensor_diagrams(layer_tensor_diagrams, input_sizes, num_layers)
+        self.attention_mask_types = _get_layer_mask_types(attention_mask_types, num_layers)
         # Input preprocessing layers
         self.preproc_layers = _get_input_preprocessing_layers(input_preprocessing_type, input_sizes,
                                                               positional_encodings_lengths, hidden_size, initialization)
@@ -183,8 +199,9 @@ class CellularTransformer(BaseModel):
                                          num_heads=self.num_heads,
                                          use_bias=self.use_bias,
                                          dropout=self.dropout_attention,
-                                         initialization=self.initialization)
-                for _ in range(self.num_layers)
+                                         initialization=self.initialization,
+                                         attention_mask_type=self.attention_mask_types[layer_idx])
+                for layer_idx in range(self.num_layers)
             ])
         else:
             return nn.ModuleList([
@@ -193,7 +210,8 @@ class CellularTransformer(BaseModel):
                                            use_bias=self.use_bias,
                                            dropout=self.dropout_attention,
                                            initialization=self.initialization,
-                                           tensor_diagram=self.layer_tensor_diagrams[layer_idx])
+                                           tensor_diagram=self.layer_tensor_diagrams[layer_idx],
+                                           attention_mask_type=self.attention_mask_types[layer_idx])
                 for layer_idx in range(self.num_layers)
             ])
 

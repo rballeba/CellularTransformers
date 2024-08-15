@@ -4,6 +4,7 @@ from models.cellular.transformer.CellularTransformer import CellularTransformer
 from models.cellular.transformer.InputPreprocessing import InputPreprocessing
 from models.cellular.transformer.Readout import Readout
 from models.cellular.transformer.TensorDiagram import TensorDiagram
+from models.cellular.transformer.layers.attention.MaskType import MaskType
 from positional_encodings.PositionalEncodings import PositionalEncodingsType
 
 
@@ -36,6 +37,14 @@ class CellularTransformerBuilder(BaseBuilder):
                     self.init_params["positional_encoding_type"] = PositionalEncodingsType(value)
                 case "readout":
                     self.init_params["readout"] = Readout(value)
+                case "attention_mask_types":
+                    if isinstance(value, list):
+                        proc_attention_mask_types = list()
+                        for v in value:
+                            proc_attention_mask_types.append(MaskType(v))
+                    else:
+                        proc_attention_mask_types = MaskType(value)
+                    self.init_params["attention_mask_types"] = proc_attention_mask_types
                 case _:
                     self.init_params[key] = value
 
