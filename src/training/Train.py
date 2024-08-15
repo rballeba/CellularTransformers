@@ -43,6 +43,8 @@ def train_individual(experiment_config: ExperimentConfig) -> None:
         max_epochs=experiment_config.max_epochs,
         callbacks=get_callbacks(),
         default_root_dir=experiment_config.save_path,
+        gradient_clip_val=experiment_config.gradient_clip,  # 0.0 means no gradient clipping
+        accumulate_grad_batches=experiment_config.accumulate_grad_batches # Usually 1 for no gradient accumulation
     )
     # 1. Perform training
     trainer.fit(model=training_module, datamodule=data_module)

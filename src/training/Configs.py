@@ -6,6 +6,7 @@ from utils import build_class
 
 @dataclass
 class ExperimentConfig:
+
     """
     Configuration for an individual experiment. It includes:
      - model_config: ModelConfig containing the model and the parameters to be passed to it
@@ -22,6 +23,8 @@ class ExperimentConfig:
     - max_epochs: int The maximum number of epochs to be used for the current experiment.
     - random_seed: int The random seed to be used for the current experiment.
     - num_workers_per_dataloader: The number of workers to use in each dataloader (train/val/test).
+    - gradient_clip: float The value to be used for gradient clipping. If 0.0, no gradient clipping will be used.
+    - accumulate_grad_batches: int The number of batches to accumulate gradients before performing an optimization step.
     """
     model_config: "ModelConfig"
     dataset_config: "DatasetConfig"
@@ -32,6 +35,8 @@ class ExperimentConfig:
     max_epochs: int
     random_seed: int
     num_workers_per_dataloader: int
+    gradient_clip: float
+    accumulate_grad_batches: int
 
 
 @dataclass

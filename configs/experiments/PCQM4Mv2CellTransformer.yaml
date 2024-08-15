@@ -14,8 +14,8 @@ model_config:
       2: 12
     out_size: 1 # Regression task. Only one out size because by convention this model uses only vertex signals at output
     num_layers: 12
-    hidden_size: 80
-    num_heads: 8
+    hidden_size: 512
+    num_heads: 32
     dropout_attention: 0.1
     dropout_final_mlp: 0.1
     dropout_input_projections: 0.0
@@ -55,6 +55,8 @@ scheduler_config:
 # Training configurations
 save_path: ../results/pcqm4v2/cell_transformer
 batch_size: 1024
-max_epochs: 200
+max_epochs: 300
 random_seed: 8
 num_workers_per_dataloader: 8
+gradient_clip: 5.0
+accumulate_grad_batches: 1 # No gradient accumulation
