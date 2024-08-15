@@ -114,8 +114,8 @@ scipy.sparse.spmatrix | SparseMatrix]:
 
 def convert_sparse_matrices_to_sparse_block_matrix(
         key: NeighborhoodMatrixType,
-        sparse_matrices: Sequence[Optional[scipy.sparse.spmatrix | SparseMatrix]],
-        batch: Sequence[CellComplexData],
+        sparse_matrices: list[Optional[scipy.sparse.spmatrix | SparseMatrix]],
+        batch: list[CellComplexData],
 ) -> scipy.sparse.spmatrix:
     rows, columns, values = [], [], []
     idx_rows, idx_cols = 0, 0
@@ -133,9 +133,17 @@ def convert_sparse_matrices_to_sparse_block_matrix(
                 case (NeighborhoodType.UPPER_ADJACENCY | NeighborhoodType.LOWER_ADJACENCY |
                       NeighborhoodType.LOWER_HODGE_LAPLACIAN | NeighborhoodType.UPPER_HODGE_LAPLACIAN |
                       NeighborhoodType.HODGE_LAPLACIAN):
-                    # We do not do anything, as if the matrix is None, it is because there are no cells
-                    # of that dimension in the cell complex, so we do not need to add any row or column
-                    pass
+                    # In this case we have two possibilities.
+                    # (1) There are no cells of that dimension in the cell complex, so we do not need to add any
+                    # row or column. We do nothing.
+                    # (2) There are cells of that dimension in the cell complex, but the matrix is not well defined
+                    # (i.e., in dimension zero one could argue that you cannot have a lower adjacency matrix or lower
+                    # hodge laplacian matrix). In this case, we should add as many rows and columns as there are cells
+                    # of that dimension in the cell complex.
+                    if c_complex.dim >= key.dimension:
+                        c_dim_cardinality = len(c_complex.signals[key.dimension])
+                        idx_rows += c_dim_cardinality
+                        idx_cols += c_dim_cardinality
                 case NeighborhoodType.BOUNDARY:
                     # Boundary dimensions are always greater or equal than one. There are two possibilities.
                     # The dimension of the cell complex c is equal to the boundary dimension minus one, meaning that
@@ -167,6 +175,9 @@ def convert_sparse_matrices_to_sparse_block_matrix(
     rows_cat = np.concatenate(rows, axis=0)
     columns_cat = np.concatenate(columns, axis=0)
     values_cat = np.concatenate(values, axis=0)
+    if (idx_rows != sum([example.signals[key.dimension - 1].shape[0] for example in batch if (key.dimension -1) in example.signals])
+        and idx_rows != sum([example.signals[key.dimension].shape[0] for example in batch if key.dimension in example.signals])):
+        print("Error!")
     return scipy.sparse.coo_matrix(
         (values_cat, (rows_cat, columns_cat)), shape=(idx_rows, idx_cols)
     )

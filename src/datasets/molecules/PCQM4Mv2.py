@@ -124,8 +124,15 @@ class PCQM4Mv2(BaseDataset):
         print("Processing smiles...")
         with ProcessPoolExecutor(max_workers=max_workers) as executor:
             futures = [executor.submit(self.process_single_molecule, arg) for arg in args_list]
-            for _ in tqdm(as_completed(futures), total=len(futures)):
-                pass  # This will update the progress bar as tasks complete
+            try:
+                for _ in tqdm(as_completed(futures), total=len(futures)):
+                    pass  # This will update the progress bar as tasks complete
+            except Exception as e:
+                print(f"Exception occurred: {e}")
+                print(f"Trying to shut down the executor...")
+                executor.shutdown(wait=False)
+                print(f"Executor shut down.")
+                raise e
         # Finally, save splits
         self.generate_and_save_splits(smiles_ds)
         print("PCQM4Mv2 cell dataset generated.")

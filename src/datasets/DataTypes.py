@@ -51,7 +51,7 @@ class CellComplexData:
     @property
     def dim(self) -> int:
         if self._dim is None:
-            self._dim = max(self.signals.keys()) + 1
+            self._dim = max(self.signals.keys())
         return self._dim
 
     def to(self, device: torch.device) -> "CellComplexData":

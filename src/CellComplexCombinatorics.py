@@ -1,3 +1,4 @@
+import numpy as np
 import scipy
 from toponetx import CellComplex
 from toponetx.utils import incidence_to_adjacency
