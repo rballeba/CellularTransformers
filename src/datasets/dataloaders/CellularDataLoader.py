@@ -36,6 +36,9 @@ dict[int, Int[torch.Tensor, "..."]]]:
         signals_belonging[key] = torch.cat(signals_of_dim_belonging, dim=0)
     return signals, signals_belonging
 
+def collate_other_features_type_dependent(feature_list: list[
+    Float[torch.Tensor, '...'] |dict[Any, Float[torch.Tensor, '...']] | list[Float[torch.Tensor, '...']]]) \
+        -> :
 
 def collate_other_features(batch: Sequence[CellComplexData]) -> dict[Any, Float[torch.Tensor, "..."]]:
     feature_names = set(
