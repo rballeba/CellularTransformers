@@ -1,3 +1,4 @@
+import os
 from typing import Optional
 
 import lightning as L
@@ -22,9 +23,27 @@ def get_callbacks() -> Optional[list[Checkpoint]]:
     return callbacks
 
 
-def train_individual(experiment_config: ExperimentConfig) -> None:
+def train_individual(experiment_config: ExperimentConfig, random_seed_addition: int = 10) -> None:
+    """
+    Trains the model for the given experiment configuration. For each trial, the random seed is changed by adding the
+    random_seed_addition to the original random seed.
+    :param experiment_config: ExperimentConfig The configuration for the experiment.
+    :param random_seed_addition: int The value to be added to the random seed for each trial. Cannot be 0.
+    """
+    assert random_seed_addition != 0, "random_seed_addition must be different from 0."
+    number_of_trials = experiment_config.number_of_trials
+    for trial in range(number_of_trials):
+        # Change random seed
+        experiment_config.random_seed += random_seed_addition
+        train(experiment_config)
+
+
+def train(experiment_config: ExperimentConfig) -> None:
     # First of all, we seed everything to ensure reproducibility.
     seed_everything(experiment_config.random_seed)
+    # Now, we set the save path for the model taking into account the random seed. This way,
+    # different trials will be saved in different directories.
+    final_save_path = os.path.join(experiment_config.save_path, f"seed_{experiment_config.random_seed}")
     # We build the model, dataset, training datamodule, and trainer to perform training using the Lightning framework.
     model = experiment_config.model_config.build_model()
     dataset = experiment_config.dataset_config.build_dataset()
@@ -42,9 +61,9 @@ def train_individual(experiment_config: ExperimentConfig) -> None:
     trainer = L.Trainer(
         max_epochs=experiment_config.max_epochs,
         callbacks=get_callbacks(),
-        default_root_dir=experiment_config.save_path,
+        default_root_dir=final_save_path,
         gradient_clip_val=experiment_config.gradient_clip,  # 0.0 means no gradient clipping
-        accumulate_grad_batches=experiment_config.accumulate_grad_batches # Usually 1 for no gradient accumulation
+        accumulate_grad_batches=experiment_config.accumulate_grad_batches  # Usually 1 for no gradient accumulation
     )
     # 1. Perform training
     trainer.fit(model=training_module, datamodule=data_module)

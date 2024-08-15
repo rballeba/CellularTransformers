@@ -25,6 +25,7 @@ class ExperimentConfig:
     - num_workers_per_dataloader: The number of workers to use in each dataloader (train/val/test).
     - gradient_clip: float The value to be used for gradient clipping. If 0.0, no gradient clipping will be used.
     - accumulate_grad_batches: int The number of batches to accumulate gradients before performing an optimization step.
+    - number_of_trials: int The number of trials to be performed for the current experiment.
     """
     model_config: "ModelConfig"
     dataset_config: "DatasetConfig"
@@ -37,6 +38,7 @@ class ExperimentConfig:
     num_workers_per_dataloader: int
     gradient_clip: float
     accumulate_grad_batches: int
+    number_of_trials: int
 
 
 @dataclass
