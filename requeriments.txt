@@ -7,6 +7,7 @@ torch==2.3.0
 # the graph data and sparse operations.
 --find-links https://data.dgl.ai/wheels/torch-2.3/cu121/repo.html
 dgl==2.3.0
+torchdata==0.8.0
 # Pydantic for dgl
 pydantic==2.8.2
 --find-links https://data.pyg.org/whl/torch-2.3.0+cu121.html
@@ -17,7 +18,7 @@ torch_sparse
 torch_cluster
 torch_spline_conv
 # Install TopoNetX library for cell, simplicial, and graph methods.
-toponetx @ git+https://github.com/pyt-team/TopoNetX@main
+toponetx==0.1.0
 # Lightning dependencies
 lightning==2.3.3
 torchmetrics==1.4.0.post0
@@ -28,3 +29,4 @@ pyyaml==6.0.1
 # Molecules and other utilies
 rdkit==2024.3.5
 karateclub==1.3.3
+pandas
