@@ -26,6 +26,10 @@ def get_callbacks() -> Optional[list[Checkpoint]]:
     return callbacks
 
 
+def get_final_save_path(experiment_config: ExperimentConfig) -> str:
+    return os.path.join(experiment_config.save_path, f"seed_{experiment_config.random_seed}")
+
+
 def train_individual(experiment_config: ExperimentConfig, random_seed_addition: int = 10) -> None:
     """
     Trains the model for the given experiment configuration. For each trial, the random seed is changed by adding the
@@ -42,8 +46,10 @@ def train_individual(experiment_config: ExperimentConfig, random_seed_addition: 
 
 
 def resume_training(experiment_config: ExperimentConfig) -> None:
-    pass
-    # TODO
+    # Get latest checkpoint
+    final_save_path = get_final_save_path(experiment_config)
+    # TODO: Complete # TODO
+    checkpoints = []
 
 
 def train(experiment_config: ExperimentConfig) -> None:
@@ -53,7 +59,7 @@ def train(experiment_config: ExperimentConfig) -> None:
     torch.set_float32_matmul_precision('medium')
     # Now, we set the save path for the model taking into account the random seed. This way,
     # different trials will be saved in different directories.
-    final_save_path = os.path.join(experiment_config.save_path, f"seed_{experiment_config.random_seed}")
+    final_save_path = get_final_save_path(experiment_config)
     # If the directory already exists, we resume the training if it has not finished.
     if os.path.exists(final_save_path):
         resume_training(experiment_config)
@@ -62,7 +68,8 @@ def train(experiment_config: ExperimentConfig) -> None:
         os.makedirs(final_save_path, exist_ok=True)
         with open(os.path.join(final_save_path, "experiment_config.yaml"), "w") as file:
             yaml.dump(experiment_config, file)
-        # We build the model, dataset, training datamodule, and trainer to perform training using the Lightning framework.
+        # We build the model, dataset, training datamodule, and trainer to perform training using the Lightning
+        # framework.
         model = experiment_config.model_config.build_model()
         dataset = experiment_config.dataset_config.build_dataset()
         data_module = BaseDataModule(

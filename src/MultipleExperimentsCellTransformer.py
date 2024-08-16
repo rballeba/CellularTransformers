@@ -40,7 +40,7 @@ def run_experiment(args: tuple[ExperimentConfig, str, str, bool]) -> None:
             experiment_config_instance.model_config.init_args["layer_tensor_diagrams"] = None
         # Change save path taking into account the positional encoding, mask, and forget dimensions.
         save_path: str = experiment_config_instance.save_path
-        save_path = os.path.join(save_path, f"pe_{pe}_mask_{mask}_forget_{forget_dims}_gpu_{gpu}")
+        save_path = os.path.join(save_path, f"pe_{pe}_mask_{mask}_forget_{forget_dims}")
         experiment_config_instance.save_path = save_path
         # Finally, perform training.
         train_individual(experiment_config_instance)

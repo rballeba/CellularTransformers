@@ -77,6 +77,8 @@ class BaseTrainingModule(L.LightningModule):
     def __init__(self, model: BaseModel, task_modality: TaskModality,
                  optimizer_config: OptimizerConfig, scheduler_config: SchedulerConfig):
         super().__init__()
+        # Lightning special method to save hyperparameters and reload from checkpoint.
+        self.save_hyperparameters()
         self.model = model
         self.task_modality = task_modality
         self.loss_fn = get_loss(task_modality)
