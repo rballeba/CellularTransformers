@@ -28,5 +28,6 @@ jaxtyping==0.2.33
 pyyaml==6.0.1
 # Molecules and other utilies
 rdkit==2024.3.5
+ogb==1.3.6
 karateclub==1.3.3
 pandas
