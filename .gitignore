@@ -5,3 +5,4 @@
 **__pycache__/
 # Local configurations
 /configs/experiments/PCQM4Mv2CellTransformerLocal.yaml
+configs/experiments/PCQM4Mv2CellTransformerLocal.yaml
