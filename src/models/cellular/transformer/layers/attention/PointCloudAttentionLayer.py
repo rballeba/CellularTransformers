@@ -68,8 +68,8 @@ class PointCloudAttentionLayer(nn.Module):
             bm_indices = batch_mask.indices()
             bm_values = batch_mask.val
             # We translate the indices to the corresponding part of the complete batch mask.
-            indices = torch.stack([bm_indices[0] + sum(n_samples[d] for d in dims[:i]),
-                                   bm_indices[1] + sum(n_samples[d] for d in dims[:j])], dim=0)
+            indices = torch.stack([bm_indices[0] + sum(n_samples[d] for d in dims[:j]),  # Out dim are rows
+                                   bm_indices[1] + sum(n_samples[d] for d in dims[:i])], dim=0) # In dim are columns
             indices_to_concat.append(indices)
             values_to_concat.append(bm_values)
         # Concatenate indices and values to generate the sparse matrix
