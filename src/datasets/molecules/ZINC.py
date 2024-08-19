@@ -156,6 +156,7 @@ class ZINC(BaseDataset):
         print("Generating and saving ZINC molecules...")
         # Create folder where the molecules will be saved
         os.makedirs(self.processed_save_dir, exist_ok=True)
+        os.makedirs(self.split_path(), exist_ok=True)
         # Load the dataset
         zinc_raw = pd.read_csv(self.raw_save_dir + '/250k_rndm_zinc_drugs_clean_3.csv')
         # Load the splits

@@ -1,0 +1,6 @@
+class_path: builders.ZINCBuilder.ZINCBuilder
+init_args:
+  dataset_modality: 'cell_complex'
+  length_positional_encodings: 12
+  save_dir_root: '../../data'
+  positional_encoding_type: 'BSPe'
