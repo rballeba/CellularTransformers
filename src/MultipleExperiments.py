@@ -1,5 +1,5 @@
-import os
 import argparse
+import os
 import subprocess
 from multiprocessing import Pool, Queue
 from typing import List

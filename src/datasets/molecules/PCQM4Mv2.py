@@ -33,7 +33,6 @@ class PCQM4Mv2(BaseDataset):
         self.save_dir_root = save_dir_root
         self.length_positional_encodings = length_positional_encodings
         self.positional_encoding_type = positional_encoding_type
-        self.force_reload = force_reload
         # Parameters that will be filled while processing the dataset
         (self.length, self._train_indices,
          self._val_indices, self._test_indices) = None, None, None, None

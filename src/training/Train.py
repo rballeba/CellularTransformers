@@ -1,10 +1,9 @@
 import os
 from typing import Optional
 
+import lightning as L
 import torch
 import yaml
-
-import lightning as L
 from lightning.fabric.utilities.seed import seed_everything
 from lightning.pytorch.callbacks import Checkpoint, ModelCheckpoint
 

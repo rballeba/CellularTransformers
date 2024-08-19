@@ -6,7 +6,6 @@ from utils import build_class
 
 @dataclass
 class ExperimentConfig:
-
     """
     Configuration for an individual experiment. It includes:
      - model_config: ModelConfig containing the model and the parameters to be passed to it

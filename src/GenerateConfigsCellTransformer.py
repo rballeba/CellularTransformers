@@ -10,7 +10,9 @@ from models.cellular.transformer.layers.attention.MaskType import MaskType
 from positional_encodings.PositionalEncodings import PositionalEncodingsType
 from training.Configs import ExperimentConfig
 
-yaml.emitter.Emitter.process_tag = lambda self, *args, **kw: None # We do this to avoid custom tags in the yaml file
+yaml.emitter.Emitter.process_tag = lambda self, *args, **kw: None  # We do this to avoid custom tags in the yaml file
+
+
 # while writing dataclasses in the config.
 
 
