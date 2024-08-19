@@ -145,7 +145,7 @@ class PCQM4Mv2(BaseDataset):
                                                         self.length_positional_encodings)
         torch.save(positional_encodings, self.positional_encodings_path(i))
 
-    def generate_and_save_positional_encodings(self, max_workers: int = 8) -> None:
+    def generate_and_save_positional_encodings(self, max_workers: int = 1) -> None:
         print("Generating positional encodings for the dataset...")
         os.makedirs(self.positional_encodings_path(), exist_ok=True)  # Create pe type.
         # Prepare arguments for parallel processing.
