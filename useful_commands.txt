@@ -1,11 +1,20 @@
-Train cellular transformer on PCQM4Mv2 (from src folder):
+Generate PCQM4Mv2 configs (from src folder):
 
-python3 ./MultipleExperimentsCellTransformer.py ../configs/experiments/PCQM4Mv2CellTransformer.yaml --gpus 2 7 -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe -m sum -m product -f
+python3 ./GenerateConfigs.py ../configs/experiments/PCQM4Mv2CellTransformer.yaml ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe -m sum -m product -f
+
+---------------------------------------
 
 Generate PCQM4Mv2 dataset (from src folder):
 
 python3 ./DatasetGeneration.py ../configs/datasets/PCQM4Mv2.yaml --all_encodings
 
+---------------------------------------
+
+Train cellular transformer on PCQM4Mv2 (from src folder and after generating configurations):
+
+python3 ./MultipleExperimentsCellTransformer.py ../configs/experiments/PCQM4Mv2CellTransformer.yaml --gpus 2 7
+
+---------------------------------------
 
 # Kill all your own python processes
 

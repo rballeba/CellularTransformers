@@ -17,6 +17,10 @@ def scipy_sparse_matrix_to_dgl_sparse(scipy_sparse_matrix: scipy.sparse.spmatrix
     indices = torch.LongTensor(np.vstack([rows, cols]))
     values = torch.FloatTensor(values)
     size = scipy_sparse_matrix.shape
+    # If there are no indices or values, we set the element (0, 0) to 0.0, as DGL does not support empty matrices.
+    if indices.numel() == 0 and values.numel() == 0:
+        indices = torch.LongTensor([[0], [0]])
+        values = torch.FloatTensor([0.0])
     return dglsp.spmatrix(indices, values, size)
 
 
