@@ -8,6 +8,11 @@ Generate PCQM4Mv2 dataset (from src folder):
 
 python3 ./DatasetGeneration.py ../configs/datasets/PCQM4Mv2.yaml --all_encodings
 
+Generate ZINC dataset (from src folder)
+
+python3 ./DatasetGeneration.py ../configs/datasets/ZINC.yaml --all_encodings
+
+
 ---------------------------------------
 
 Train cellular transformer on PCQM4Mv2 (from src folder and after generating configurations):
