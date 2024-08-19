@@ -183,7 +183,7 @@ class ZINC(BaseDataset):
         torch.save(all_proc_molecules, self.molecules_path)
         torch.save(all_proc_neighb_matrices, self.neighborhood_matrices_path)
         torch.save(train_indices, self.split_path("train"))
-        torch.save(val_indices, self.split_path("valid"))
+        torch.save(val_indices, self.split_path("val"))
         torch.save(test_indices, self.split_path("test"))
 
     def generate_positional_encodings(self) -> None:
@@ -214,8 +214,10 @@ class ZINC(BaseDataset):
         if not self.molecules_are_generated or self.force_reload:
             self.generate_and_save_molecules()
         # Load molecules, neighborhood matrices, and splits
+        print("Loading molecules and splits...")
         self.load_molecules_and_splits()
         if not self.positional_encodings_are_generated or self.force_reload:
             self.generate_positional_encodings()
         # Load positional encodings
+        print("Loading positional encodings...")
         self.load_positional_encodings()
