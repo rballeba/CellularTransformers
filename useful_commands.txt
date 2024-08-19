@@ -2,6 +2,10 @@ Generate PCQM4Mv2 configs (from src folder):
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/PCQM4Mv2CellTransformer.yaml ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer -p HodgeLapEig -p BSPe -m sum -m product -f
 
+Generate ZINC configs (from src folder):
+
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer.yaml ../configs/auto_generated/experiments/ZINCCellTransformer -p HodgeLapEig -p BSPe -p RWBSPe -p TopoSlepiansPE -p RWPe  -m sum -f
+
 ---------------------------------------
 
 Generate PCQM4Mv2 dataset (from src folder):
@@ -15,9 +19,13 @@ python3 ./DatasetGeneration.py ../configs/datasets/ZINC.yaml --all_encodings
 
 ---------------------------------------
 
-Train cellular transformer on PCQM4Mv2 (from src folder and after generating configurations):
+Train cellular transformer on PCQM4Mv2 (from src folder and after generating configurations and dataset):
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer --gpus 0 1 2 3
+
+Train cellular transformer on ZINC (from src folder and after generating configurations and dataset)
+
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer --gpus 0 1 2 3 4
 
 ---------------------------------------
 
