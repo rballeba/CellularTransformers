@@ -19,7 +19,7 @@ def execute_script(experiment_file: str) -> None:
     env = os.environ.copy()
     try:
         gpu = gpu_queue.get()
-        env["CUDA_VISIBLE_DEVICES"] = gpu
+        env["CUDA_VISIBLE_DEVICES"] = str(gpu)
         print(f"Executing {experiment_file} on GPU {gpu}")
         subprocess.run(["python3", "./IndividualExperiment.py", experiment_file],
                        env=env, check=True, shell=False)

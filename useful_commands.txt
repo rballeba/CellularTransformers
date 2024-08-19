@@ -12,7 +12,7 @@ python3 ./DatasetGeneration.py ../configs/datasets/PCQM4Mv2.yaml --all_encodings
 
 Train cellular transformer on PCQM4Mv2 (from src folder and after generating configurations):
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer --gpus 2 7
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer --gpus 0 1 2 3
 
 ---------------------------------------
 
@@ -20,3 +20,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2C
 
 pkill -u $USER -f python
 pkill -u $USER -f python3
+
+# Folder with data (datasets and results)
+
+/data-fast/128-data1/rballester/CellularTransformers

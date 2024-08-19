@@ -1,4 +1,5 @@
 import argparse
+import torch
 
 from YamlUtils import load_experiment_config
 from training.Train import train_individual
@@ -11,6 +12,7 @@ def main():
     args = parser.parse_args()
     experiment_config = load_experiment_config(args.config_path)
     print(f"Starting experiment from the config file: {args.config_path}")
+    print(f"Available GPUs: {torch.cuda.device_count()}")
     train_individual(experiment_config)
 
 
