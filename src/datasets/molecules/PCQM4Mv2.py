@@ -96,7 +96,7 @@ class PCQM4Mv2(BaseDataset):
     def process_single_molecule(self, args: tuple[int, str, Float[torch.Tensor, "..."]]) -> None:
         i, smiles, y = args
         # Generate and save molecule cell complexes
-        molecule_cell_cmplx = smiles2cell(smiles, use_positions=False)
+        molecule_cell_cmplx = smiles2cell(smiles, use_positions=False, atoms_in_dataset=self.atoms_in_dataset)
         # Add labels to the cell complex
         molecule_cell_cmplx.y = torch.tensor(y, dtype=torch.float32)
         torch.save(molecule_cell_cmplx, self.molecules_path(i))
@@ -176,7 +176,11 @@ class PCQM4Mv2(BaseDataset):
 
     @property
     def features_length(self) -> dict[int, int]:
-        return smiles2cell_length()
+        return smiles2cell_length(self.atoms_in_dataset)
+
+    @property
+    def atoms_in_dataset(self) -> list[str]:
+        return ["H", "C", "N", "O", "F", "Cl", "S", "Br", "B", "Ge", "Si", "P", "Se", "As"]
 
     def process(self) -> None:
         if not self.molecules_are_generated or self.force_reload:

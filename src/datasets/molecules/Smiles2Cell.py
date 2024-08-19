@@ -34,9 +34,9 @@ def compute_ring_features(ring: tuple[int], molecule: Chem.Mol) -> torch.Tensor:
     )
 
 
-def smiles2cell_length() -> dict[int, int]:
+def smiles2cell_length(atoms_in_dataset: list[str]) -> dict[int, int]:
     return {
-        0: 27,  # Atom features
+        0: 13 + len(atoms_in_dataset),  # Atom features
         1: 21,  # Bond features
         2: 4,  # Cell features
     }
@@ -62,15 +62,15 @@ def get_molecule_and_conformer(smiles: str, use_conformer: bool = False,
     return mh, conf
 
 
-def smiles2cell(smiles: str, use_positions: bool) -> CellComplex:
+def smiles2cell(smiles: str, use_positions: bool, atoms_in_dataset: list[str]) -> CellComplex:
     r"""Converts a SMILES string into a cellular_data complex following
     the procedure described in the paper "E(n) Equivariant Topological Neural Networks"
     https://arxiv.org/abs/2405.15429 plus the extra features given in the ogb-lsc package. In particular,
     the features are:
     - Atom features (in the order appearing in the x tensor). Dtype: torch.float:
         type_idx: One-hot encoding of the atom type where the number to each atom is assigned as
-        enumerate(["H", "C", "N", "O", "F", "Cl", "S", "Br", "B", "Ge", "Si", "P", "Se", "As"]).
-        Dim. values: 14.
+        enumerate(atoms_in_dataset).
+        Dim. values: len(atoms_in_dataset).
         atomic_number: Atomic number of the atom. Dim. values: 1.
         aromatic: 0 = False, 1 = True. Dim. values: 1.
         sp: 0 = False, 1 = True. Dim. values: 1.
@@ -110,12 +110,14 @@ def smiles2cell(smiles: str, use_positions: bool) -> CellComplex:
     Args:
         smiles (str): A SMILES string.
         use_positions (bool): If True, the positions of the atoms are used as node features.
+        atoms_in_dataset (list[str]): List of atoms in the dataset in periodic table notation. Usually, molecule
+         datasets use a subset of atoms in the periodic table. The order of the atoms in the list is the order used to
+          assign the one-hot encoding to the atom type.
     Returns:
         CellComplex: A cellular_data complex.
     """
     # Preprocess important data to assign features to the molecular graph
-    atom_types = {elem: num for num, elem in enumerate(["H", "C", "N", "O", "F", "Cl", "S", "Br", "B", "Ge", "Si",
-                                                        "P", "Se", "As"])}
+    atom_types = {elem: num for num, elem in enumerate(atoms_in_dataset)}
     bonds = {BT.SINGLE: 0, BT.DOUBLE: 1, BT.TRIPLE: 2, BT.AROMATIC: 3}
     chirality_types = {ChiralType.CHI_UNSPECIFIED: 0, ChiralType.CHI_TETRAHEDRAL_CW: 1,
                        ChiralType.CHI_TETRAHEDRAL_CCW: 2,

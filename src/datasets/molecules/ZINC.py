@@ -15,22 +15,6 @@ from datasets.molecules.Smiles2Cell import smiles2cell, smiles2cell_length, extr
 from positional_encodings.PositionalEncodings import PositionalEncodingsType, get_positional_encodings
 
 
-def process_batch_molecules(chunk_raw_dataset: pd.DataFrame) -> list[CellComplex]:
-    molecules, neighborhood_matrices = [], []
-    for idx, row in tqdm(chunk_raw_dataset.iterrows()):
-        # print row
-        smiles = row[0]
-        cell_complex = smiles2cell(smiles, use_positions=False)
-        cell_complex.logP = torch.tensor(row[1], dtype=torch.float32)
-        cell_complex.qed = torch.tensor(row[2], dtype=torch.float32)
-        cell_complex.sas = torch.tensor(row[3], dtype=torch.float32)
-        # Generate matrices
-        neighborhood_matrices_instance = get_all_neighborhood_matrices(cell_complex)
-        molecules.append(cell_complex)
-        neighborhood_matrices.append(neighborhood_matrices_instance)
-    return molecules, neighborhood_matrices
-
-
 class ZINC(BaseDataset):
     def __init__(self, dataset_modality: DataModality,
                  length_positional_encodings: int = 8,
@@ -53,6 +37,21 @@ class ZINC(BaseDataset):
     def __len__(self) -> int:
         return self._length
 
+    def process_batch_molecules(self, chunk_raw_dataset: pd.DataFrame) -> list[CellComplex]:
+        molecules, neighborhood_matrices = [], []
+        for idx, row in tqdm(chunk_raw_dataset.iterrows(), total=chunk_raw_dataset.shape[0]):
+            # print row
+            smiles = row[0]
+            cell_complex = smiles2cell(smiles, use_positions=False, atoms_in_dataset=self.atoms_in_dataset)
+            cell_complex.logP = torch.tensor(row[1], dtype=torch.float32)
+            cell_complex.qed = torch.tensor(row[2], dtype=torch.float32)
+            cell_complex.sas = torch.tensor(row[3], dtype=torch.float32)
+            # Generate matrices
+            neighborhood_matrices_instance = get_all_neighborhood_matrices(cell_complex)
+            molecules.append(cell_complex)
+            neighborhood_matrices.append(neighborhood_matrices_instance)
+        return molecules, neighborhood_matrices
+
     def to_data(self, index) -> Data:
         raise NotImplementedError("Graph format has not been implemented yet for ZINC dataset")
 
@@ -73,12 +72,16 @@ class ZINC(BaseDataset):
         raise NotImplementedError("Simplicial complex format has not been implemented yet for ZINC dataset")
 
     @property
+    def atoms_in_dataset(self) -> list[str]:
+        return ['Br', 'C', 'Cl', 'F', 'I', 'N', 'O', 'P', 'S']
+
+    @property
     def label_length(self) -> int:
         return 1
 
     @property
     def features_length(self) -> dict[int, int]:
-        return smiles2cell_length()
+        return smiles2cell_length(self.atoms_in_dataset)
 
     @property
     def train_indices(self) -> Int[torch.Tensor, "number_of_training_samples"]:
@@ -156,9 +159,9 @@ class ZINC(BaseDataset):
         # Load the dataset
         zinc_raw = pd.read_csv(self.raw_save_dir + '/250k_rndm_zinc_drugs_clean_3.csv')
         # Load the splits
-        train_idx = pd.read_csv(self.raw_save_dir + '/train.index', header=None)
-        val_idx = pd.read_csv(self.raw_save_dir + '/val.index', header=None)
-        test_idx = pd.read_csv(self.raw_save_dir + '/test.index', header=None)
+        train_idx = pd.read_csv(self.raw_save_dir + '/train.index', header=None).to_numpy().flatten()
+        val_idx = pd.read_csv(self.raw_save_dir + '/val.index', header=None).to_numpy().flatten()
+        test_idx = pd.read_csv(self.raw_save_dir + '/test.index', header=None).to_numpy().flatten()
         # Take the pandas subset of the indices
         zinc_train = zinc_raw.iloc[train_idx]
         zinc_val = zinc_raw.iloc[val_idx]
@@ -167,7 +170,7 @@ class ZINC(BaseDataset):
         # For each split, process its molecules and add them to the list
         for chunk_raw_dataset in [zinc_train, zinc_val, zinc_test]:
             print(f"Processing chunk of {len(chunk_raw_dataset)} molecules...")
-            molecules, neighborhood_matrices = process_batch_molecules(chunk_raw_dataset)
+            molecules, neighborhood_matrices = self.process_batch_molecules(chunk_raw_dataset)
             all_proc_molecules.extend(molecules)
             all_proc_neighb_matrices.extend(neighborhood_matrices)
         # Now generate new splits.
