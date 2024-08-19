@@ -188,7 +188,7 @@ class ZINC(BaseDataset):
     def generate_positional_encodings(self) -> None:
         print("Generating positional encodings for the dataset...")
         pes = []
-        for idx in range(len(self)):
+        for idx in tqdm(range(len(self))):
             cell_complex = self._molecules[idx]
             pe = get_positional_encodings(t_complex=cell_complex,
                                           pe_type=self.positional_encoding_type,
