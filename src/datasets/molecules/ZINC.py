@@ -73,7 +73,7 @@ class ZINC(BaseDataset):
 
     @property
     def atoms_in_dataset(self) -> list[str]:
-        return ['Br', 'C', 'Cl', 'F', 'I', 'N', 'O', 'P', 'S']
+        return ['H', 'Br', 'C', 'Cl', 'F', 'I', 'N', 'O', 'P', 'S']
 
     @property
     def label_length(self) -> int:
