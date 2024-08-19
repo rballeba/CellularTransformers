@@ -33,7 +33,7 @@ dataset_config:
   init_args:
     dataset_modality: 'cell_complex'
     length_positional_encodings: 12
-    save_dir_root: '../../data'
+    save_dir_root: '/data-fast/128-data1/rballester/CellularTransformers/data'
     positional_encoding_type: 'BSPe'
 
 #Optimizer configurations
@@ -54,7 +54,7 @@ scheduler_config:
     max_iterations: 200
 
 # Training configurations
-save_path: '../results/pcqm4v2/cell_transformer'
+save_path: '/data-fast/128-data1/rballester/CellularTransformers/results/ZINCCellTransformer'
 batch_size: 16
 max_epochs: 300
 random_seed: 8
