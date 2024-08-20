@@ -57,6 +57,8 @@ def get_training_state_and_checkpoint(save_path: str) -> list[TrainingState, Opt
     # If the base directory does not exist, training has not started.
     if not os.path.exists(save_path):
         return TrainingState.NOT_STARTED, None
+    # Each training attempt is saved in the lightning_logs folder (we refer to the training attempt, and not to
+    # experiment with different random seeds).
     logs_folder = os.path.join(save_path, "lightning_logs")
     # If the logs folder does not exist, training has not started and something happened between the creation of the
     # base directory and the creation of the logs folder.
