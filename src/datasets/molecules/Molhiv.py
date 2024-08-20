@@ -80,7 +80,7 @@ class Molhiv(BaseDataset):
     @property
     def test_indices(self) -> Int[torch.Tensor, "number_of_test_samples"]:
         if self._test_indices is None:
-            self._test_indices = torch.load(self.split_path("test-dev"))
+            self._test_indices = torch.load(self.split_path("test"))
         return self._test_indices
 
     @property
@@ -140,7 +140,7 @@ class Molhiv(BaseDataset):
 
     def process_single_molecule(self, idx: int, molecule_molhiv: Series) -> None:
         smiles = molecule_molhiv['smiles']
-        y = torch.tensor(molecule_molhiv['HIV_active'])
+        y = torch.tensor(molecule_molhiv['HIV_active'], dtype=torch.float32)
         # Generate and save molecule cell complexes
         cell_complex = smiles2cell(smiles, use_positions=False, atoms_in_dataset=self.atoms_in_dataset,
                                    bonds_in_dataset=self.bond_types_in_dataset)
@@ -165,6 +165,7 @@ class Molhiv(BaseDataset):
         # Create folders were the data will be saved.
         os.makedirs(self.molecules_path(), exist_ok=True)  # Create molecules folder.
         os.makedirs(self.neighborhood_matrices_path(), exist_ok=True)  # Create neighborhood matrices.
+        os.makedirs(self.split_path(), exist_ok=True)
         # Save the length of the dataset
         torch.save(len(graph_dataset), self.length_file)
         # Now we iterate over the dataset and save the smiles and labels.
@@ -195,7 +196,7 @@ class Molhiv(BaseDataset):
     def generate_and_save_positional_encodings(self) -> None:
         print("Generating positional encodings for the dataset...")
         os.makedirs(self.positional_encodings_path(), exist_ok=True)  # Create pe type.
-        for i in range(len(self)):
+        for i in tqdm(range(len(self))):
             # Process each molecule on the dataset
             cell_complex = torch.load(self.molecules_path(i))
             positional_encodings = get_positional_encodings(t_complex=cell_complex,
