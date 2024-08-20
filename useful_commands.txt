@@ -4,7 +4,7 @@ python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/PCQM4Mv2CellT
 
 Generate ZINC configs (from src folder):
 
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer.yaml ../configs/auto_generated/experiments/ZINCCellTransformer -p HodgeLapEig -p BSPe -p RWBSPe -p TopoSlepiansPE -p RWPe  -m sum -f
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer.yaml ../configs/auto_generated/experiments/ZINCCellTransformer -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
 
 ---------------------------------------
 
@@ -25,7 +25,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2C
 
 Train cellular transformer on ZINC (from src folder and after generating configurations and dataset)
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer --gpus 0 1 2 3 4
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer --gpus 0 1 2 3 4 5
 
 ---------------------------------------
 

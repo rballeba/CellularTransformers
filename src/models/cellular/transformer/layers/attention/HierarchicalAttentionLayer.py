@@ -98,5 +98,5 @@ class HierarchicalAttentionLayer(nn.Module):
         # present at x, there are no accumulated signals, we simply discard this dimension in the updated signals.
         for dim in x:
             if len(accumulated_signals[dim]) != 0:
-                updated_x[dim] = torch.sum(torch.stack(accumulated_signals[dim], dim=0), dim=0)
+                updated_x[dim] = torch.mean(torch.stack(accumulated_signals[dim], dim=0), dim=0) # We do mean to avoid really high numbers.
         return updated_x
