@@ -14,9 +14,9 @@ model_config:
       2: 16
     out_size: 1 # Regression task. Only one out size because by convention this model uses only vertex signals at output
     num_layers: 10
-    hidden_size: 64
+    hidden_size: 32
     num_heads: 4
-    dropout_attention: 0.5
+    dropout_attention: 0.1
     dropout_final_mlp: 0.0
     dropout_input_projections: 0.0
     num_hidden_layers_last_mlp: 2
@@ -55,7 +55,7 @@ scheduler_config:
 
 # Training configurations
 save_path: '/data-fast/128-data1/rballester/CellularTransformers/results/ZINCCellTransformer'
-batch_size: 32
+batch_size: 512
 max_epochs: 2000
 random_seed: 8
 num_workers_per_dataloader: 8

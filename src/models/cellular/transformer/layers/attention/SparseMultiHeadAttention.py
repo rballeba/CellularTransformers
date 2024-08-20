@@ -54,7 +54,7 @@ class SparseMultiHeadAttention(nn.Module):
 
         # Mask type. For SUM, we have a weight parameter to control the importance of the mask.
         if self.attention_mask_type == MaskType.SUM:
-            self.bias_importance = nn.Parameter(torch.tensor(0.0))
+            self.bias_importance = nn.Parameter(torch.tensor(1.0))
 
         # Initialization
         self.initialization = initialization

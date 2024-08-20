@@ -110,9 +110,9 @@ class BaseTrainingModule(L.LightningModule):
         loss = self.loss_fn(y_hat, y)
         metric.update(y_hat, y)
         # Log the generated metrics, including loss
-        self.log(f"{mode.value}_loss", loss, on_step=True, on_epoch=True,
+        self.log(f"{mode.value}_loss", loss, on_step=False, on_epoch=True,
                  batch_size=batch.batch_size, prog_bar=True, sync_dist=True)
-        self.log(f"{mode.value}_metric", metric, on_step=True, on_epoch=True,
+        self.log(f"{mode.value}_metric", metric, on_step=False, on_epoch=True,
                  batch_size=batch.batch_size, prog_bar=True, sync_dist=True)
         return loss
 
