@@ -6,6 +6,11 @@ Generate ZINC configs (from src folder):
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer.yaml ../configs/auto_generated/experiments/ZINCCellTransformer -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
 
+Generate Molhiv configs (from src folder):
+
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer.yaml ../configs/auto_generated/experiments/ZINCCellTransformer -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
+
+
 ---------------------------------------
 
 Generate PCQM4Mv2 dataset (from src folder):
@@ -16,6 +21,9 @@ Generate ZINC dataset (from src folder)
 
 python3 ./DatasetGeneration.py ../configs/datasets/ZINC.yaml --all_encodings
 
+Generate Molhiv dataset (from src folder)
+
+python3 ./DatasetGeneration.py ../configs/datasets/Molhiv.yaml --all_encodings
 
 ---------------------------------------
 
@@ -26,6 +34,10 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2C
 Train cellular transformer on ZINC (from src folder and after generating configurations and dataset)
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer --gpus 0 1 2 3 4 5
+
+Train cellular transformer on ogb molhiv (from src folder and after generating configurations and dataset)
+
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer --gpus 0 1 2 3 4 5
 
 ---------------------------------------
 
