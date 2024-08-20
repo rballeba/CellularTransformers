@@ -1,4 +1,6 @@
 import os
+import shutil
+from enum import Enum
 from typing import Optional
 
 import lightning as L
@@ -10,6 +12,13 @@ from lightning.pytorch.callbacks import Checkpoint, ModelCheckpoint
 from datasets.BaseDataModule import BaseDataModule
 from training.BaseTrainingModule import BaseTrainingModule, StepMode
 from training.Configs import ExperimentConfig
+import pandas as pd
+
+
+class TrainingState(Enum):
+    NOT_STARTED = 0
+    IN_PROGRESS = 1
+    FINISHED = 2
 
 
 def get_callbacks() -> Optional[list[Checkpoint]]:
@@ -44,11 +53,45 @@ def train_individual(experiment_config: ExperimentConfig, random_seed_addition: 
         experiment_config.random_seed += random_seed_addition
 
 
-def resume_training(experiment_config: ExperimentConfig) -> None:
-    # Get latest checkpoint
-    final_save_path = get_final_save_path(experiment_config)
-    # TODO: Complete # TODO
-    checkpoints = []
+def get_training_state_and_checkpoint(save_path: str) -> list[TrainingState, Optional[str]]:
+    # If the base directory does not exist, training has not started.
+    if not os.path.exists(save_path):
+        return TrainingState.NOT_STARTED, None
+    logs_folder = os.path.join(save_path, "lightning_logs")
+    # If the logs folder does not exist, training has not started and something happened between the creation of the
+    # base directory and the creation of the logs folder.
+    if not os.path.exists(logs_folder):
+        return TrainingState.NOT_STARTED, None
+    versions = [int(subpath.split('_')[1]) for subpath in os.listdir(logs_folder)
+                if os.path.isdir(os.path.join(logs_folder, subpath))]
+    # If there are no versions, training has not started. Note: it is not the only condition to check if training has
+    # started.
+    if len(versions) == 0:
+        return TrainingState.NOT_STARTED, None
+    latest_version = max(versions)  # We always care about the latest version, to make things easier. However, this does
+    # not cover all the possible edge cases (e.g., latest version folder exists but no checkpoint to retrieve).
+    training_folder = os.path.join(logs_folder, f"version_{latest_version}")
+    # Load metrics to see if we find test_metric and test_loss. If we find them, training has finished.
+    metrics_file = os.path.join(training_folder, "metrics.csv")
+    if not os.path.exists(metrics_file):
+        raise ValueError(f"Metrics file not found in {save_path} but training started. Remove folder manually.")
+    metrics = pd.read_csv(metrics_file)
+    # Check if the metrics file contains the test_metric and test_loss columns
+    if "test_metric" in metrics.columns and "test_loss" in metrics.columns:
+        return TrainingState.FINISHED, None
+    # If we have not found the test_metric and test_loss columns, we check if we have the checkpoint file.
+    checkpoint_folder = os.path.join(training_folder, "checkpoints")
+    if not os.path.exists(checkpoint_folder):
+        raise ValueError(f"Checkpoints folder not found in {save_path} but training started. Remove folder manually.")
+    # Get the latest checkpoint
+    checkpoints = [checkpoint for checkpoint in os.listdir(checkpoint_folder)
+                   if (os.path.isfile(os.path.join(checkpoint_folder, checkpoint))
+                       and checkpoint.endswith(".ckpt"))]
+    if len(checkpoints) > 1:
+        raise ValueError(f"More than one checkpoint found in {checkpoint_folder}.")
+    if len(checkpoints) == 0:
+        raise ValueError(f"No checkpoint found in {save_path}.")
+    return TrainingState.IN_PROGRESS, os.path.join(checkpoint_folder, checkpoints[0])
 
 
 def train(experiment_config: ExperimentConfig) -> None:
@@ -60,13 +103,19 @@ def train(experiment_config: ExperimentConfig) -> None:
     # different trials will be saved in different directories.
     final_save_path = get_final_save_path(experiment_config)
     # If the directory already exists, we resume the training if it has not finished.
-    if os.path.exists(final_save_path):
-        resume_training(experiment_config)
+    training_state, checkpoint_path = get_training_state_and_checkpoint(final_save_path)
+    if training_state == TrainingState.FINISHED:
+        print(f"Training already finished in {final_save_path}. Skipping...")
     else:
-        # Create the path and save the experiment config as a yaml
-        os.makedirs(final_save_path, exist_ok=True)
-        with open(os.path.join(final_save_path, "experiment_config.yaml"), "w") as file:
-            yaml.dump(experiment_config, file)
+        if training_state == TrainingState.NOT_STARTED:
+            # First, we remove the final save path if it exists.
+            if os.path.exists(final_save_path):
+                print(f"Removing existing directory {final_save_path}")
+                shutil.rmtree(final_save_path)
+            # Create the path and save the experiment config as a yaml
+            os.makedirs(final_save_path, exist_ok=True)
+            with open(os.path.join(final_save_path, "experiment_config.yaml"), "w") as file:
+                yaml.dump(experiment_config, file)
         # We build the model, dataset, training datamodule, and trainer to perform training using the Lightning
         # framework.
         model = experiment_config.model_config.build_model()
@@ -89,8 +138,8 @@ def train(experiment_config: ExperimentConfig) -> None:
             gradient_clip_val=experiment_config.gradient_clip,  # 0.0 means no gradient clipping
             accumulate_grad_batches=experiment_config.accumulate_grad_batches  # Usually 1 for no gradient accumulation
         )
-        # 1. Perform training
-        trainer.fit(model=training_module, datamodule=data_module)
+        # 1. Perform training. If checkpoint_path is not None, we resume training. Else, we start from scratch.
+        trainer.fit(model=training_module, datamodule=data_module, ckpt_path=checkpoint_path)
         # 2. Get the best model, if model callback is used. If not, use the model after training.
         if trainer.checkpoint_callback is not None:
             best_model = BaseTrainingModule.load_from_checkpoint(trainer.checkpoint_callback.best_model_path)
