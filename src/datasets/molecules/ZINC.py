@@ -4,6 +4,8 @@ from typing import Optional, Literal
 import pandas as pd
 import torch
 from jaxtyping import Int
+from rdkit.Chem import BondType
+from rdkit.Chem.rdchem import BondType as BT
 from toponetx import CellComplex
 from torch_geometric.data import Data, download_url
 from tqdm import tqdm
@@ -42,7 +44,8 @@ class ZINC(BaseDataset):
         for idx, row in tqdm(chunk_raw_dataset.iterrows(), total=chunk_raw_dataset.shape[0]):
             # print row
             smiles = row[0]
-            cell_complex = smiles2cell(smiles, use_positions=False, atoms_in_dataset=self.atoms_in_dataset)
+            cell_complex = smiles2cell(smiles, use_positions=False, atoms_in_dataset=self.atoms_in_dataset,
+                                       bonds_in_dataset=self.bond_types_in_dataset)
             cell_complex.logP = torch.tensor(row[1], dtype=torch.float32)
             cell_complex.qed = torch.tensor(row[2], dtype=torch.float32)
             cell_complex.sas = torch.tensor(row[3], dtype=torch.float32)
@@ -76,12 +79,16 @@ class ZINC(BaseDataset):
         return ['H', 'Br', 'C', 'Cl', 'F', 'I', 'N', 'O', 'P', 'S']
 
     @property
+    def bond_types_in_dataset(self) -> list[BondType]:
+        return [BT.SINGLE, BT.DOUBLE, BT.TRIPLE, BT.AROMATIC]
+
+    @property
     def label_length(self) -> int:
         return 1
 
     @property
     def features_length(self) -> dict[int, int]:
-        return smiles2cell_length(self.atoms_in_dataset)
+        return smiles2cell_length(self.atoms_in_dataset, self.bond_types_in_dataset)
 
     @property
     def train_indices(self) -> Int[torch.Tensor, "number_of_training_samples"]:
@@ -174,7 +181,7 @@ class ZINC(BaseDataset):
             molecules, neighborhood_matrices = self.process_batch_molecules(chunk_raw_dataset)
             all_proc_molecules.extend(molecules)
             all_proc_neighb_matrices.extend(neighborhood_matrices)
-        # Now generate new splits.
+        # Now generate the splits.
         train_indices = torch.tensor(range(len(zinc_train)))
         val_indices = torch.tensor(range(len(zinc_train), len(zinc_train) + len(zinc_val)))
         test_indices = torch.tensor(range(len(zinc_train) + len(zinc_val),

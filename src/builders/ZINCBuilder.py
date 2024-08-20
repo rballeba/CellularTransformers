@@ -1,6 +1,5 @@
 from builders.BaseBuilder import BaseBuilder
 from datasets.BaseDataset import DataModality
-from datasets.molecules.PCQM4Mv2 import PCQM4Mv2
 from datasets.molecules.ZINC import ZINC
 from positional_encodings.PositionalEncodings import PositionalEncodingsType
 

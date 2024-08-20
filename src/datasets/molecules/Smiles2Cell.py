@@ -2,7 +2,7 @@ import torch
 from jaxtyping import Float
 from rdkit import Chem
 from rdkit.Chem import AllChem
-from rdkit.Chem.rdchem import BondDir as BD, ChiralType
+from rdkit.Chem.rdchem import BondDir as BD, ChiralType, BondType
 from rdkit.Chem.rdchem import BondStereo as BS
 from rdkit.Chem.rdchem import BondType as BT
 from rdkit.Chem.rdchem import HybridizationType
@@ -34,10 +34,10 @@ def compute_ring_features(ring: tuple[int], molecule: Chem.Mol) -> torch.Tensor:
     )
 
 
-def smiles2cell_length(atoms_in_dataset: list[str]) -> dict[int, int]:
+def smiles2cell_length(atoms_in_dataset: list[str], bonds_in_dataset: list[BondType]) -> dict[int, int]:
     return {
         0: 13 + len(atoms_in_dataset),  # Atom features
-        1: 21,  # Bond features
+        1: 17 + len(bonds_in_dataset),  # Bond features
         2: 4,  # Cell features
     }
 
@@ -62,7 +62,8 @@ def get_molecule_and_conformer(smiles: str, use_conformer: bool = False,
     return mh, conf
 
 
-def smiles2cell(smiles: str, use_positions: bool, atoms_in_dataset: list[str]) -> CellComplex:
+def smiles2cell(smiles: str, use_positions: bool, atoms_in_dataset: list[str],
+                bonds_in_dataset: list[BondType]) -> CellComplex:
     r"""Converts a SMILES string into a cellular_data complex following
     the procedure described in the paper "E(n) Equivariant Topological Neural Networks"
     https://arxiv.org/abs/2405.15429 plus the extra features given in the ogb-lsc package. In particular,
@@ -86,7 +87,9 @@ def smiles2cell(smiles: str, use_positions: bool, atoms_in_dataset: list[str]) -
         num_radical_electrons: Number of radical electrons. Dim. values: 1.
 
     - Bond features (in the order appearing in the x tensor). Dtype: torch.long:
-        type_idx: One-hot encoding of the bond type. 0 single, 1 double, 2 triple, 3 aromatic. Dim. values: 4
+        type_idx: One-hot encoding of the bond type where the number to each bond is assigned as
+        enumerate(bonds_in_dataset). Dim. values: len(bonds_in_dataset).
+        Dim. values: len(bonds_in_dataset).
         bond_stereo: One-hot encoding of the bond stereochemistry. Stereonone, stereoany, stereoz, stereoe, stereocis,
                      stereotrans, stereoatropcw, stereoatropccw. Dim. values: 8.
         bond_dir: One-hot encoding of the bond direction. None, Beginwedge, Begindash, Enddownright, Endupright,
@@ -113,12 +116,14 @@ def smiles2cell(smiles: str, use_positions: bool, atoms_in_dataset: list[str]) -
         atoms_in_dataset (list[str]): List of atoms in the dataset in periodic table notation. Usually, molecule
          datasets use a subset of atoms in the periodic table. The order of the atoms in the list is the order used to
           assign the one-hot encoding to the atom type.
+        bonds_in_dataset (list[BondType]): List of bond types in the dataset. The order of the bonds in the list is the
+            order used to assign the one-hot encoding to the bond type.
     Returns:
         CellComplex: A cellular_data complex.
     """
     # Preprocess important data to assign features to the molecular graph
     atom_types = {elem: num for num, elem in enumerate(atoms_in_dataset)}
-    bonds = {BT.SINGLE: 0, BT.DOUBLE: 1, BT.TRIPLE: 2, BT.AROMATIC: 3}
+    bonds = {elem: num for num, elem in enumerate(bonds_in_dataset)}
     chirality_types = {ChiralType.CHI_UNSPECIFIED: 0, ChiralType.CHI_TETRAHEDRAL_CW: 1,
                        ChiralType.CHI_TETRAHEDRAL_CCW: 2,
                        ChiralType.CHI_OTHER: 3}
