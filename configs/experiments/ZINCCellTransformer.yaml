@@ -56,7 +56,7 @@ scheduler_config:
 # Training configurations
 save_path: '/data-fast/128-data1/rballester/CellularTransformers/results/ZINCCellTransformer'
 batch_size: 512
-max_epochs: 2000
+max_epochs: 1500
 random_seed: 8
 num_workers_per_dataloader: 8
 gradient_clip: 5.0
