@@ -38,6 +38,8 @@ def generate_config(save_dir: str, experiment_config: ExperimentConfig, pe: str,
     save_path: str = experiment_config_instance.save_path
     save_path = os.path.join(save_path, experiment_id)
     experiment_config_instance.save_path = save_path
+    # Change metric type from MetricType to str with its representation
+    experiment_config_instance.metric_type = experiment_config_instance.metric_type.value
     # Finally, save the config
     os.makedirs(save_dir, exist_ok=True)
     generated_config_path = os.path.join(save_dir, f"{experiment_id}.yaml")
