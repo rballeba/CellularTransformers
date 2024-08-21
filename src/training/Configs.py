@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from models.BaseModel import BaseModel
+from training.metrics.MetricType import MetricType
 from utils import build_class
 
 
@@ -25,6 +26,7 @@ class ExperimentConfig:
     - gradient_clip: float The value to be used for gradient clipping. If 0.0, no gradient clipping will be used.
     - accumulate_grad_batches: int The number of batches to accumulate gradients before performing an optimization step.
     - number_of_trials: int The number of trials to be performed for the current experiment.
+    - metric_type: MetricType The metric to be used to evaluate the model.
     """
     model_config: "ModelConfig"
     dataset_config: "DatasetConfig"
@@ -38,6 +40,7 @@ class ExperimentConfig:
     gradient_clip: float
     accumulate_grad_batches: int
     number_of_trials: int
+    metric_type: MetricType
 
 
 @dataclass

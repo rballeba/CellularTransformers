@@ -132,6 +132,7 @@ def train(experiment_config: ExperimentConfig) -> None:
             task_modality=dataset.task_modality,
             optimizer_config=experiment_config.optimizer_config,
             scheduler_config=experiment_config.scheduler_config,
+            metric_type=experiment_config.metric_type
         )
         trainer = L.Trainer(
             max_epochs=experiment_config.max_epochs,

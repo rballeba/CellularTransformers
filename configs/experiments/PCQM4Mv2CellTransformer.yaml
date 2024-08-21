@@ -62,3 +62,4 @@ num_workers_per_dataloader: 8
 gradient_clip: 5.0
 accumulate_grad_batches: 2 # No gradient accumulation
 number_of_trials: 1 # For the large scale dataset, we only run one trial
+metric_type: 'mean_absolute_error'

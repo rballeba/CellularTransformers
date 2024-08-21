@@ -3,6 +3,7 @@ from typing import Any, IO
 import yaml
 
 from training.Configs import ExperimentConfig, ModelConfig, DatasetConfig, OptimizerConfig, SchedulerConfig
+from training.metrics.MetricType import MetricType
 
 
 def load_yaml(file_path: str) -> dict[str, Any]:
@@ -49,7 +50,8 @@ def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
         num_workers_per_dataloader=config["num_workers_per_dataloader"],
         gradient_clip=config["gradient_clip"],
         accumulate_grad_batches=config["accumulate_grad_batches"],
-        number_of_trials=config["number_of_trials"]
+        number_of_trials=config["number_of_trials"],
+        metric_type=MetricType(config["metric_type"])
     )
 
 

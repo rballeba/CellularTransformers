@@ -7,13 +7,15 @@ import torch.nn.functional as F
 from jaxtyping import Float
 from lightning.pytorch.utilities.types import STEP_OUTPUT, OptimizerLRScheduler
 from torch_geometric.data import Batch
-from torchmetrics import MeanAbsoluteError, Accuracy, Metric
+from torchmetrics import MeanAbsoluteError, Accuracy, Metric, AUROC
 from torchmetrics.classification import BinaryAccuracy
 
 from datasets.BaseDataset import TaskModality
 from datasets.DataTypes import CellComplexData, SimplicialComplexData
 from models.BaseModel import BaseModel
 from training.Configs import OptimizerConfig, SchedulerConfig
+from training.metrics.MetricType import MetricType
+from training.metrics.OGBMetric import OGBMetric
 from utils import partial_class_initialization
 
 
@@ -40,22 +42,24 @@ def get_loss(modality: TaskModality) -> Callable:
             raise ValueError(f"Unsupported task modality: {modality}")
 
 
-def get_metric(modality: TaskModality, label_length: int) -> Metric:
+def get_metric(metric_type: MetricType, label_length: int) -> Metric:
     """
     Get a metric instance based on the task modality.
-    :param modality: Task modality.
+    :param metric_type: Metric type.
     :param label_length: Length of the dataset labels.
     :return: Tuple with the loss function and metric.
     """
-    match modality:
-        case TaskModality.WHOLE_INPUT_MULTICLASS_CLASSIFICATION:
+    match metric_type:
+        case MetricType.MULTICLASS_ACCURACY:
             metric = Accuracy(task="multiclass", num_classes=label_length)
-        case TaskModality.WHOLE_INPUT_REGRESSION:
+        case MetricType.MEAN_ABSOLUTE_ERROR:
             metric = MeanAbsoluteError()
-        case TaskModality.WHOLE_INPUT_BINARY_CLASSIFICATION:
+        case MetricType.BINARY_ACCURACY:
             metric = BinaryAccuracy(threshold=0.5)
+        case MetricType.OGB_MOLHIV_AUCROC:
+            metric = OGBMetric("molhiv")
         case _:
-            raise ValueError(f"Unsupported task modality: {modality}")
+            raise ValueError(f"Unsupported metric type: {metric_type}")
     return metric
 
 
@@ -75,7 +79,8 @@ class BaseTrainingModule(L.LightningModule):
     """
 
     def __init__(self, model: BaseModel, task_modality: TaskModality,
-                 optimizer_config: OptimizerConfig, scheduler_config: SchedulerConfig):
+                 optimizer_config: OptimizerConfig, scheduler_config: SchedulerConfig,
+                 metric_type: MetricType):
         super().__init__()
         # Lightning special method to save hyperparameters and reload from checkpoint.
         self.save_hyperparameters()
@@ -83,9 +88,9 @@ class BaseTrainingModule(L.LightningModule):
         self.task_modality = task_modality
         self.loss_fn = get_loss(task_modality)
         # Metrics for the different Module modalities
-        self.train_metric = get_metric(task_modality, model.label_length)
-        self.val_metric = get_metric(task_modality, model.label_length)
-        self.test_metric = get_metric(task_modality, model.label_length)
+        self.train_metric = get_metric(metric_type, model.label_length)
+        self.val_metric = get_metric(metric_type, model.label_length)
+        self.test_metric = get_metric(metric_type, model.label_length)
         # Optimization configuration
         self.optimizer_config = optimizer_config
         self.scheduler_config = scheduler_config
