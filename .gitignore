@@ -4,6 +4,5 @@
 /.vscode/
 **__pycache__/
 # Local configurations
-configs/experiments/PCQM4Mv2CellTransformerLocal.yaml
+configs/experiments/*Local*
 configs/auto_generated/*
-
