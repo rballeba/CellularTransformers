@@ -37,7 +37,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellT
 
 Train cellular transformer on ogb molhiv (from src folder and after generating configurations and dataset)
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer --gpus 0 1 2 3
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer --gpus 0 1 2 3 4 5
 
 ---------------------------------------
 
@@ -48,4 +48,4 @@ pkill -u $USER -f python3
 
 # Folder with data (datasets and results)
 
-/data-fast/128-data1/rballester/CellularTransformers
+/data-fast/128-data1/rballester/CellularTransformershtop
