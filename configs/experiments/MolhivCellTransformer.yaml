@@ -14,10 +14,10 @@ model_config:
       2: 16
     out_size: 1 # Regression task. Only one out size because by convention this model uses only vertex signals at output
     num_layers: 12
-    hidden_size: 24
-    num_heads: 3
-    dropout_attention: 0.1
-    dropout_final_mlp: 0.5
+    hidden_size: 64
+    num_heads: 4
+    dropout_attention: 0.5
+    dropout_final_mlp: 0.05
     dropout_input_projections: 0.0
     num_hidden_layers_last_mlp: 3
     use_bias: True
@@ -40,7 +40,7 @@ dataset_config:
 optimizer_config:
   class_path: torch.optim.AdamW
   init_args:
-    lr: 0.0002
+    lr: 0.0001
     weight_decay: 1.0e-5
     eps: 1.0e-8
     betas: [ 0.9, 0.999 ]
@@ -50,16 +50,16 @@ scheduler_config:
   class_path: training.optim.WarmupCosineAnnealingLRScheduler.WarmupCosineAnnealingLRScheduler
   step: False
   init_args:
-    warmup_iterations: 30
-    max_iterations: 300
+    warmup_iterations: 5
+    max_iterations: 100
 
 # Training configurations
 save_path: '/data-fast/128-data1/rballester/CellularTransformers/results/MolhivCellTransformer'
-batch_size: 512
-max_epochs: 300
+batch_size: 32
+max_epochs: 100
 random_seed: 8
 num_workers_per_dataloader: 8
 gradient_clip: 5.0
-accumulate_grad_batches: 4 # Real batch size: 2048
+accumulate_grad_batches: 1
 number_of_trials: 1 # For Molhiv, we run 5 trials.
 metric_type: 'ogb_molhiv_aucroc'
