@@ -37,7 +37,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellT
 
 Train cellular transformer on ogb molhiv (from src folder and after generating configurations and dataset)
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer --gpus 0 1 2 3 4 5
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer --gpus 0 1 2 3
 
 ---------------------------------------
 

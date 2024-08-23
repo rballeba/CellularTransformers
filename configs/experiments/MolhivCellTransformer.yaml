@@ -13,16 +13,16 @@ model_config:
       1: 16
       2: 16
     out_size: 1 # Classification task. Only one out size because by convention this model uses only vertex signals at output
-    num_layers: 14
-    hidden_size: 384
-    num_heads: 16
-    dropout_attention: 0.3
-    dropout_final_mlp: 0.1
+    num_layers: 10
+    hidden_size: 16 
+    num_heads: 2
+    dropout_attention: 0.0
+    dropout_final_mlp: 0.0
     dropout_input_projections: 0.0
-    num_hidden_layers_last_mlp: 2
+    num_hidden_layers_last_mlp: 3
     use_bias: True
-    input_preprocessing_type: "concatenation_positional_encodings"
-    layer_tensor_diagrams: '0->0,0->1,0->2,1->0,1->1,1->2,2->0,2->1,2->2'
+    input_preprocessing_type: "sum_positional_encodings"
+    layer_tensor_diagrams: '0->0,0->1,0->2,1->0,1->1,2->0,2->1'
     forget_dimensions: False
     positional_encoding_type: 'BSPe'
     attention_mask_types: 'sum'
@@ -54,11 +54,11 @@ scheduler_config:
     max_iterations: 250
 # Training configurations
 save_path: '/data-fast/128-data1/rballester/CellularTransformers/results/MolhivCellTransformer'
-batch_size: 512
-max_epochs: 250
-random_seed: 8
+batch_size: 32
+max_epochs: 100
+random_seed: 18
 num_workers_per_dataloader: 8
 gradient_clip: 5.0
-accumulate_grad_batches: 2
+accumulate_grad_batches: 1
 number_of_trials: 1 # For Molhiv, we run 5 trials.
 metric_type: 'ogb_molhiv_aucroc'
