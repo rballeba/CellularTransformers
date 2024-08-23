@@ -6,4 +6,5 @@
 # Local configurations
 configs/experiments/PCQM4Mv2CellTransformerLocal.yaml
 configs/auto_generated/*
+configs/experiments/*Local*.yaml
 
