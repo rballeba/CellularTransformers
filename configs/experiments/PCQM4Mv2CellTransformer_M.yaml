@@ -32,7 +32,7 @@ dataset_config:
   class_path: builders.PCQM4Mv2Builder.PCQM4Mv2Builder
   init_args:
     dataset_modality: 'cell_complex'
-    length_positional_encodings: 12
+    length_positional_encodings: 20
     save_dir_root: '/data-fast/128-data1/rballester/CellularTransformers/data'
     positional_encoding_type: 'BSPe'
 

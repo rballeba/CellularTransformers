@@ -1,6 +1,6 @@
 Generate PCQM4Mv2 configs (from src folder):
 
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/PCQM4Mv2CellTransformer.yaml ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer -p HodgeLapEig -p BSPe -p RWBSPe -m sum -product -f
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/PCQM4Mv2CellTransformer_M.yaml ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_M -p HodgeLapEig -p BSPe -p RWBSPe -m sum -product -f
 
 Generate ZINC configs (from src folder):
 
@@ -60,4 +60,4 @@ pkill -u $USER -f python3
 
 # Folder with data (datasets and results)
 
-/data-fast/128-data1/rballester/CellularTransformershtop
+/data-fast/128-data1/rballester/CellularTransformers
