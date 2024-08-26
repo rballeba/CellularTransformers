@@ -35,7 +35,7 @@ python3 ./DatasetGeneration.py ../configs/datasets/Molhiv.yaml --all_encodings
 
 Train cellular transformer on PCQM4Mv2 (from src folder and after generating configurations and dataset):
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer --gpus 0 1 2 3
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_M --gpus 1 2 3
 
 Train cellular transformer on ZINC (from src folder and after generating configurations and dataset)
 
