@@ -116,7 +116,7 @@ def hodge_laplacian_matrix(
         # we have at least lower laplacians. Also, if the dimension is greater than zero,
         # we have at least upper laplacians for all dimensions except for cell_complex.dim, for
         # which we have lower laplacian.
-        hodge_laplacian = scipy.sparse(
+        hodge_laplacian = scipy.sparse.coo_matrix(
             (len(cell_complex.nodes), len(cell_complex.nodes))
         )
     if not signed:
