@@ -4,7 +4,7 @@ model_config:
   init_args:
     input_sizes:
       # These input sizes can be found in the file datasets/molecules/Smiles2Cell.py
-      0: 27 # Atom features
+      0: 45 # Atom features
       1: 21 # Bond features
       2: 4 # Cell features
     positional_encodings_lengths:
