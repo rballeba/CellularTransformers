@@ -9,7 +9,9 @@ from dgl import sparse as dglsp
 from dgl.sparse import SparseMatrix
 
 
-def scipy_sparse_matrix_to_dgl_sparse(scipy_sparse_matrix: scipy.sparse.spmatrix) -> dglsp.SparseMatrix:
+def scipy_sparse_matrix_to_dgl_sparse(
+    scipy_sparse_matrix: scipy.sparse.spmatrix,
+) -> dglsp.SparseMatrix:
     scipy_sparse_matrix = scipy_sparse_matrix.tocoo()
     rows = scipy_sparse_matrix.row
     cols = scipy_sparse_matrix.col
@@ -24,11 +26,15 @@ def scipy_sparse_matrix_to_dgl_sparse(scipy_sparse_matrix: scipy.sparse.spmatrix
     return dglsp.spmatrix(indices, values, size)
 
 
-def dict_of_tensors_to_device(tensor_dict: dict[Any, torch.Tensor], device: torch.device) -> dict[Any, torch.Tensor]:
+def dict_of_tensors_to_device(
+    tensor_dict: dict[Any, torch.Tensor], device: torch.device
+) -> dict[Any, torch.Tensor]:
     return {key: value.to(device) for key, value in tensor_dict.items()}
 
 
-def list_of_tensors_to_device(tensor_list: list[torch.Tensor], device: torch.device) -> list[torch.Tensor]:
+def list_of_tensors_to_device(
+    tensor_list: list[torch.Tensor], device: torch.device
+) -> list[torch.Tensor]:
     return [x.to(device) for x in tensor_list]
 
 
@@ -47,7 +53,7 @@ def generate_repeated_sparse_matrix(S: SparseMatrix, times: int) -> SparseMatrix
 
 
 def import_and_retrieve_class(class_string: str) -> Any:
-    module_name, class_name = class_string.rsplit('.', 1)
+    module_name, class_name = class_string.rsplit(".", 1)
     module = importlib.import_module(module_name)
     return getattr(module, class_name)
 

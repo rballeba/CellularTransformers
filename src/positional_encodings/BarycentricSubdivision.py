@@ -13,9 +13,9 @@ from positional_encodings.RandomWalks import generate_pe_from_transition_matrix
 
 
 def barycentric_subdivision_positional_encoding(
-        t_complex: SimplicialComplex | CellComplex,
-        length_pos_enc: int,
-        padding=False,
+    t_complex: SimplicialComplex | CellComplex,
+    length_pos_enc: int,
+    padding=False,
 ):
     H, map_cells_graph_vertices = get_barycentric_subdivision_graph_laplacian(
         t_complex, normalize=True
@@ -23,8 +23,8 @@ def barycentric_subdivision_positional_encoding(
     n = H.shape[0]
     if not padding and n <= length_pos_enc:
         assert (
-                "the number of eigenvectors k must be smaller than the number of "
-                + f"simplices or cells in the complex n, {length_pos_enc} and {n} detected."
+            "the number of eigenvectors k must be smaller than the number of "
+            + f"simplices or cells in the complex n, {length_pos_enc} and {n} detected."
         )
     ev = eigenvectors_smallest_k_eigenvalues(H, length_pos_enc)
     if isinstance(t_complex, CellComplex):
@@ -36,7 +36,7 @@ def barycentric_subdivision_positional_encoding(
 
 
 def barycentric_subdivision_random_walk_positional_encoding(
-        t_complex: SimplicialComplex | CellComplex, length_pos_enc: int
+    t_complex: SimplicialComplex | CellComplex, length_pos_enc: int
 ):
     if isinstance(t_complex, CellComplex):
         G, map_cells_graph_vertices = barycentric_subdivision_1_skeleton_cell_complex(
@@ -67,7 +67,7 @@ def barycentric_subdivision_random_walk_positional_encoding(
 
 
 def _extract_positional_encodings_from_matrix_rows(
-        cell_complex, m_rows_as_pe, map_cells_graph_vertices
+    cell_complex, m_rows_as_pe, map_cells_graph_vertices
 ):
     positional_encodings = []
     vertices_pe = [
@@ -133,7 +133,7 @@ def barycentric_subdivision_1_skeleton_simplicial_complex(s_complex: SimplicialC
     G.add_nodes_from(range(len(map_cells_graph_vertices)))
     for simplex in simplices:
         for face in chain.from_iterable(
-                combinations(list(simplex), r) for r in range(1, len(simplex))
+            combinations(list(simplex), r) for r in range(1, len(simplex))
         ):
             face_as_set = frozenset(face)
             G.add_edge(
@@ -143,7 +143,7 @@ def barycentric_subdivision_1_skeleton_simplicial_complex(s_complex: SimplicialC
 
 
 def get_barycentric_subdivision_graph_laplacian(
-        t_complex: SimplicialComplex | CellComplex, normalize=False
+    t_complex: SimplicialComplex | CellComplex, normalize=False
 ):
     if isinstance(t_complex, CellComplex):
         G, map_cells_graph_vertices = barycentric_subdivision_1_skeleton_cell_complex(
@@ -161,22 +161,26 @@ def get_barycentric_subdivision_graph_laplacian(
 
 
 class BarycentricSubdivisionRandomWalkPE(BasePositionalEncodings):
-    def generate_positional_encodings(self, t_complex: CellComplex | SimplicialComplex,
-                                      length_positional_encodings: int) \
-            -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
+    def generate_positional_encodings(
+        self,
+        t_complex: CellComplex | SimplicialComplex,
+        length_positional_encodings: int,
+    ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
         pes = barycentric_subdivision_random_walk_positional_encoding(
-            t_complex=t_complex,
-            length_pos_enc=length_positional_encodings)
+            t_complex=t_complex, length_pos_enc=length_positional_encodings
+        )
         pe = {i: torch.tensor(pes[i], dtype=torch.float32) for i in range(len(pes))}
         return pe
 
 
 class BarycentricSubdivisionEigenvectorsPE(BasePositionalEncodings):
-    def generate_positional_encodings(self, t_complex: CellComplex | SimplicialComplex,
-                                      length_positional_encodings: int) \
-            -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
+    def generate_positional_encodings(
+        self,
+        t_complex: CellComplex | SimplicialComplex,
+        length_positional_encodings: int,
+    ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
         pes = barycentric_subdivision_positional_encoding(
-            t_complex=t_complex,
-            length_pos_enc=length_positional_encodings)
+            t_complex=t_complex, length_pos_enc=length_positional_encodings
+        )
         pe = {i: torch.tensor(pes[i], dtype=torch.float32) for i in range(len(pes))}
         return pe

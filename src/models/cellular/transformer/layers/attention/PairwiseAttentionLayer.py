@@ -6,9 +6,14 @@ from dgl.sparse import SparseMatrix
 from jaxtyping import Float
 from torch import nn
 
-from models.WeightInitialization import WeightInitialization, get_initialization_function
+from models.WeightInitialization import (
+    WeightInitialization,
+    get_initialization_function,
+)
 from models.cellular.transformer.layers.attention.MaskType import MaskType
-from models.cellular.transformer.layers.attention.SparseMultiHeadAttention import SparseMultiHeadAttention
+from models.cellular.transformer.layers.attention.SparseMultiHeadAttention import (
+    SparseMultiHeadAttention,
+)
 
 
 def _get_attending_cells(batch_mask: SparseMatrix) -> Float[torch.Tensor, "n_target"]:
@@ -28,7 +33,9 @@ def _get_attending_cells(batch_mask: SparseMatrix) -> Float[torch.Tensor, "n_tar
     return batch_mask.smin(dim=1)
 
 
-def _correct_non_attending_outputs(h: Float[torch.Tensor, "n_target dh nh"], batch_mask: SparseMatrix):
+def _correct_non_attending_outputs(
+    h: Float[torch.Tensor, "n_target dh nh"], batch_mask: SparseMatrix
+):
     """
     Corrects the outputs of the layer that are not attending anything.
     :param h: Target dim signals. Shape (n_target, dh, nh)
@@ -41,16 +48,17 @@ def _correct_non_attending_outputs(h: Float[torch.Tensor, "n_target dh nh"], bat
 
 
 class PairwiseAttentionLayer(nn.Module):
-    def __init__(self,
-                 hidden_size: int,
-                 num_heads: int,
-                 attention_dropout: float = 0.0,
-                 activation_dropout: float = 0.0,
-                 mlp_embedding_dim_multiplier: int = 2,
-                 initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
-                 use_bias: bool = True,
-                 attention_mask_type: MaskType = MaskType.NO_MASK,
-                 ):
+    def __init__(
+        self,
+        hidden_size: int,
+        num_heads: int,
+        attention_dropout: float = 0.0,
+        activation_dropout: float = 0.0,
+        mlp_embedding_dim_multiplier: int = 2,
+        initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
+        use_bias: bool = True,
+        attention_mask_type: MaskType = MaskType.NO_MASK,
+    ):
         super().__init__()
         # Dropouts
         self.attention_dropout = attention_dropout
@@ -59,13 +67,20 @@ class PairwiseAttentionLayer(nn.Module):
         self.layer_norm = nn.LayerNorm(hidden_size)
         # MultiHead Attention
         self.MHA = SparseMultiHeadAttention(
-            hidden_size=hidden_size, num_heads=num_heads, use_bias=use_bias,
-            dropout=attention_dropout, attention_mask_type=attention_mask_type,
+            hidden_size=hidden_size,
+            num_heads=num_heads,
+            use_bias=use_bias,
+            dropout=attention_dropout,
+            attention_mask_type=attention_mask_type,
             initialization=initialization,
         )
         # Feedforward layers used in the pre-norm transformer layer.
-        self.FFN1 = nn.Linear(hidden_size, hidden_size * mlp_embedding_dim_multiplier, bias=use_bias)
-        self.FFN2 = nn.Linear(hidden_size * mlp_embedding_dim_multiplier, hidden_size, bias=use_bias)
+        self.FFN1 = nn.Linear(
+            hidden_size, hidden_size * mlp_embedding_dim_multiplier, bias=use_bias
+        )
+        self.FFN2 = nn.Linear(
+            hidden_size * mlp_embedding_dim_multiplier, hidden_size, bias=use_bias
+        )
         # Initialization
         self.initialization = initialization
         self.reset_parameters()
@@ -75,12 +90,14 @@ class PairwiseAttentionLayer(nn.Module):
         init_fn(self.FFN1.weight)
         init_fn(self.FFN2.weight)
 
-    def forward(self,
-                h_target: Float[torch.Tensor, "n_target dh nh"],
-                h_source_normalized: Float[torch.Tensor, "n_source dh nh"],
-                h_target_normalized: Float[torch.Tensor, "n_target dh nh"],
-                batch_mask: Optional[SparseMatrix],
-                attention_mask: Optional[SparseMatrix]) -> Float[torch.Tensor, "n_target dh nh"]:
+    def forward(
+        self,
+        h_target: Float[torch.Tensor, "n_target dh nh"],
+        h_source_normalized: Float[torch.Tensor, "n_source dh nh"],
+        h_target_normalized: Float[torch.Tensor, "n_target dh nh"],
+        batch_mask: Optional[SparseMatrix],
+        attention_mask: Optional[SparseMatrix],
+    ) -> Float[torch.Tensor, "n_target dh nh"]:
         """
         Performs a pairwise pre-norm transformer layer using batch and attention masks.
         :param h_target: Unnormalized target dim signals. Shape (n_target, dh, nh)
@@ -90,7 +107,9 @@ class PairwiseAttentionLayer(nn.Module):
         :param attention_mask: Sparse attention mask. Shape (n_target, n_source)
         :return: Transformed signals. Shape (n_target, dh, nh)
         """
-        h = self.MHA(h_source_normalized, h_target_normalized, batch_mask, attention_mask)
+        h = self.MHA(
+            h_source_normalized, h_target_normalized, batch_mask, attention_mask
+        )
         h = F.dropout(h, p=self.activation_dropout, training=self.training)
         h = h + h_target  # Residual connection with non-normalized target signals.
         h2 = h

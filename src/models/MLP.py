@@ -1,11 +1,20 @@
 from torch import nn
 
-from models.WeightInitialization import WeightInitialization, get_initialization_function
+from models.WeightInitialization import (
+    WeightInitialization,
+    get_initialization_function,
+)
 
 
 class BottleneckMLP(nn.Module):
-    def __init__(self, in_features: int, out_features: int, num_hidden_layers: int = 2, dropout: float = 0.0,
-                 initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM):
+    def __init__(
+        self,
+        in_features: int,
+        out_features: int,
+        num_hidden_layers: int = 2,
+        dropout: float = 0.0,
+        initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
+    ):
         super().__init__()
         # Parameters
         self.in_features = in_features
@@ -28,7 +37,9 @@ class BottleneckMLP(nn.Module):
         modules = []
         input_size = self.in_features
         for i in range(self.num_hidden_layers):
-            modules.append(nn.Linear(input_size, max(self.out_features, input_size // 2)))
+            modules.append(
+                nn.Linear(input_size, max(self.out_features, input_size // 2))
+            )
             modules.append(nn.ReLU())
             modules.append(nn.Dropout(self.dropout))
             input_size = max(self.out_features, input_size // 2)

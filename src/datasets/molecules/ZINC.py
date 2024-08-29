@@ -13,19 +13,30 @@ from tqdm import tqdm
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData
 from datasets.cellular_data.Neighborhoods import get_all_neighborhood_matrices
-from datasets.molecules.Smiles2Cell import smiles2cell, smiles2cell_length, extract_molecule_signals
-from positional_encodings.PositionalEncodings import PositionalEncodingsType, get_positional_encodings
+from datasets.molecules.Smiles2Cell import (
+    smiles2cell,
+    smiles2cell_length,
+    extract_molecule_signals,
+)
+from positional_encodings.PositionalEncodings import (
+    PositionalEncodingsType,
+    get_positional_encodings,
+)
 
 
 class ZINC(BaseDataset):
-    def __init__(self, dataset_modality: DataModality,
-                 length_positional_encodings: int = 8,
-                 save_dir_root: str = "./data",
-                 positional_encoding_type: PositionalEncodingsType =
-                 PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
-                 force_reload: bool = False):
-        super().__init__(task_modality=TaskModality.WHOLE_INPUT_REGRESSION,
-                         dataset_modality=dataset_modality)
+    def __init__(
+        self,
+        dataset_modality: DataModality,
+        length_positional_encodings: int = 8,
+        save_dir_root: str = "./data",
+        positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
+        force_reload: bool = False,
+    ):
+        super().__init__(
+            task_modality=TaskModality.WHOLE_INPUT_REGRESSION,
+            dataset_modality=dataset_modality,
+        )
         self.force_reload = force_reload
         self.save_dir_root = save_dir_root
         self.length_positional_encodings = length_positional_encodings
@@ -39,13 +50,21 @@ class ZINC(BaseDataset):
     def __len__(self) -> int:
         return self._length
 
-    def process_batch_molecules(self, chunk_raw_dataset: pd.DataFrame) -> list[CellComplex]:
+    def process_batch_molecules(
+        self, chunk_raw_dataset: pd.DataFrame
+    ) -> list[CellComplex]:
         molecules, neighborhood_matrices = [], []
-        for idx, row in tqdm(chunk_raw_dataset.iterrows(), total=chunk_raw_dataset.shape[0]):
+        for idx, row in tqdm(
+            chunk_raw_dataset.iterrows(), total=chunk_raw_dataset.shape[0]
+        ):
             # print row
             smiles = row[0]
-            cell_complex = smiles2cell(smiles, use_positions=False, atoms_in_dataset=self.atoms_in_dataset,
-                                       bonds_in_dataset=self.bond_types_in_dataset)
+            cell_complex = smiles2cell(
+                smiles,
+                use_positions=False,
+                atoms_in_dataset=self.atoms_in_dataset,
+                bonds_in_dataset=self.bond_types_in_dataset,
+            )
             cell_complex.logP = torch.tensor(row[1], dtype=torch.float32)
             cell_complex.qed = torch.tensor(row[2], dtype=torch.float32)
             cell_complex.sas = torch.tensor(row[3], dtype=torch.float32)
@@ -56,7 +75,9 @@ class ZINC(BaseDataset):
         return molecules, neighborhood_matrices
 
     def to_data(self, index) -> Data:
-        raise NotImplementedError("Graph format has not been implemented yet for ZINC dataset")
+        raise NotImplementedError(
+            "Graph format has not been implemented yet for ZINC dataset"
+        )
 
     def to_cell_complex(self, index) -> CellComplexData:
         cell_complex = self._molecules[index]
@@ -67,16 +88,20 @@ class ZINC(BaseDataset):
         other_features = dict()
         other_features["positional_encodings"] = pe
         other_features["y"] = cell_complex.logP
-        return CellComplexData(signals=signals,
-                               neighborhood_matrices=neighborhood_matrices,
-                               other_features=other_features)
+        return CellComplexData(
+            signals=signals,
+            neighborhood_matrices=neighborhood_matrices,
+            other_features=other_features,
+        )
 
     def to_simplicial_complex(self, index) -> SimplicialComplexData:
-        raise NotImplementedError("Simplicial complex format has not been implemented yet for ZINC dataset")
+        raise NotImplementedError(
+            "Simplicial complex format has not been implemented yet for ZINC dataset"
+        )
 
     @property
     def atoms_in_dataset(self) -> list[str]:
-        return ['H', 'Br', 'C', 'Cl', 'F', 'I', 'N', 'O', 'P', 'S']
+        return ["H", "Br", "C", "Cl", "F", "I", "N", "O", "P", "S"]
 
     @property
     def bond_types_in_dataset(self) -> list[BondType]:
@@ -99,12 +124,14 @@ class ZINC(BaseDataset):
         return self._test_indices
 
     @property
-    def valid_indices(self) -> Optional[Int[torch.Tensor, "number_of_validation_samples"]]:
+    def valid_indices(
+        self,
+    ) -> Optional[Int[torch.Tensor, "number_of_validation_samples"]]:
         return self._val_indices
 
     @property
     def raw_save_dir(self) -> str:
-        return os.path.join(self.save_dir_root, 'zinc_raw')
+        return os.path.join(self.save_dir_root, "zinc_raw")
 
     @property
     def processed_save_dir(self) -> str:
@@ -114,41 +141,53 @@ class ZINC(BaseDataset):
         base_path = os.path.join(self.processed_save_dir, "splits")
         if mode is not None:
             assert mode in ["train", "val", "test"]
-            base_path = os.path.join(base_path, f'{mode}.pt')
+            base_path = os.path.join(base_path, f"{mode}.pt")
         return base_path
 
     @staticmethod
     def get_split_url(split: Literal["train", "val", "test"]) -> str:
         assert split in ["train", "val", "test"]
-        return (f'https://raw.githubusercontent.com/graphdeeplearning/'
-                f'benchmarking-gnns/master/data/molecules/{split}.index')
+        return (
+            f"https://raw.githubusercontent.com/graphdeeplearning/"
+            f"benchmarking-gnns/master/data/molecules/{split}.index"
+        )
 
     def is_raw_data_downloaded(self) -> bool:
-        files_to_download = ['train.index', 'val.index', 'test.index', '250k_rndm_zinc_drugs_clean_3.csv']
-        files_to_download = [os.path.join(self.raw_save_dir, file) for file in files_to_download]
+        files_to_download = [
+            "train.index",
+            "val.index",
+            "test.index",
+            "250k_rndm_zinc_drugs_clean_3.csv",
+        ]
+        files_to_download = [
+            os.path.join(self.raw_save_dir, file) for file in files_to_download
+        ]
         return all([os.path.exists(file) for file in files_to_download])
 
     def download_raw_data(self) -> None:
         download_url(
-            'https://raw.githubusercontent.com/aspuru-guzik-group/chemical_vae/main/models/zinc/'
-            '250k_rndm_zinc_drugs_clean_3.csv',
-            self.raw_save_dir)
+            "https://raw.githubusercontent.com/aspuru-guzik-group/chemical_vae/main/models/zinc/"
+            "250k_rndm_zinc_drugs_clean_3.csv",
+            self.raw_save_dir,
+        )
         for split in ["train", "val", "test"]:
             download_url(self.get_split_url(split), self.raw_save_dir)
 
     @property
     def molecules_path(self) -> str:
-        return os.path.join(self.processed_save_dir, 'molecules_full.pt')
+        return os.path.join(self.processed_save_dir, "molecules_full.pt")
 
     @property
     def neighborhood_matrices_path(self) -> str:
-        return os.path.join(self.processed_save_dir, 'neighborhood_matrices.pt')
+        return os.path.join(self.processed_save_dir, "neighborhood_matrices.pt")
 
     @property
     def molecules_are_generated(self) -> bool:
-        return (os.path.exists(self.molecules_path) and
-                os.path.exists(self.neighborhood_matrices_path)
-                and os.path.exists(self.split_path()))
+        return (
+            os.path.exists(self.molecules_path)
+            and os.path.exists(self.neighborhood_matrices_path)
+            and os.path.exists(self.split_path())
+        )
 
     @property
     def positional_encodings_path(self) -> str:
@@ -165,11 +204,23 @@ class ZINC(BaseDataset):
         os.makedirs(self.processed_save_dir, exist_ok=True)
         os.makedirs(self.split_path(), exist_ok=True)
         # Load the dataset
-        zinc_raw = pd.read_csv(self.raw_save_dir + '/250k_rndm_zinc_drugs_clean_3.csv')
+        zinc_raw = pd.read_csv(self.raw_save_dir + "/250k_rndm_zinc_drugs_clean_3.csv")
         # Load the splits
-        train_idx = pd.read_csv(self.raw_save_dir + '/train.index', header=None).to_numpy().flatten()
-        val_idx = pd.read_csv(self.raw_save_dir + '/val.index', header=None).to_numpy().flatten()
-        test_idx = pd.read_csv(self.raw_save_dir + '/test.index', header=None).to_numpy().flatten()
+        train_idx = (
+            pd.read_csv(self.raw_save_dir + "/train.index", header=None)
+            .to_numpy()
+            .flatten()
+        )
+        val_idx = (
+            pd.read_csv(self.raw_save_dir + "/val.index", header=None)
+            .to_numpy()
+            .flatten()
+        )
+        test_idx = (
+            pd.read_csv(self.raw_save_dir + "/test.index", header=None)
+            .to_numpy()
+            .flatten()
+        )
         # Take the pandas subset of the indices
         zinc_train = zinc_raw.iloc[train_idx]
         zinc_val = zinc_raw.iloc[val_idx]
@@ -178,14 +229,22 @@ class ZINC(BaseDataset):
         # For each split, process its molecules and add them to the list
         for chunk_raw_dataset in [zinc_train, zinc_val, zinc_test]:
             print(f"Processing chunk of {len(chunk_raw_dataset)} molecules...")
-            molecules, neighborhood_matrices = self.process_batch_molecules(chunk_raw_dataset)
+            molecules, neighborhood_matrices = self.process_batch_molecules(
+                chunk_raw_dataset
+            )
             all_proc_molecules.extend(molecules)
             all_proc_neighb_matrices.extend(neighborhood_matrices)
         # Now generate the splits.
         train_indices = torch.tensor(range(len(zinc_train)))
-        val_indices = torch.tensor(range(len(zinc_train), len(zinc_train) + len(zinc_val)))
-        test_indices = torch.tensor(range(len(zinc_train) + len(zinc_val),
-                                          len(zinc_train) + len(zinc_val) + len(zinc_test)))
+        val_indices = torch.tensor(
+            range(len(zinc_train), len(zinc_train) + len(zinc_val))
+        )
+        test_indices = torch.tensor(
+            range(
+                len(zinc_train) + len(zinc_val),
+                len(zinc_train) + len(zinc_val) + len(zinc_test),
+            )
+        )
         # Save the molecules, the neighborhood matrices, and the splits
         torch.save(all_proc_molecules, self.molecules_path)
         torch.save(all_proc_neighb_matrices, self.neighborhood_matrices_path)
@@ -198,10 +257,11 @@ class ZINC(BaseDataset):
         pes = []
         for idx in tqdm(range(len(self))):
             cell_complex = self._molecules[idx]
-            pe = get_positional_encodings(t_complex=cell_complex,
-                                          pe_type=self.positional_encoding_type,
-                                          length_positional_encodings=
-                                          self.length_positional_encodings)
+            pe = get_positional_encodings(
+                t_complex=cell_complex,
+                pe_type=self.positional_encoding_type,
+                length_positional_encodings=self.length_positional_encodings,
+            )
             pes.append(pe)
         torch.save(pes, self.positional_encodings_path)
 

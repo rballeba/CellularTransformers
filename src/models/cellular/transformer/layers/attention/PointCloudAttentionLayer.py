@@ -9,19 +9,22 @@ from torch import nn
 from models.WeightInitialization import WeightInitialization
 from models.cellular.transformer.TensorDiagram import Interaction
 from models.cellular.transformer.layers.attention.MaskType import MaskType
-from models.cellular.transformer.layers.attention.PairwiseAttentionLayer import PairwiseAttentionLayer
+from models.cellular.transformer.layers.attention.PairwiseAttentionLayer import (
+    PairwiseAttentionLayer,
+)
 
 
 class PointCloudAttentionLayer(nn.Module):
-    def __init__(self,
-                 hidden_size: int,
-                 num_heads: int,
-                 use_bias: bool = True,
-                 dropout: float = 0.0,
-                 initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
-                 transformer_mlp_embedding_dim_multiplier: int = 2,
-                 attention_mask_type: MaskType = MaskType.NO_MASK,
-                 ):
+    def __init__(
+        self,
+        hidden_size: int,
+        num_heads: int,
+        use_bias: bool = True,
+        dropout: float = 0.0,
+        initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
+        transformer_mlp_embedding_dim_multiplier: int = 2,
+        attention_mask_type: MaskType = MaskType.NO_MASK,
+    ):
         super().__init__()
         # Parameters of the layer
         self.hidden_size = hidden_size
@@ -38,25 +41,32 @@ class PointCloudAttentionLayer(nn.Module):
             mlp_embedding_dim_multiplier=transformer_mlp_embedding_dim_multiplier,
             initialization=initialization,
             use_bias=use_bias,
-            attention_mask_type=attention_mask_type
+            attention_mask_type=attention_mask_type,
         )
 
-    def forward(self, x: Float[torch.Tensor, "..."],
-                batch_mask: SparseMatrix,
-                attention_mask: SparseMatrix):
+    def forward(
+        self,
+        x: Float[torch.Tensor, "..."],
+        batch_mask: SparseMatrix,
+        attention_mask: SparseMatrix,
+    ):
         # First, we get normalized signals for the concatenation of signals x.
         normalized_x = self.layer_norm(x)
         # Then, we apply the attention layer.
-        return self.attention_layer(h_target=x,
-                                    h_source_normalized=normalized_x,
-                                    h_target_normalized=normalized_x,
-                                    batch_mask=batch_mask,
-                                    attention_mask=attention_mask)
+        return self.attention_layer(
+            h_target=x,
+            h_source_normalized=normalized_x,
+            h_target_normalized=normalized_x,
+            batch_mask=batch_mask,
+            attention_mask=attention_mask,
+        )
 
     @staticmethod
-    def _get_joint_mask(masks: dict[Interaction, SparseMatrix],
-                        dims: list[int],
-                        n_samples: dict[int, int]) -> SparseMatrix:
+    def _get_joint_mask(
+        masks: dict[Interaction, SparseMatrix],
+        dims: list[int],
+        n_samples: dict[int, int],
+    ) -> SparseMatrix:
         # We iterate over all the pairs of dimensions to get the joint batch mask.
         indices_to_concat = []
         values_to_concat = []
@@ -68,8 +78,14 @@ class PointCloudAttentionLayer(nn.Module):
             bm_indices = batch_mask.indices()
             bm_values = batch_mask.val
             # We translate the indices to the corresponding part of the complete batch mask.
-            indices = torch.stack([bm_indices[0] + sum(n_samples[d] for d in dims[:j]),  # Out dim are rows
-                                   bm_indices[1] + sum(n_samples[d] for d in dims[:i])], dim=0)  # In dim are columns
+            indices = torch.stack(
+                [
+                    bm_indices[0]
+                    + sum(n_samples[d] for d in dims[:j]),  # Out dim are rows
+                    bm_indices[1] + sum(n_samples[d] for d in dims[:i]),
+                ],
+                dim=0,
+            )  # In dim are columns
             indices_to_concat.append(indices)
             values_to_concat.append(bm_values)
         # Concatenate indices and values to generate the sparse matrix
@@ -79,10 +95,11 @@ class PointCloudAttentionLayer(nn.Module):
         return dglsp.spmatrix(indices, values, shape=(total_samples, total_samples))
 
     @staticmethod
-    def get_joint_signals_and_batch_and_attention_matrices(x: dict[int, Float[torch.Tensor, "..."]],
-                                                           batch_masks: dict[Interaction, SparseMatrix],
-                                                           attention_masks: dict[Interaction, SparseMatrix]) \
-            -> tuple[Float[torch.Tensor, "..."], SparseMatrix, SparseMatrix]:
+    def get_joint_signals_and_batch_and_attention_matrices(
+        x: dict[int, Float[torch.Tensor, "..."]],
+        batch_masks: dict[Interaction, SparseMatrix],
+        attention_masks: dict[Interaction, SparseMatrix],
+    ) -> tuple[Float[torch.Tensor, "..."], SparseMatrix, SparseMatrix]:
         # First, we get dimensions that we will concatenate from x
         dims = list(x.keys())
         n_samples = {dim: x[dim].shape[0] for dim in dims}
@@ -92,13 +109,19 @@ class PointCloudAttentionLayer(nn.Module):
         # x[dim].shape[0] that is, the number of signals of dimension dims[i].
         x_concatenated = torch.cat([x[dim] for dim in dims], dim=0)
         # Now we get the attention and batch masks for the concatenated signals.
-        batch_mask = PointCloudAttentionLayer._get_joint_mask(batch_masks, dims, n_samples)
-        attention_mask = PointCloudAttentionLayer._get_joint_mask(attention_masks, dims, n_samples)
+        batch_mask = PointCloudAttentionLayer._get_joint_mask(
+            batch_masks, dims, n_samples
+        )
+        attention_mask = PointCloudAttentionLayer._get_joint_mask(
+            attention_masks, dims, n_samples
+        )
         return x_concatenated, batch_mask, attention_mask
 
     @staticmethod
-    def disentangle_signals(reference_disentangled_x: dict[int, Float[torch.Tensor, "..."]],
-                            x: Float[torch.Tensor, "..."]) -> dict[int, Float[torch.Tensor, "..."]]:
+    def disentangle_signals(
+        reference_disentangled_x: dict[int, Float[torch.Tensor, "..."]],
+        x: Float[torch.Tensor, "..."],
+    ) -> dict[int, Float[torch.Tensor, "..."]]:
         """
         Disentangles the signals of the concatenated tensor x into signals arranged as reference_disentangled_x.
         It is assumed that x was first obtained by calling the method
@@ -118,6 +141,6 @@ class PointCloudAttentionLayer(nn.Module):
         start = 0
         for dim in dims:
             n_samples_dim = n_samples[dim]
-            disentangled_x[dim] = x[start:start + n_samples_dim]
+            disentangled_x[dim] = x[start : start + n_samples_dim]
             start += n_samples_dim
         return disentangled_x

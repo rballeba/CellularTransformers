@@ -35,10 +35,14 @@ def get_callbacks() -> Optional[list[Checkpoint]]:
 
 
 def get_final_save_path(experiment_config: ExperimentConfig) -> str:
-    return os.path.join(experiment_config.save_path, f"seed_{experiment_config.random_seed}")
+    return os.path.join(
+        experiment_config.save_path, f"seed_{experiment_config.random_seed}"
+    )
 
 
-def train_individual(experiment_config: ExperimentConfig, random_seed_addition: int = 10) -> None:
+def train_individual(
+    experiment_config: ExperimentConfig, random_seed_addition: int = 10
+) -> None:
     """
     Trains the model for the given experiment configuration. For each trial, the random seed is changed by adding the
     random_seed_addition to the original random seed.
@@ -53,7 +57,9 @@ def train_individual(experiment_config: ExperimentConfig, random_seed_addition: 
         experiment_config.random_seed += random_seed_addition
 
 
-def get_training_state_and_checkpoint(save_path: str) -> list[TrainingState, Optional[str]]:
+def get_training_state_and_checkpoint(
+    save_path: str,
+) -> list[TrainingState, Optional[str]]:
     # If the base directory does not exist, training has not started.
     if not os.path.exists(save_path):
         return TrainingState.NOT_STARTED, None
@@ -64,19 +70,26 @@ def get_training_state_and_checkpoint(save_path: str) -> list[TrainingState, Opt
     # base directory and the creation of the logs folder.
     if not os.path.exists(logs_folder):
         return TrainingState.NOT_STARTED, None
-    versions = [int(subpath.split('_')[1]) for subpath in os.listdir(logs_folder)
-                if os.path.isdir(os.path.join(logs_folder, subpath))]
+    versions = [
+        int(subpath.split("_")[1])
+        for subpath in os.listdir(logs_folder)
+        if os.path.isdir(os.path.join(logs_folder, subpath))
+    ]
     # If there are no versions, training has not started. Note: it is not the only condition to check if training has
     # started.
     if len(versions) == 0:
         return TrainingState.NOT_STARTED, None
-    latest_version = max(versions)  # We always care about the latest version, to make things easier. However, this does
+    latest_version = max(
+        versions
+    )  # We always care about the latest version, to make things easier. However, this does
     # not cover all the possible edge cases (e.g., latest version folder exists but no checkpoint to retrieve).
     training_folder = os.path.join(logs_folder, f"version_{latest_version}")
     # Load metrics to see if we find test_metric and test_loss. If we find them, training has finished.
     metrics_file = os.path.join(training_folder, "metrics.csv")
     if not os.path.exists(metrics_file):
-        raise ValueError(f"Metrics file not found in {save_path} but training started. Remove folder manually.")
+        raise ValueError(
+            f"Metrics file not found in {save_path} but training started. Remove folder manually."
+        )
     metrics = pd.read_csv(metrics_file)
     # Check if the metrics file contains the test_metric and test_loss columns
     if "test_metric" in metrics.columns and "test_loss" in metrics.columns:
@@ -84,11 +97,18 @@ def get_training_state_and_checkpoint(save_path: str) -> list[TrainingState, Opt
     # If we have not found the test_metric and test_loss columns, we check if we have the checkpoint file.
     checkpoint_folder = os.path.join(training_folder, "checkpoints")
     if not os.path.exists(checkpoint_folder):
-        raise ValueError(f"Checkpoints folder not found in {save_path} but training started. Remove folder manually.")
+        raise ValueError(
+            f"Checkpoints folder not found in {save_path} but training started. Remove folder manually."
+        )
     # Get the latest checkpoint
-    checkpoints = [checkpoint for checkpoint in os.listdir(checkpoint_folder)
-                   if (os.path.isfile(os.path.join(checkpoint_folder, checkpoint))
-                       and checkpoint.endswith(".ckpt"))]
+    checkpoints = [
+        checkpoint
+        for checkpoint in os.listdir(checkpoint_folder)
+        if (
+            os.path.isfile(os.path.join(checkpoint_folder, checkpoint))
+            and checkpoint.endswith(".ckpt")
+        )
+    ]
     if len(checkpoints) > 1:
         raise ValueError(f"More than one checkpoint found in {checkpoint_folder}.")
     if len(checkpoints) == 0:
@@ -100,7 +120,7 @@ def train(experiment_config: ExperimentConfig) -> None:
     # First of all, we seed everything to ensure reproducibility.
     seed_everything(experiment_config.random_seed)
     # Set medium precision to speed up training.
-    torch.set_float32_matmul_precision('medium')
+    torch.set_float32_matmul_precision("medium")
     # Now, we set the save path for the model taking into account the random seed. This way,
     # different trials will be saved in different directories.
     final_save_path = get_final_save_path(experiment_config)
@@ -116,7 +136,9 @@ def train(experiment_config: ExperimentConfig) -> None:
                 shutil.rmtree(final_save_path)
             # Create the path and save the experiment config as a yaml
             os.makedirs(final_save_path, exist_ok=True)
-            with open(os.path.join(final_save_path, "experiment_config.yaml"), "w") as file:
+            with open(
+                os.path.join(final_save_path, "experiment_config.yaml"), "w"
+            ) as file:
                 yaml.dump(experiment_config, file)
         # We build the model, dataset, training datamodule, and trainer to perform training using the Lightning
         # framework.
@@ -125,27 +147,31 @@ def train(experiment_config: ExperimentConfig) -> None:
         data_module = BaseDataModule(
             dataset=dataset,
             batch_size=experiment_config.batch_size,
-            num_workers_per_dataloader=experiment_config.num_workers_per_dataloader
+            num_workers_per_dataloader=experiment_config.num_workers_per_dataloader,
         )
         training_module = BaseTrainingModule(
             model=model,
             task_modality=dataset.task_modality,
             optimizer_config=experiment_config.optimizer_config,
             scheduler_config=experiment_config.scheduler_config,
-            metric_type=experiment_config.metric_type
+            metric_type=experiment_config.metric_type,
         )
         trainer = L.Trainer(
             max_epochs=experiment_config.max_epochs,
             callbacks=get_callbacks(),
             default_root_dir=final_save_path,
             gradient_clip_val=experiment_config.gradient_clip,  # 0.0 means no gradient clipping
-            accumulate_grad_batches=experiment_config.accumulate_grad_batches  # Usually 1 for no gradient accumulation
+            accumulate_grad_batches=experiment_config.accumulate_grad_batches,  # Usually 1 for no gradient accumulation
         )
         # 1. Perform training. If checkpoint_path is not None, we resume training. Else, we start from scratch.
-        trainer.fit(model=training_module, datamodule=data_module, ckpt_path=checkpoint_path)
+        trainer.fit(
+            model=training_module, datamodule=data_module, ckpt_path=checkpoint_path
+        )
         # 2. Get the best model, if model callback is used. If not, use the model after training.
         if trainer.checkpoint_callback is not None:
-            best_model = BaseTrainingModule.load_from_checkpoint(trainer.checkpoint_callback.best_model_path)
+            best_model = BaseTrainingModule.load_from_checkpoint(
+                trainer.checkpoint_callback.best_model_path
+            )
         else:
             best_model = training_module
         # 2. Perform evaluation

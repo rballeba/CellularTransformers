@@ -10,13 +10,21 @@ from models.cellular.transformer.layers.attention.MaskType import MaskType
 from positional_encodings.PositionalEncodings import PositionalEncodingsType
 from training.Configs import ExperimentConfig
 
-yaml.emitter.Emitter.process_tag = lambda self, *args, **kw: None  # We do this to avoid custom tags in the yaml file
+yaml.emitter.Emitter.process_tag = (
+    lambda self, *args, **kw: None
+)  # We do this to avoid custom tags in the yaml file
 
 
 # while writing dataclasses in the config.
 
 
-def generate_config(save_dir: str, experiment_config: ExperimentConfig, pe: str, mask: str, forget_dims: bool) -> None:
+def generate_config(
+    save_dir: str,
+    experiment_config: ExperimentConfig,
+    pe: str,
+    mask: str,
+    forget_dims: bool,
+) -> None:
     print("Creating experiment with the following parameters:")
     print(f"Positional Encoding: {pe}")
     print(f"Mask: {mask}")
@@ -33,13 +41,17 @@ def generate_config(save_dir: str, experiment_config: ExperimentConfig, pe: str,
     # Set forget dimensions. If True, then tensor diagrams must not be provided.
     experiment_config_instance.model_config.init_args["forget_dimensions"] = forget_dims
     if forget_dims:
-        experiment_config_instance.model_config.init_args["layer_tensor_diagrams"] = None
+        experiment_config_instance.model_config.init_args["layer_tensor_diagrams"] = (
+            None
+        )
     # Change save path taking into account the positional encoding, mask, and forget dimensions.
     save_path: str = experiment_config_instance.save_path
     save_path = os.path.join(save_path, experiment_id)
     experiment_config_instance.save_path = save_path
     # Change metric type from MetricType to str with its representation
-    experiment_config_instance.metric_type = experiment_config_instance.metric_type.value
+    experiment_config_instance.metric_type = (
+        experiment_config_instance.metric_type.value
+    )
     # Finally, save the config
     os.makedirs(save_dir, exist_ok=True)
     generated_config_path = os.path.join(save_dir, f"{experiment_id}.yaml")
@@ -47,14 +59,23 @@ def generate_config(save_dir: str, experiment_config: ExperimentConfig, pe: str,
         yaml.dump(experiment_config_instance, file)
 
 
-def generate_configs(save_dir: str,
-                     experiment_config: ExperimentConfig,
-                     pe_values: Optional[list[str, ...]] = None,
-                     mask_values: Optional[list[str, ...]] = None,
-                     try_forget_dims: bool = False,
-                     ) -> None:
-    pe_values = pe_values if pe_values is not None else [pe_type.value for pe_type in PositionalEncodingsType]
-    mask_values = mask_values if mask_values is not None else [mask_type.value for mask_type in MaskType]
+def generate_configs(
+    save_dir: str,
+    experiment_config: ExperimentConfig,
+    pe_values: Optional[list[str, ...]] = None,
+    mask_values: Optional[list[str, ...]] = None,
+    try_forget_dims: bool = False,
+) -> None:
+    pe_values = (
+        pe_values
+        if pe_values is not None
+        else [pe_type.value for pe_type in PositionalEncodingsType]
+    )
+    mask_values = (
+        mask_values
+        if mask_values is not None
+        else [mask_type.value for mask_type in MaskType]
+    )
     forget_values = [False, True] if try_forget_dims else [False]
     for pe in pe_values:
         for mask in mask_values:
@@ -63,17 +84,38 @@ def generate_configs(save_dir: str,
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate configurations with multiple options automatically from a "
-                                                 "base experiment file.")
-    parser.add_argument("config_path", type=str, help="Path to the base experiment configuration file")
-    parser.add_argument("save_dir", type=str, help="Directory where the generated configurations"
-                                                   " will be stored")
-    parser.add_argument("-p", "--pe", type=str, action="append",
-                        help="Positional encoding to be used. If not provided, all positional encoding will be used.")
-    parser.add_argument("-m", "--mask", type=str, action="append",
-                        help="Mask type to be used. If not provided, all masks will be used.")
-    parser.add_argument("-f", "--try_forget_dims", action="store_true",
-                        help="If provided, the experiment will try to forget some dimensions.")
+    parser = argparse.ArgumentParser(
+        description="Generate configurations with multiple options automatically from a "
+        "base experiment file."
+    )
+    parser.add_argument(
+        "config_path", type=str, help="Path to the base experiment configuration file"
+    )
+    parser.add_argument(
+        "save_dir",
+        type=str,
+        help="Directory where the generated configurations" " will be stored",
+    )
+    parser.add_argument(
+        "-p",
+        "--pe",
+        type=str,
+        action="append",
+        help="Positional encoding to be used. If not provided, all positional encoding will be used.",
+    )
+    parser.add_argument(
+        "-m",
+        "--mask",
+        type=str,
+        action="append",
+        help="Mask type to be used. If not provided, all masks will be used.",
+    )
+    parser.add_argument(
+        "-f",
+        "--try_forget_dims",
+        action="store_true",
+        help="If provided, the experiment will try to forget some dimensions.",
+    )
     args = parser.parse_args()
     experiment_config = load_experiment_config(args.config_path)
     save_dir = args.save_dir
@@ -82,7 +124,9 @@ def main():
     try_forget_dims = args.try_forget_dims
     print(f"Creating configurations from the source config file: {args.config_path}")
     print("=============================================")
-    generate_configs(save_dir, experiment_config, pe_values, mask_values, try_forget_dims)
+    generate_configs(
+        save_dir, experiment_config, pe_values, mask_values, try_forget_dims
+    )
 
 
 if __name__ == "__main__":

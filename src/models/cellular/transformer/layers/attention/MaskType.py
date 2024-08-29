@@ -7,6 +7,7 @@ class MaskType(Enum):
     The SUM mask adds the mask to the attention coefficients, the PRODUCT mask multiplies the mask with the attention
     coefficients, and the NO_MASK type does not apply any mask.
     """
+
     SUM = "sum"
     PRODUCT = "product"
     NO_MASK = "none"

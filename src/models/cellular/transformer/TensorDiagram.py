@@ -7,6 +7,7 @@ class Interaction:
     Data class to represent an interaction between two dimensions in a tensor diagram. The interaction consists of two
     nodes and an edge between them, representing the flow of information from one dimension to the other.
     """
+
     in_dim: int
     out_dim: int
 
@@ -22,7 +23,9 @@ class Interaction:
         """
         # Check if the pair contains exactly one "->"
         if interaction_str.count("->") != 1:
-            raise ValueError("Invalid pair format. Each pair should contain exactly one '->'.")
+            raise ValueError(
+                "Invalid pair format. Each pair should contain exactly one '->'."
+            )
         in_dim, out_dim = interaction_str.split("->")
         # Check if both N and M are valid integers
         if not in_dim.isdigit() or not out_dim.isdigit():

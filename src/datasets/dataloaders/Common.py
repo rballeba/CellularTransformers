@@ -6,7 +6,9 @@ from datasets.dataloaders.CellularDataLoader import CellularDataLoader
 from datasets.dataloaders.SimplicialDataLoader import SimplicialDataLoader
 
 
-def get_dataloader(dataset: Dataset, dataset_modality: DataModality, **kwargs) -> DataLoader:
+def get_dataloader(
+    dataset: Dataset, dataset_modality: DataModality, **kwargs
+) -> DataLoader:
     """
     Returns a DataLoader instance of dataset. This DataLoader instance is
     specific to the modality of the dataset, return a DataLoader from PyTorch Geometric

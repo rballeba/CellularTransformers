@@ -20,13 +20,10 @@ def compute_ring_features(ring: tuple[int], molecule: Chem.Mol) -> torch.Tensor:
     ring_atoms = [molecule.GetAtomWithIdx(idx) for idx in ring]
     ring_size = int(len(ring))
     is_aromatic = int(all(atom.GetIsAromatic() for atom in ring_atoms))
-    has_heteroatom = int(
-        any(atom.GetSymbol() not in ("C", "H") for atom in ring_atoms)
-    )
+    has_heteroatom = int(any(atom.GetSymbol() not in ("C", "H") for atom in ring_atoms))
     is_saturated = int(
         all(
-            atom.GetHybridization() == Chem.HybridizationType.SP3
-            for atom in ring_atoms
+            atom.GetHybridization() == Chem.HybridizationType.SP3 for atom in ring_atoms
         )
     )
     return torch.tensor(
@@ -34,7 +31,9 @@ def compute_ring_features(ring: tuple[int], molecule: Chem.Mol) -> torch.Tensor:
     )
 
 
-def smiles2cell_length(atoms_in_dataset: list[str], bonds_in_dataset: list[BondType]) -> dict[int, int]:
+def smiles2cell_length(
+    atoms_in_dataset: list[str], bonds_in_dataset: list[BondType]
+) -> dict[int, int]:
     return {
         0: 13 + len(atoms_in_dataset),  # Atom features
         1: 17 + len(bonds_in_dataset),  # Bond features
@@ -42,8 +41,9 @@ def smiles2cell_length(atoms_in_dataset: list[str], bonds_in_dataset: list[BondT
     }
 
 
-def get_molecule_and_conformer(smiles: str, use_conformer: bool = False,
-                               conformer_max_attempts: int = 5000) -> tuple[Chem.Mol, Chem.Conformer]:
+def get_molecule_and_conformer(
+    smiles: str, use_conformer: bool = False, conformer_max_attempts: int = 5000
+) -> tuple[Chem.Mol, Chem.Conformer]:
     """
     Get the molecule and a conformer from a SMILES string.
     :param smiles: The SMILES string.
@@ -62,8 +62,12 @@ def get_molecule_and_conformer(smiles: str, use_conformer: bool = False,
     return mh, conf
 
 
-def smiles2cell(smiles: str, use_positions: bool, atoms_in_dataset: list[str],
-                bonds_in_dataset: list[BondType]) -> CellComplex:
+def smiles2cell(
+    smiles: str,
+    use_positions: bool,
+    atoms_in_dataset: list[str],
+    bonds_in_dataset: list[BondType],
+) -> CellComplex:
     r"""Converts a SMILES string into a cellular_data complex following
     the procedure described in the paper "E(n) Equivariant Topological Neural Networks"
     https://arxiv.org/abs/2405.15429 plus the extra features given in the ogb-lsc package. In particular,
@@ -124,9 +128,12 @@ def smiles2cell(smiles: str, use_positions: bool, atoms_in_dataset: list[str],
     # Preprocess important data to assign features to the molecular graph
     atom_types = {elem: num for num, elem in enumerate(atoms_in_dataset)}
     bonds = {elem: num for num, elem in enumerate(bonds_in_dataset)}
-    chirality_types = {ChiralType.CHI_UNSPECIFIED: 0, ChiralType.CHI_TETRAHEDRAL_CW: 1,
-                       ChiralType.CHI_TETRAHEDRAL_CCW: 2,
-                       ChiralType.CHI_OTHER: 3}
+    chirality_types = {
+        ChiralType.CHI_UNSPECIFIED: 0,
+        ChiralType.CHI_TETRAHEDRAL_CW: 1,
+        ChiralType.CHI_TETRAHEDRAL_CCW: 2,
+        ChiralType.CHI_OTHER: 3,
+    }
 
     # rdkit version 2024.3.5 returns 8 stereos
     bond_stereo_types = {
@@ -166,9 +173,7 @@ def smiles2cell(smiles: str, use_positions: bool, atoms_in_dataset: list[str],
         formal_charges.append(atom.GetFormalCharge())
         num_radical_electrons.append(atom.GetNumRadicalElectrons())
 
-    z = torch.tensor(
-        atomic_number, dtype=torch.long
-    )  # Atomic numbers of the molecule.
+    z = torch.tensor(atomic_number, dtype=torch.long)  # Atomic numbers of the molecule.
     rows, cols = [], []
     edge_types, bond_stereos, bond_dirs, other_bonds_features = [], [], [], []
     for bond in mol.GetBonds():
@@ -214,14 +219,18 @@ def smiles2cell(smiles: str, use_positions: bool, atoms_in_dataset: list[str],
     num_hs = scatter(hs[row], col, dim_size=N, reduce="sum").tolist()
     x1 = one_hot(torch.tensor(type_idx), num_classes=len(atom_types))
     x2 = (
-        torch.tensor(
-            [atomic_number, aromatic, sp, sp2, sp3, num_hs], dtype=torch.float
-        )
+        torch.tensor([atomic_number, aromatic, sp, sp2, sp3, num_hs], dtype=torch.float)
         .t()
         .contiguous()
     )
     x3 = one_hot(torch.tensor(chiralities), num_classes=len(chirality_types))
-    x4 = torch.tensor([total_degrees, formal_charges, num_radical_electrons], dtype=torch.float).t().contiguous()
+    x4 = (
+        torch.tensor(
+            [total_degrees, formal_charges, num_radical_electrons], dtype=torch.float
+        )
+        .t()
+        .contiguous()
+    )
     x = torch.cat([x1, x2, x3, x4], dim=-1)
     # Create cell complex and add general features of the complex
     cell_complex = CellComplex()
@@ -253,7 +262,9 @@ def smiles2cell(smiles: str, use_positions: bool, atoms_in_dataset: list[str],
         cell
         for cell in cells
         if not any(
-            frozenset(cell[0]) > frozenset(other_cell[0]) for other_cell in cells if cell != other_cell
+            frozenset(cell[0]) > frozenset(other_cell[0])
+            for other_cell in cells
+            if cell != other_cell
         )
     }
     # Add cells to the simplicial complex
@@ -263,11 +274,13 @@ def smiles2cell(smiles: str, use_positions: bool, atoms_in_dataset: list[str],
     return cell_complex
 
 
-def extract_molecule_signals(cell_complex: CellComplex) -> dict[int, Float[torch.Tensor, "..."]]:
+def extract_molecule_signals(
+    cell_complex: CellComplex,
+) -> dict[int, Float[torch.Tensor, "..."]]:
     signals = dict()
     for dim in range(cell_complex.dim + 1):
         concatenated_features = []
         for cell in cell_complex.skeleton(dim):
-            concatenated_features.append(cell_complex[cell]['x'])
+            concatenated_features.append(cell_complex[cell]["x"])
         signals[dim] = torch.stack(concatenated_features).to(torch.float32)
     return signals

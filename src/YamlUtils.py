@@ -2,7 +2,13 @@ from typing import Any, IO
 
 import yaml
 
-from training.Configs import ExperimentConfig, ModelConfig, DatasetConfig, OptimizerConfig, SchedulerConfig
+from training.Configs import (
+    ExperimentConfig,
+    ModelConfig,
+    DatasetConfig,
+    OptimizerConfig,
+    SchedulerConfig,
+)
 from training.metrics.MetricType import MetricType
 
 
@@ -17,12 +23,12 @@ class NestedYamlLoader(yaml.SafeLoader):
 
     def include(self, node: yaml.Node) -> dict[str, Any]:
         filename = self.construct_scalar(node)
-        with open(filename, 'r') as f:
+        with open(filename, "r") as f:
             return yaml.load(f, NestedYamlLoader)
 
 
 # We add this line to be able to use the !include tag during recursivity
-NestedYamlLoader.add_constructor('!include', NestedYamlLoader.include)
+NestedYamlLoader.add_constructor("!include", NestedYamlLoader.include)
 
 
 def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
@@ -35,14 +41,23 @@ def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
         config = yaml.load(file, NestedYamlLoader)
 
     return ExperimentConfig(
-        ModelConfig(class_path=config["model_config"]["class_path"], init_args=config["model_config"]["init_args"]),
-        DatasetConfig(class_path=config["dataset_config"]["class_path"],
-                      init_args=config["dataset_config"]["init_args"]),
-        OptimizerConfig(class_path=config["optimizer_config"]["class_path"],
-                        init_args=config["optimizer_config"]["init_args"]),
-        SchedulerConfig(class_path=config["scheduler_config"]["class_path"],
-                        step=config["scheduler_config"]["step"],
-                        init_args=config["scheduler_config"]["init_args"]),
+        ModelConfig(
+            class_path=config["model_config"]["class_path"],
+            init_args=config["model_config"]["init_args"],
+        ),
+        DatasetConfig(
+            class_path=config["dataset_config"]["class_path"],
+            init_args=config["dataset_config"]["init_args"],
+        ),
+        OptimizerConfig(
+            class_path=config["optimizer_config"]["class_path"],
+            init_args=config["optimizer_config"]["init_args"],
+        ),
+        SchedulerConfig(
+            class_path=config["scheduler_config"]["class_path"],
+            step=config["scheduler_config"]["step"],
+            init_args=config["scheduler_config"]["init_args"],
+        ),
         save_path=config["save_path"],
         batch_size=config["batch_size"],
         max_epochs=config["max_epochs"],
@@ -51,7 +66,7 @@ def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
         gradient_clip=config["gradient_clip"],
         accumulate_grad_batches=config["accumulate_grad_batches"],
         number_of_trials=config["number_of_trials"],
-        metric_type=MetricType(config["metric_type"])
+        metric_type=MetricType(config["metric_type"]),
     )
 
 

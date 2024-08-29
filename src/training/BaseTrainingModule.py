@@ -63,7 +63,9 @@ def get_metric(metric_type: MetricType, label_length: int) -> Metric:
     return metric
 
 
-def get_y(batch: CellComplexData | SimplicialComplexData | Batch) -> Float[torch.Tensor, "..."]:
+def get_y(
+    batch: CellComplexData | SimplicialComplexData | Batch,
+) -> Float[torch.Tensor, "..."]:
     if isinstance(batch, CellComplexData):
         return batch.other_features["y"]
     elif isinstance(batch, Batch):
@@ -78,9 +80,14 @@ class BaseTrainingModule(L.LightningModule):
     instances. For Data instances, the y values are expected to be in the y attribute.
     """
 
-    def __init__(self, model: BaseModel, task_modality: TaskModality,
-                 optimizer_config: OptimizerConfig, scheduler_config: SchedulerConfig,
-                 metric_type: MetricType):
+    def __init__(
+        self,
+        model: BaseModel,
+        task_modality: TaskModality,
+        optimizer_config: OptimizerConfig,
+        scheduler_config: SchedulerConfig,
+        metric_type: MetricType,
+    ):
         super().__init__()
         # Lightning special method to save hyperparameters and reload from checkpoint.
         self.save_hyperparameters()
@@ -95,10 +102,17 @@ class BaseTrainingModule(L.LightningModule):
         self.optimizer_config = optimizer_config
         self.scheduler_config = scheduler_config
 
-    def forward(self, x: CellComplexData | SimplicialComplexData | Batch) -> Float[torch.Tensor, "..."]:
+    def forward(
+        self, x: CellComplexData | SimplicialComplexData | Batch
+    ) -> Float[torch.Tensor, "..."]:
         return self.model(x)
 
-    def general_step(self, batch: CellComplexData | SimplicialComplexData | Batch, batch_idx: int, mode: StepMode):
+    def general_step(
+        self,
+        batch: CellComplexData | SimplicialComplexData | Batch,
+        batch_idx: int,
+        mode: StepMode,
+    ):
         # Select the appropriate metric according to the mode.
         match mode:
             case StepMode.TRAIN:
@@ -115,33 +129,59 @@ class BaseTrainingModule(L.LightningModule):
         loss = self.loss_fn(y_hat, y)
         metric.update(y_hat, y)
         # Log the generated metrics, including loss
-        self.log(f"{mode.value}_loss", loss, on_step=False, on_epoch=True,
-                 batch_size=batch.batch_size, prog_bar=True, sync_dist=True)
-        self.log(f"{mode.value}_metric", metric, on_step=False, on_epoch=True,
-                 batch_size=batch.batch_size, prog_bar=True, sync_dist=True)
+        self.log(
+            f"{mode.value}_loss",
+            loss,
+            on_step=False,
+            on_epoch=True,
+            batch_size=batch.batch_size,
+            prog_bar=True,
+            sync_dist=True,
+        )
+        self.log(
+            f"{mode.value}_metric",
+            metric,
+            on_step=False,
+            on_epoch=True,
+            batch_size=batch.batch_size,
+            prog_bar=True,
+            sync_dist=True,
+        )
         return loss
 
-    def training_step(self, batch: CellComplexData | SimplicialComplexData | Batch, batch_idx: int) -> STEP_OUTPUT:
+    def training_step(
+        self, batch: CellComplexData | SimplicialComplexData | Batch, batch_idx: int
+    ) -> STEP_OUTPUT:
         return self.general_step(batch, batch_idx, StepMode.TRAIN)
 
-    def validation_step(self, batch: CellComplexData | SimplicialComplexData | Batch, batch_idx: int) -> STEP_OUTPUT:
+    def validation_step(
+        self, batch: CellComplexData | SimplicialComplexData | Batch, batch_idx: int
+    ) -> STEP_OUTPUT:
         return self.general_step(batch, batch_idx, StepMode.VALID)
 
-    def test_step(self, batch: CellComplexData | SimplicialComplexData | Batch, batch_idx: int) -> STEP_OUTPUT:
+    def test_step(
+        self, batch: CellComplexData | SimplicialComplexData | Batch, batch_idx: int
+    ) -> STEP_OUTPUT:
         return self.general_step(batch, batch_idx, StepMode.TEST)
 
-    def transfer_batch_to_device(self, batch: CellComplexData | SimplicialComplexData | Batch,
-                                 device: torch.device, dataloader_idx: int) -> Any:
+    def transfer_batch_to_device(
+        self,
+        batch: CellComplexData | SimplicialComplexData | Batch,
+        device: torch.device,
+        dataloader_idx: int,
+    ) -> Any:
         return batch.to(device)
 
     def create_optimizer(self):
-        optimizer_fn = partial_class_initialization(self.optimizer_config.class_path,
-                                                    **self.optimizer_config.init_args)
+        optimizer_fn = partial_class_initialization(
+            self.optimizer_config.class_path, **self.optimizer_config.init_args
+        )
         return optimizer_fn(self.parameters())
 
     def create_scheduler(self, optimizer):
-        scheduler_fn = partial_class_initialization(self.scheduler_config.class_path,
-                                                    **self.scheduler_config.init_args)
+        scheduler_fn = partial_class_initialization(
+            self.scheduler_config.class_path, **self.scheduler_config.init_args
+        )
         return scheduler_fn(optimizer)
 
     def configure_optimizers(self) -> OptimizerLRScheduler:

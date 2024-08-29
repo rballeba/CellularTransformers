@@ -14,7 +14,9 @@ class PCQM4Mv2Builder(BaseBuilder):
                 case "dataset_modality":
                     self.init_params["dataset_modality"] = DataModality(value)
                 case "positional_encoding_type":
-                    self.init_params["positional_encoding_type"] = PositionalEncodingsType(value)
+                    self.init_params["positional_encoding_type"] = (
+                        PositionalEncodingsType(value)
+                    )
                 case _:
                     self.init_params[key] = value
 

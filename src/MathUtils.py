@@ -70,7 +70,7 @@ def IHT(x, A, AT, m, M, thresh=1e-15):
     err_mse = []
     iter_time = []
     STOPTOL = 1e-16
-    MAXITER = n ** 2
+    MAXITER = n**2
     verbose = True
     initial_given = 0
     s_initial = np.zeros((m, 1))
@@ -161,8 +161,8 @@ def IHT(x, A, AT, m, M, thresh=1e-15):
 
                 # Decide if z2 is any good
                 if (
-                        np.dot(Residual_z2.T, Residual_z2) / np.dot(Residual.T, Residual)
-                        < 1
+                    np.dot(Residual_z2.T, Residual_z2) / np.dot(Residual.T, Residual)
+                    < 1
                 ):
                     s = z2
                     Residual = Residual_z2
@@ -176,9 +176,9 @@ def IHT(x, A, AT, m, M, thresh=1e-15):
 
             # As long as the support changes and mu > omega, we decrease mu
             while (
-                    (mu > 1.5 * omega)
-                    & (np.sum(np.logical_xor(IND, s != 0)) != 0)
-                    & (np.sum(IND) != 0)
+                (mu > 1.5 * omega)
+                & (np.sum(np.logical_xor(IND, s != 0)) != 0)
+                & (np.sum(IND) != 0)
             ):
                 print("Decreasing mu")
 
@@ -213,9 +213,9 @@ def IHT(x, A, AT, m, M, thresh=1e-15):
 
                     # Decide if z2 is any good
                     if (
-                            np.dot(Residual_z2.T, Residual_z2)
-                            / np.dot(Residual.T, Residual)
-                            < 1
+                        np.dot(Residual_z2.T, Residual_z2)
+                        / np.dot(Residual.T, Residual)
+                        < 1
                     ):
                         s = z2
                         Residual = Residual_z2
@@ -252,7 +252,7 @@ def gram_matrix(W: np.ndarray):
 
 
 def compute_hodge_laplacian_matrix(
-        t_complex: SimplicialComplex | CellComplex, dim: int, signed=True
+    t_complex: SimplicialComplex | CellComplex, dim: int, signed=True
 ):
     # Check type of t_complex
     if isinstance(t_complex, SimplicialComplex):

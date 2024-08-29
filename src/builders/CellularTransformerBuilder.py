@@ -24,7 +24,9 @@ class CellularTransformerBuilder(BaseBuilder):
                             proc_preprocessing_type[k] = InputPreprocessing[v]
                     else:
                         proc_preprocessing_type = InputPreprocessing(value)
-                    self.init_params["input_preprocessing_type"] = proc_preprocessing_type
+                    self.init_params["input_preprocessing_type"] = (
+                        proc_preprocessing_type
+                    )
                 case "layer_tensor_diagrams":
                     if isinstance(value, list):
                         proc_layer_tensor_diagrams = list()
@@ -34,9 +36,13 @@ class CellularTransformerBuilder(BaseBuilder):
                         proc_layer_tensor_diagrams = None
                     else:
                         proc_layer_tensor_diagrams = TensorDiagram(value)
-                    self.init_params["layer_tensor_diagrams"] = proc_layer_tensor_diagrams
+                    self.init_params["layer_tensor_diagrams"] = (
+                        proc_layer_tensor_diagrams
+                    )
                 case "positional_encoding_type":
-                    self.init_params["positional_encoding_type"] = PositionalEncodingsType(value)
+                    self.init_params["positional_encoding_type"] = (
+                        PositionalEncodingsType(value)
+                    )
                 case "readout":
                     self.init_params["readout"] = Readout(value)
                 case "attention_mask_types":

@@ -2,14 +2,21 @@ import numpy as np
 import torch
 from jaxtyping import Float
 from scipy.linalg import svdvals
-from sklearn.linear_model import OrthogonalMatchingPursuitCV, OrthogonalMatchingPursuit, Lasso
+from sklearn.linear_model import (
+    OrthogonalMatchingPursuitCV,
+    OrthogonalMatchingPursuit,
+    Lasso,
+)
 from toponetx.classes import CellComplex, SimplicialComplex
 
 from MathUtils import IHT, gram_matrix
 from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 from positional_encodings.SignalProcessing import pad_atoms_if_needed
-from positional_encodings.TopologicalSlepians import compute_hodge_laplacian, sort_rows, \
-    compute_b1b2_boundary_matrices
+from positional_encodings.TopologicalSlepians import (
+    compute_hodge_laplacian,
+    sort_rows,
+    compute_b1b2_boundary_matrices,
+)
 
 
 def hann_gen(R, M, gamma):
@@ -45,18 +52,18 @@ def log_shifted_hann_gen(R, M, m, gamma=1.0, eps=1e-8):
 
 def log_wavelet_kernels_gen(R, M, gamma, eps=1e-8):
     # returns a scaling kernel and a list of wavelet kernels
-    kernels = [log_shifted_hann_gen(R, M, m + 2, gamma)
-               for m in range(M - 1)]
+    kernels = [log_shifted_hann_gen(R, M, m + 2, gamma) for m in range(M - 1)]
 
-    scale = lambda x: np.sqrt(3 * R / 8 - np.sum(np.array([y(x) ** 2 for y in kernels]), axis=0) + eps)
+    scale = lambda x: np.sqrt(
+        3 * R / 8 - np.sum(np.array([y(x) ** 2 for y in kernels]), axis=0) + eps
+    )
 
     return scale, kernels
 
 
 def create_atoms(L, kernels):
     w, v = np.linalg.eigh(L)
-    atoms = np.array([v @ np.diag(k(w)) @ v.T
-                      for k in kernels]).transpose([2, 0, 1])
+    atoms = np.array([v @ np.diag(k(w)) @ v.T for k in kernels]).transpose([2, 0, 1])
     return atoms
 
 
@@ -70,8 +77,12 @@ def lifted_atoms(bd, scale, kernels, eps=1e-8):
     w_thresh[np.where(w_thresh < eps)] = 1
 
     scaling = np.array([v @ np.diag(scale(w)) @ v.T]).transpose([2, 0, 1])
-    wavelets = np.array([bd.T @ v_lifted @ np.diag(k(w_lifted) / w_thresh) @ v_lifted.T
-                         for k in kernels]).transpose([2, 0, 1])
+    wavelets = np.array(
+        [
+            bd.T @ v_lifted @ np.diag(k(w_lifted) / w_thresh) @ v_lifted.T
+            for k in kernels
+        ]
+    ).transpose([2, 0, 1])
 
     return scaling, wavelets
 
@@ -116,7 +127,7 @@ class Hodgelet:
 
     def babel(self, ks):
         G = sort_rows(gram_matrix(self.atoms_flat))
-        return [np.max(np.sum(G[:, 1: k + 1], axis=1)) for k in ks]
+        return [np.max(np.sum(G[:, 1 : k + 1], axis=1)) for k in ks]
 
     def omp(self, x, cv=False, k=None, err=None):
         if cv:
@@ -167,7 +178,7 @@ class FourierBasis(Hodgelet):
         self.atoms_flat = np.asarray(self.atoms_flat)
 
     def __str__(self):
-        return f'Fourier Basis class:\nN0={self.N0}\nN1={self.N1}\nN2={self.N2}'
+        return f"Fourier Basis class:\nN0={self.N0}\nN1={self.N1}\nN2={self.N2}"
 
 
 class JointHodgelet(Hodgelet):
@@ -181,17 +192,17 @@ class JointHodgelet(Hodgelet):
         self.kernels = kernels
 
         # N_dim x M x N_dim
-        self.atoms = np.array([v @ np.diag(k(w)) @ v.T
-                               for k
-                               in [self.scale] + self.kernels]).transpose([2, 0, 1])
+        self.atoms = np.array(
+            [v @ np.diag(k(w)) @ v.T for k in [self.scale] + self.kernels]
+        ).transpose([2, 0, 1])
         # N_dim x M*N_dim
         self.atoms_flat = self.atoms.reshape(-1, self.number_of_atoms[dim]).T
 
     def __str__(self):
-        return f'Joint Hodgelet class:\nN0={self.N0}\nN1={self.N1}\nN2={self.N2}'
+        return f"Joint Hodgelet class:\nN0={self.N0}\nN1={self.N1}\nN2={self.N2}"
 
     def transform(self, x):
-        return np.einsum('ijk,k...->ij...', self.atoms, x)
+        return np.einsum("ijk,k...->ij...", self.atoms, x)
 
 
 class SeparateHodgelet(Hodgelet):
@@ -223,64 +234,85 @@ class SeparateHodgelet(Hodgelet):
             self.atoms_flat = np.hstack([atoms1_flat, atoms2_flat])
 
     def __str__(self):
-        return f'Separate Hodgelet class:\nN0={self.N0}\nN1={self.N1}\nN2={self.N2}'
+        return f"Separate Hodgelet class:\nN0={self.N0}\nN1={self.N1}\nN2={self.N2}"
 
     def transform(self, x):
         y1 = y2 = None
         if self.lower:
-            y1 = np.einsum('ijk,k...->ij...', self.atoms1, x)
+            y1 = np.einsum("ijk,k...->ij...", self.atoms1, x)
         if self.upper:
-            y2 = np.einsum('ijk,k...->ij...', self.atoms2, x)
+            y2 = np.einsum("ijk,k...->ij...", self.atoms2, x)
 
         return y1, y2
 
 
 def get_hodgelets(
-        c_complex: CellComplex | SimplicialComplex,
-        dim_to_compute_slepians: int,
-        R=3,
-        M=4,
+    c_complex: CellComplex | SimplicialComplex,
+    dim_to_compute_slepians: int,
+    R=3,
+    M=4,
 ):
     B1, B2 = compute_b1b2_boundary_matrices(c_complex)
     L, L_upper, L_lower = compute_hodge_laplacian(B1, B2, dim_to_compute_slepians)
     w = np.linalg.eigvalsh(L)
     if dim_to_compute_slepians < c_complex.dim:
         w_upper = np.linalg.eigvalsh(L_upper)
-        scale_upper, kernel_upper = log_wavelet_kernels_gen(R, M, np.log(np.max(w_upper)))
+        scale_upper, kernel_upper = log_wavelet_kernels_gen(
+            R, M, np.log(np.max(w_upper))
+        )
     else:
         scale_upper, kernel_upper = None, None
 
     if dim_to_compute_slepians > 0:
         w_lower = np.linalg.eigvalsh(L_lower)
-        scale_lower, kernel_lower = log_wavelet_kernels_gen(R, M, np.log(np.max(w_lower)))
+        scale_lower, kernel_lower = log_wavelet_kernels_gen(
+            R, M, np.log(np.max(w_lower))
+        )
     else:
         scale_lower, kernel_lower = None, None
-    W_joint = JointHodgelet(B1, B2, dim_to_compute_slepians, c_complex,
-                            *log_wavelet_kernels_gen(R, M, np.log(np.max(w))))
-    W_sep = SeparateHodgelet(B1, B2, dim_to_compute_slepians, c_complex, scale_lower, kernel_lower, scale_upper,
-                             kernel_upper)
+    W_joint = JointHodgelet(
+        B1,
+        B2,
+        dim_to_compute_slepians,
+        c_complex,
+        *log_wavelet_kernels_gen(R, M, np.log(np.max(w))),
+    )
+    W_sep = SeparateHodgelet(
+        B1,
+        B2,
+        dim_to_compute_slepians,
+        c_complex,
+        scale_lower,
+        kernel_lower,
+        scale_upper,
+        kernel_upper,
+    )
     W_cat = np.concatenate([W_joint.atoms_flat, W_sep.atoms_flat], axis=1)
     return W_cat
 
 
 class HodgeletsPE(BasePositionalEncodings):
-    def generate_positional_encodings(self, t_complex: CellComplex | SimplicialComplex,
-                                      length_positional_encodings: int) \
-            -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
+    def generate_positional_encodings(
+        self,
+        t_complex: CellComplex | SimplicialComplex,
+        length_positional_encodings: int,
+    ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
         pe = dict()
         for dim in range(t_complex.dim + 1):
-            pes = hodgelets_positional_encoding(t_complex=t_complex,
-                                                dim_positional_encodings=dim,
-                                                length_pos_enc=length_positional_encodings)
+            pes = hodgelets_positional_encoding(
+                t_complex=t_complex,
+                dim_positional_encodings=dim,
+                length_pos_enc=length_positional_encodings,
+            )
             pe[dim] = torch.tensor(pes, dtype=torch.float32)
         return pe
 
 
 def hodgelets_positional_encoding(
-        t_complex: CellComplex | SimplicialComplex,
-        dim_positional_encodings: int,
-        length_pos_enc: int,
-        padding=True,
+    t_complex: CellComplex | SimplicialComplex,
+    dim_positional_encodings: int,
+    length_pos_enc: int,
+    padding=True,
 ):
     if isinstance(t_complex, SimplicialComplex):
         raise NotImplementedError("SimplicialComplex not supported yet.")

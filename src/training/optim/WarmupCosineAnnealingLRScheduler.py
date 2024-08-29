@@ -5,7 +5,9 @@ from training.optim.GradualWarmupScheduler import GradualWarmupScheduler
 
 
 class WarmupCosineAnnealingLRScheduler(GradualWarmupScheduler):
-    def __init__(self, optimizer: Optimizer, warmup_iterations: int, max_iterations: int):
+    def __init__(
+        self, optimizer: Optimizer, warmup_iterations: int, max_iterations: int
+    ):
         cosine_annealing_scheduler = CosineAnnealingLR(
             optimizer, T_max=max_iterations - warmup_iterations
         )

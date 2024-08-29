@@ -19,8 +19,9 @@ class CellularDataLoader(DataLoader):
         super().__init__(dataset, collate_fn=collate_fn, **kwargs)
 
 
-def collate_signals(batch: Sequence[CellComplexData]) -> tuple[dict[int, Float[torch.Tensor, "..."]],
-dict[int, Int[torch.Tensor, "..."]]]:
+def collate_signals(
+    batch: Sequence[CellComplexData],
+) -> tuple[dict[int, Float[torch.Tensor, "..."]], dict[int, Int[torch.Tensor, "..."]]]:
     all_signals_keys = set([key for example in batch for key in example.signals])
     signals = dict()
     signals_belonging = dict()
@@ -38,29 +39,42 @@ dict[int, Int[torch.Tensor, "..."]]]:
     return signals, signals_belonging
 
 
-def collate_other_features_type_dependent(feature_list: list[
-    Float[torch.Tensor, '...'] | dict[Any, Float[torch.Tensor, '...']] | list[Float[torch.Tensor, '...']]]) \
-        -> Float[torch.Tensor, '...'] | dict[Any, Float[torch.Tensor, '...']] | list[Float[torch.Tensor, '...']]:
+def collate_other_features_type_dependent(
+    feature_list: list[
+        Float[torch.Tensor, "..."]
+        | dict[Any, Float[torch.Tensor, "..."]]
+        | list[Float[torch.Tensor, "..."]]
+    ]
+) -> (
+    Float[torch.Tensor, "..."]
+    | dict[Any, Float[torch.Tensor, "..."]]
+    | list[Float[torch.Tensor, "..."]]
+):
     data_example = feature_list[0]
     collated_subfeatures = None
     if isinstance(data_example, dict):
         collated_subfeatures = dict()
         feature_names = set([key for example in feature_list for key in example.keys()])
         for key in feature_names:
-            collated_subfeatures[key] = torch.cat([example[key] for example in feature_list if
-                                                   key in example], dim=0)
+            collated_subfeatures[key] = torch.cat(
+                [example[key] for example in feature_list if key in example], dim=0
+            )
     if isinstance(data_example, torch.Tensor):
         collated_subfeatures = concat_tensors(feature_list, dim=0)
     if isinstance(data_example, list):
         # We assume that all the lists have the same length.
-        collated_subfeatures = [torch.cat([example[i] for example in feature_list], dim=0)
-                                for i in range(len(data_example))]
+        collated_subfeatures = [
+            torch.cat([example[i] for example in feature_list], dim=0)
+            for i in range(len(data_example))
+        ]
     if collated_subfeatures is None:
         raise ValueError("Unknown other features type")
     return collated_subfeatures
 
 
-def collate_other_features(batch: Sequence[CellComplexData]) -> dict[Any, Float[torch.Tensor, "..."]]:
+def collate_other_features(
+    batch: Sequence[CellComplexData],
+) -> dict[Any, Float[torch.Tensor, "..."]]:
     feature_names = set(
         [
             key
@@ -84,8 +98,9 @@ def collate_other_features(batch: Sequence[CellComplexData]) -> dict[Any, Float[
     return other_features
 
 
-def collate_neighborhood_matrices(batch: Sequence[CellComplexData]) -> dict[NeighborhoodMatrixType,
-scipy.sparse.spmatrix | SparseMatrix]:
+def collate_neighborhood_matrices(
+    batch: Sequence[CellComplexData],
+) -> dict[NeighborhoodMatrixType, scipy.sparse.spmatrix | SparseMatrix]:
     all_neighborhood_matrices_keys = set(
         [
             key
@@ -113,9 +128,9 @@ scipy.sparse.spmatrix | SparseMatrix]:
 
 
 def convert_sparse_matrices_to_sparse_block_matrix(
-        key: NeighborhoodMatrixType,
-        sparse_matrices: list[Optional[scipy.sparse.spmatrix | SparseMatrix]],
-        batch: list[CellComplexData],
+    key: NeighborhoodMatrixType,
+    sparse_matrices: list[Optional[scipy.sparse.spmatrix | SparseMatrix]],
+    batch: list[CellComplexData],
 ) -> scipy.sparse.spmatrix:
     rows, columns, values = [], [], []
     idx_rows, idx_cols = 0, 0
@@ -126,13 +141,19 @@ def convert_sparse_matrices_to_sparse_block_matrix(
         # dimension n-1 in the cell complex, if any. In the case of matrices going from dimension n to dimension n,
         # we do not need to add any row or column.
         if isinstance(matrix, SparseMatrix):
-            raise ValueError("DGL SparseMatrix is not supported for collating. Use scipy.sparse.spmatrix instead.")
+            raise ValueError(
+                "DGL SparseMatrix is not supported for collating. Use scipy.sparse.spmatrix instead."
+            )
         if matrix is None:
             # Depending on the neighborhood matrix, we need to perform different operations
             match key.type:
-                case (NeighborhoodType.UPPER_ADJACENCY | NeighborhoodType.LOWER_ADJACENCY |
-                      NeighborhoodType.LOWER_HODGE_LAPLACIAN | NeighborhoodType.UPPER_HODGE_LAPLACIAN |
-                      NeighborhoodType.HODGE_LAPLACIAN):
+                case (
+                    NeighborhoodType.UPPER_ADJACENCY
+                    | NeighborhoodType.LOWER_ADJACENCY
+                    | NeighborhoodType.LOWER_HODGE_LAPLACIAN
+                    | NeighborhoodType.UPPER_HODGE_LAPLACIAN
+                    | NeighborhoodType.HODGE_LAPLACIAN
+                ):
                     # In this case we have two possibilities.
                     # (1) There are no cells of that dimension in the cell complex, so we do not need to add any
                     # row or column. We do nothing.
@@ -175,10 +196,19 @@ def convert_sparse_matrices_to_sparse_block_matrix(
     rows_cat = np.concatenate(rows, axis=0)
     columns_cat = np.concatenate(columns, axis=0)
     values_cat = np.concatenate(values, axis=0)
-    if (idx_rows != sum([example.signals[key.dimension - 1].shape[0] for example in batch if
-                         (key.dimension - 1) in example.signals])
-            and idx_rows != sum(
-                [example.signals[key.dimension].shape[0] for example in batch if key.dimension in example.signals])):
+    if idx_rows != sum(
+        [
+            example.signals[key.dimension - 1].shape[0]
+            for example in batch
+            if (key.dimension - 1) in example.signals
+        ]
+    ) and idx_rows != sum(
+        [
+            example.signals[key.dimension].shape[0]
+            for example in batch
+            if key.dimension in example.signals
+        ]
+    ):
         print("Error!")
     return scipy.sparse.coo_matrix(
         (values_cat, (rows_cat, columns_cat)), shape=(idx_rows, idx_cols)
@@ -194,5 +224,9 @@ def collate_cell_complex(batch: list[CellComplexData]) -> CellComplexData:
     neighborhood_matrices = collate_neighborhood_matrices(batch)
     # Add signals_belonging to other_features.
     other_features["signals_belonging"] = signals_belonging
-    return CellComplexData(signals=signals, neighborhood_matrices=neighborhood_matrices, other_features=other_features,
-                           batch_size=len(batch))
+    return CellComplexData(
+        signals=signals,
+        neighborhood_matrices=neighborhood_matrices,
+        other_features=other_features,
+        batch_size=len(batch),
+    )

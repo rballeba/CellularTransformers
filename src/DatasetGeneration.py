@@ -9,24 +9,37 @@ def generate_dataset(dataset_config: DatasetConfig) -> None:
     dataset_config.build_dataset()
 
 
-def generate_dataset_all_positional_encodings(dataset_config_example: DatasetConfig) -> None:
+def generate_dataset_all_positional_encodings(
+    dataset_config_example: DatasetConfig,
+) -> None:
     if "positional_encoding_type" in dataset_config_example.init_args:
         print("Generating dataset for all positional encodings...")
         for positional_encoding_type in PositionalEncodingsType:
             new_init_args = dataset_config_example.init_args.copy()
             new_init_args["positional_encoding_type"] = positional_encoding_type.value
-            dataset_config = DatasetConfig(class_path=dataset_config_example.class_path, init_args=new_init_args)
+            dataset_config = DatasetConfig(
+                class_path=dataset_config_example.class_path, init_args=new_init_args
+            )
             generate_dataset(dataset_config)
     else:
-        print("This dataset does not support positional encodings. Generating only the config example...")
+        print(
+            "This dataset does not support positional encodings. Generating only the config example..."
+        )
         generate_dataset(dataset_config_example)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate datasets with optional positional encodings.")
-    parser.add_argument("config_path", type=str, help="Path to the example configuration file")
-    parser.add_argument("--all_encodings", action="store_true",
-                        help="Generate datasets for all positional encodings")
+    parser = argparse.ArgumentParser(
+        description="Generate datasets with optional positional encodings."
+    )
+    parser.add_argument(
+        "config_path", type=str, help="Path to the example configuration file"
+    )
+    parser.add_argument(
+        "--all_encodings",
+        action="store_true",
+        help="Generate datasets for all positional encodings",
+    )
 
     args = parser.parse_args()
 

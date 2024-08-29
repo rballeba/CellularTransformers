@@ -14,8 +14,15 @@ from tqdm import tqdm
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData
 from datasets.cellular_data.Neighborhoods import get_all_neighborhood_matrices
-from datasets.molecules.Smiles2Cell import smiles2cell, smiles2cell_length, extract_molecule_signals
-from positional_encodings.PositionalEncodings import PositionalEncodingsType, get_positional_encodings
+from datasets.molecules.Smiles2Cell import (
+    smiles2cell,
+    smiles2cell_length,
+    extract_molecule_signals,
+)
+from positional_encodings.PositionalEncodings import (
+    PositionalEncodingsType,
+    get_positional_encodings,
+)
 
 
 class Molhiv(BaseDataset):
@@ -23,22 +30,29 @@ class Molhiv(BaseDataset):
     Molhiv is a molecule dataset from OGB. Objective: predict whether a molecule inhibits HIV virus replication or not.
     """
 
-    def __init__(self, dataset_modality: DataModality,
-                 length_positional_encodings: int = 8,
-                 save_dir_root: str = "./data",
-                 positional_encoding_type: PositionalEncodingsType =
-                 PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
-                 force_reload: bool = False
-                 ):
-        super().__init__(task_modality=TaskModality.WHOLE_INPUT_BINARY_CLASSIFICATION,
-                         dataset_modality=dataset_modality)
+    def __init__(
+        self,
+        dataset_modality: DataModality,
+        length_positional_encodings: int = 8,
+        save_dir_root: str = "./data",
+        positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
+        force_reload: bool = False,
+    ):
+        super().__init__(
+            task_modality=TaskModality.WHOLE_INPUT_BINARY_CLASSIFICATION,
+            dataset_modality=dataset_modality,
+        )
         self.force_reload = force_reload
         self.save_dir_root = save_dir_root
         self.length_positional_encodings = length_positional_encodings
         self.positional_encoding_type = positional_encoding_type
         # Parameters that will be filled while processing the dataset
-        (self.length, self._train_indices,
-         self._val_indices, self._test_indices) = None, None, None, None
+        (self.length, self._train_indices, self._val_indices, self._test_indices) = (
+            None,
+            None,
+            None,
+            None,
+        )
         # Process the dataset
         self.process()
 
@@ -48,7 +62,9 @@ class Molhiv(BaseDataset):
         return self.length
 
     def to_data(self, index) -> Data:
-        raise NotImplementedError("Graph format has not been implemented yet for Molhiv dataset")
+        raise NotImplementedError(
+            "Graph format has not been implemented yet for Molhiv dataset"
+        )
 
     def to_cell_complex(self, index) -> CellComplexData:
         # Load data
@@ -60,12 +76,16 @@ class Molhiv(BaseDataset):
         other_features = dict()
         other_features["positional_encodings"] = pe
         other_features["y"] = cell_complex.y
-        return CellComplexData(signals=signals,
-                               neighborhood_matrices=neighborhood_matrices,
-                               other_features=other_features)
+        return CellComplexData(
+            signals=signals,
+            neighborhood_matrices=neighborhood_matrices,
+            other_features=other_features,
+        )
 
     def to_simplicial_complex(self, index) -> SimplicialComplexData:
-        raise NotImplementedError("Simplicial complex format has not been implemented yet for Molhiv dataset")
+        raise NotImplementedError(
+            "Simplicial complex format has not been implemented yet for Molhiv dataset"
+        )
 
     @property
     def features_length(self) -> dict[int, int]:
@@ -84,14 +104,16 @@ class Molhiv(BaseDataset):
         return self._test_indices
 
     @property
-    def valid_indices(self) -> Optional[Int[torch.Tensor, "number_of_validation_samples"]]:
+    def valid_indices(
+        self,
+    ) -> Optional[Int[torch.Tensor, "number_of_validation_samples"]]:
         if self._val_indices is None:
             self._val_indices = torch.load(self.split_path("valid"))
         return self._val_indices
 
     @property
     def raw_save_dir(self) -> str:
-        return os.path.join(self.save_dir_root, 'molhiv_raw')
+        return os.path.join(self.save_dir_root, "molhiv_raw")
 
     @property
     def processed_save_dir(self) -> str:
@@ -103,10 +125,63 @@ class Molhiv(BaseDataset):
 
     @property
     def atoms_in_dataset(self) -> list[str]:
-        return ['Zr', 'Pd', 'Ho', 'Rh', 'B', 'Ga', 'Fe', 'V', 'Hg', 'Mo', 'Sn', 'Mg', 'Zn', 'F', 'Gd', 'O', 'Br',
-                'Na', 'K', 'Ca', 'U', 'Ir', 'Sb', 'Pt', 'As', 'Se', 'Ni', 'Si', 'Ac', 'Pb', 'Li', 'Au', 'S', 'Te',
-                'W', 'Al', 'Co', 'Bi', 'Ge', 'Cr', 'Ru', 'Tl', 'H', 'P', 'Ag', 'Mn', 'Cs', 'Re', 'Ti', 'C', 'I',
-                'N', 'Tb', 'Cl', 'Cu']
+        return [
+            "Zr",
+            "Pd",
+            "Ho",
+            "Rh",
+            "B",
+            "Ga",
+            "Fe",
+            "V",
+            "Hg",
+            "Mo",
+            "Sn",
+            "Mg",
+            "Zn",
+            "F",
+            "Gd",
+            "O",
+            "Br",
+            "Na",
+            "K",
+            "Ca",
+            "U",
+            "Ir",
+            "Sb",
+            "Pt",
+            "As",
+            "Se",
+            "Ni",
+            "Si",
+            "Ac",
+            "Pb",
+            "Li",
+            "Au",
+            "S",
+            "Te",
+            "W",
+            "Al",
+            "Co",
+            "Bi",
+            "Ge",
+            "Cr",
+            "Ru",
+            "Tl",
+            "H",
+            "P",
+            "Ag",
+            "Mn",
+            "Cs",
+            "Re",
+            "Ti",
+            "C",
+            "I",
+            "N",
+            "Tb",
+            "Cl",
+            "Cu",
+        ]
 
     @property
     def bond_types_in_dataset(self) -> list[BondType]:
@@ -128,22 +203,28 @@ class Molhiv(BaseDataset):
         base_path = os.path.join(self.processed_save_dir, "splits")
         if mode is not None:
             assert mode in ["train", "valid", "test"]
-            base_path = os.path.join(base_path, f'{mode}.pt')
+            base_path = os.path.join(base_path, f"{mode}.pt")
         return base_path
 
     @property
     def molecules_are_generated(self) -> bool:
-        return (os.path.exists(self.molecules_path())
-                and os.path.exists(self.length_file)
-                and os.path.exists(self.neighborhood_matrices_path())
-                and os.path.exists(self.split_path()))
+        return (
+            os.path.exists(self.molecules_path())
+            and os.path.exists(self.length_file)
+            and os.path.exists(self.neighborhood_matrices_path())
+            and os.path.exists(self.split_path())
+        )
 
     def process_single_molecule(self, idx: int, molecule_molhiv: Series) -> None:
-        smiles = molecule_molhiv['smiles']
-        y = torch.tensor(molecule_molhiv['HIV_active'], dtype=torch.float32)
+        smiles = molecule_molhiv["smiles"]
+        y = torch.tensor(molecule_molhiv["HIV_active"], dtype=torch.float32)
         # Generate and save molecule cell complexes
-        cell_complex = smiles2cell(smiles, use_positions=False, atoms_in_dataset=self.atoms_in_dataset,
-                                   bonds_in_dataset=self.bond_types_in_dataset)
+        cell_complex = smiles2cell(
+            smiles,
+            use_positions=False,
+            atoms_in_dataset=self.atoms_in_dataset,
+            bonds_in_dataset=self.bond_types_in_dataset,
+        )
         cell_complex.y = y
         torch.save(cell_complex, self.molecules_path(molecule_molhiv.name))
         # Generate and save neighborhood matrices
@@ -152,19 +233,21 @@ class Molhiv(BaseDataset):
 
     def generate_and_save_molecules(self) -> None:
         print("Downloading raw Molhiv dataset...")
-        graph_dataset = GraphPropPredDataset(name='ogbg-molhiv', root=self.raw_save_dir)
+        graph_dataset = GraphPropPredDataset(name="ogbg-molhiv", root=self.raw_save_dir)
         print("Processing smiles...")
         # First, we open the smiles + labels compressed in the mappings downloaded folder. It is a CSV, so we use
         # pandas.
         mapping_folder = os.path.join(self.raw_save_dir, "ogbg_molhiv", "mapping")
-        mapping_gz_file = os.path.join(mapping_folder, 'mol.csv.gz')
-        with gzip.open(mapping_gz_file, 'rb') as f:
+        mapping_gz_file = os.path.join(mapping_folder, "mol.csv.gz")
+        with gzip.open(mapping_gz_file, "rb") as f:
             # Read the file
             mapping = pd.read_csv(f)
         os.makedirs(self.processed_save_dir, exist_ok=True)
         # Create folders were the data will be saved.
         os.makedirs(self.molecules_path(), exist_ok=True)  # Create molecules folder.
-        os.makedirs(self.neighborhood_matrices_path(), exist_ok=True)  # Create neighborhood matrices.
+        os.makedirs(
+            self.neighborhood_matrices_path(), exist_ok=True
+        )  # Create neighborhood matrices.
         os.makedirs(self.split_path(), exist_ok=True)
         # Save the length of the dataset
         torch.save(len(graph_dataset), self.length_file)
@@ -174,9 +257,9 @@ class Molhiv(BaseDataset):
         # Now generate the splits.
         print("Generating splits...")
         split_idx = graph_dataset.get_idx_split()  # Get the split indices
-        train_idx = torch.tensor(split_idx['train'])  # Get the train indices
-        valid_idx = torch.tensor(split_idx['valid'])  # Get the validation indices
-        test_idx = torch.tensor(split_idx['test'])  # Get the test indices
+        train_idx = torch.tensor(split_idx["train"])  # Get the train indices
+        valid_idx = torch.tensor(split_idx["valid"])  # Get the validation indices
+        test_idx = torch.tensor(split_idx["test"])  # Get the test indices
         # Finally, save splits
         torch.save(train_idx, self.split_path("train"))
         torch.save(valid_idx, self.split_path("valid"))
@@ -188,7 +271,9 @@ class Molhiv(BaseDataset):
 
     def positional_encodings_path(self, idx: Optional[int] = None) -> str:
         pe_folder_name = f"{self.positional_encoding_type.value}_length_{self.length_positional_encodings}"
-        base_path = os.path.join(self.processed_save_dir, "positional_encodings", pe_folder_name)
+        base_path = os.path.join(
+            self.processed_save_dir, "positional_encodings", pe_folder_name
+        )
         if idx is not None:
             base_path = os.path.join(base_path, f"{idx}.pt")
         return base_path
@@ -199,10 +284,11 @@ class Molhiv(BaseDataset):
         for i in tqdm(range(len(self))):
             # Process each molecule on the dataset
             cell_complex = torch.load(self.molecules_path(i))
-            positional_encodings = get_positional_encodings(t_complex=cell_complex,
-                                                            pe_type=self.positional_encoding_type,
-                                                            length_positional_encodings=
-                                                            self.length_positional_encodings)
+            positional_encodings = get_positional_encodings(
+                t_complex=cell_complex,
+                pe_type=self.positional_encoding_type,
+                length_positional_encodings=self.length_positional_encodings,
+            )
             torch.save(positional_encodings, self.positional_encodings_path(i))
 
     @property

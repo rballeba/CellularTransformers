@@ -6,7 +6,10 @@ from dgl.sparse import SparseMatrix
 from jaxtyping import Float
 from torch import nn
 
-from models.WeightInitialization import WeightInitialization, get_initialization_function
+from models.WeightInitialization import (
+    WeightInitialization,
+    get_initialization_function,
+)
 from models.cellular.transformer.layers.attention.MaskType import MaskType
 from utils import generate_repeated_sparse_matrix
 
@@ -29,20 +32,21 @@ class SparseMultiHeadAttention(nn.Module):
                PRODUCT is selected, the batch_mask of the forward method is ignored.
     """
 
-    def __init__(self,
-                 hidden_size: int,
-                 num_heads: int,
-                 use_bias: bool = True,
-                 dropout: float = 0.0,
-                 attention_mask_type: MaskType = MaskType.NO_MASK,
-                 initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
-                 ):
+    def __init__(
+        self,
+        hidden_size: int,
+        num_heads: int,
+        use_bias: bool = True,
+        dropout: float = 0.0,
+        attention_mask_type: MaskType = MaskType.NO_MASK,
+        initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
+    ):
         super().__init__()
         # Parameters of the MultiHeadAttention
         self.hidden_size = hidden_size
         self.num_heads = num_heads
         self.head_dim = hidden_size // num_heads
-        self.scale = self.head_dim ** -0.5
+        self.scale = self.head_dim**-0.5
         self.attention_mask_type = attention_mask_type
         # Projection layers
         self.q_proj = nn.Linear(hidden_size, hidden_size, bias=use_bias)
@@ -67,7 +71,9 @@ class SparseMultiHeadAttention(nn.Module):
         init_fn(self.v_proj.weight)
         init_fn(self.out_proj.weight)
 
-    def apply_dropout_to_attention_coefficients(self, attention_coefficients: SparseMatrix) -> SparseMatrix:
+    def apply_dropout_to_attention_coefficients(
+        self, attention_coefficients: SparseMatrix
+    ) -> SparseMatrix:
         """
         Applies dropout to the attention coefficients.
         :param attention_coefficients: Attention coefficients. Shape (n_target, n_source, nh)
@@ -85,10 +91,13 @@ class SparseMultiHeadAttention(nn.Module):
             return attention_coefficients_d
         return attention_coefficients
 
-    def forward(self, h_source: Float[torch.Tensor, "n_source dh  nh"],
-                h_target: Float[torch.Tensor, "n_target dh nh"],
-                batch_mask: Optional[SparseMatrix] = None,
-                attention_mask: Optional[SparseMatrix] = None) -> Float[torch.Tensor, "n_target dh nh"]:
+    def forward(
+        self,
+        h_source: Float[torch.Tensor, "n_source dh  nh"],
+        h_target: Float[torch.Tensor, "n_target dh nh"],
+        batch_mask: Optional[SparseMatrix] = None,
+        attention_mask: Optional[SparseMatrix] = None,
+    ) -> Float[torch.Tensor, "n_target dh nh"]:
         """
         Performs multi-head attention with sparse masks for batches and attention.
         Batch mask is used to allow only attention between signals of the same batch.
@@ -128,8 +137,11 @@ class SparseMultiHeadAttention(nn.Module):
             not_normalized_attn = dglsp.bsddmm(attention_mask, q, k_transposed)
         else:
             # Otherwise, we use the batch mask, if available, and then we apply the attention mask
-            not_normalized_attn = dglsp.bsddmm(batch_mask, q, k_transposed) \
-                if batch_mask is not None else torch.matmul(q, k_transposed)
+            not_normalized_attn = (
+                dglsp.bsddmm(batch_mask, q, k_transposed)
+                if batch_mask is not None
+                else torch.matmul(q, k_transposed)
+            )
         if self.attention_mask_type == MaskType.SUM:
             # If we have a SUM mask type, we add the attention mask multiplied by the bias_importance parameter.
             # We perform this addition on each head.

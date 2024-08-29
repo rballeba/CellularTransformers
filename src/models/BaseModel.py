@@ -41,7 +41,9 @@ class BaseModel(nn.Module, ABC):
         pass
 
     @abstractmethod
-    def forward_simplicial_complex(self, x: SimplicialComplexData) -> Float[torch.Tensor, "..."]:
+    def forward_simplicial_complex(
+        self, x: SimplicialComplexData
+    ) -> Float[torch.Tensor, "..."]:
         """
         Forward pass for simplicial complexes.
         :param x: SimplicialComplexData instance containing the input data, either as a batch or a single sample.
@@ -59,7 +61,9 @@ class BaseModel(nn.Module, ABC):
         pass
 
     @final
-    def forward(self, x: CellComplexData | SimplicialComplexData | Data) -> Float[torch.Tensor, "..."]:
+    def forward(
+        self, x: CellComplexData | SimplicialComplexData | Data
+    ) -> Float[torch.Tensor, "..."]:
         match self.dataset_modality:
             case DataModality.CELL_COMPLEX:
                 return self.forward_cell_complex(x)

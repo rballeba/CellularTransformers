@@ -10,16 +10,28 @@ from torch_geometric.data import Data
 
 from MathUtils import sparse_abs
 from datasets.BaseDataset import DataModality
-from datasets.DataTypes import SimplicialComplexData, CellComplexData, NeighborhoodMatrixType, NeighborhoodType
+from datasets.DataTypes import (
+    SimplicialComplexData,
+    CellComplexData,
+    NeighborhoodMatrixType,
+    NeighborhoodType,
+)
 from models.BaseModel import BaseModel
 from models.MLP import BottleneckMLP
 from models.WeightInitialization import WeightInitialization
-from models.cellular.transformer.InputPreprocessing import InputPreprocessing, generate_input_preprocessing_layer
+from models.cellular.transformer.InputPreprocessing import (
+    InputPreprocessing,
+    generate_input_preprocessing_layer,
+)
 from models.cellular.transformer.Readout import Readout, get_readout_layer
 from models.cellular.transformer.TensorDiagram import TensorDiagram, Interaction
-from models.cellular.transformer.layers.attention.HierarchicalAttentionLayer import HierarchicalAttentionLayer
+from models.cellular.transformer.layers.attention.HierarchicalAttentionLayer import (
+    HierarchicalAttentionLayer,
+)
 from models.cellular.transformer.layers.attention.MaskType import MaskType
-from models.cellular.transformer.layers.attention.PointCloudAttentionLayer import PointCloudAttentionLayer
+from models.cellular.transformer.layers.attention.PointCloudAttentionLayer import (
+    PointCloudAttentionLayer,
+)
 from positional_encodings.PositionalEncodings import PositionalEncodingsType
 
 
@@ -27,8 +39,10 @@ def _get_batch_mask(x: CellComplexData, interaction: Interaction):
     target_belongings = x.other_features["signals_belonging"][interaction.out_dim]
     source_belongings = x.other_features["signals_belonging"][interaction.in_dim]
     batch_mask_dense = (target_belongings.unsqueeze(1) == source_belongings).to_sparse()
-    batch_mask = dglsp.spmatrix(indices=batch_mask_dense.indices().to(target_belongings.device),
-                                shape=tuple(batch_mask_dense.shape))
+    batch_mask = dglsp.spmatrix(
+        indices=batch_mask_dense.indices().to(target_belongings.device),
+        shape=tuple(batch_mask_dense.shape),
+    )
     return batch_mask
 
 
@@ -40,67 +54,96 @@ def _get_attention_mask(x: CellComplexData, interaction: Interaction):
     # 4. |i-j| > 1: The attention matrix is the zero matrix.
     if interaction.in_dim == interaction.out_dim:
         if interaction.in_dim == 0:
-            neighborhood_type = NeighborhoodMatrixType(type=NeighborhoodType.UPPER_ADJACENCY, dimension=0)
+            neighborhood_type = NeighborhoodMatrixType(
+                type=NeighborhoodType.UPPER_ADJACENCY, dimension=0
+            )
             attention_masks = x.neighborhood_matrices[neighborhood_type]
         else:
-            neighborhood_type = NeighborhoodMatrixType(type=NeighborhoodType.LOWER_ADJACENCY,
-                                                       dimension=interaction.in_dim)
+            neighborhood_type = NeighborhoodMatrixType(
+                type=NeighborhoodType.LOWER_ADJACENCY, dimension=interaction.in_dim
+            )
             attention_masks = x.neighborhood_matrices[neighborhood_type]
     elif interaction.in_dim == interaction.out_dim - 1:
-        neighborhood_type = NeighborhoodMatrixType(type=NeighborhoodType.BOUNDARY, dimension=interaction.out_dim)
-        attention_masks = sparse_abs(x.neighborhood_matrices[neighborhood_type].transpose())
+        neighborhood_type = NeighborhoodMatrixType(
+            type=NeighborhoodType.BOUNDARY, dimension=interaction.out_dim
+        )
+        attention_masks = sparse_abs(
+            x.neighborhood_matrices[neighborhood_type].transpose()
+        )
     elif interaction.in_dim == interaction.out_dim + 1:
-        neighborhood_type = NeighborhoodMatrixType(type=NeighborhoodType.BOUNDARY, dimension=interaction.in_dim)
+        neighborhood_type = NeighborhoodMatrixType(
+            type=NeighborhoodType.BOUNDARY, dimension=interaction.in_dim
+        )
         attention_masks = sparse_abs(x.neighborhood_matrices[neighborhood_type])
     else:
-        attention_masks = dglsp.spmatrix(indices=torch.tensor([[0], [0]]).to(x.signals[0].device),
-                                         val=torch.tensor([0.0]).to(x.signals[0].device),
-                                         shape=(x.signals[interaction.out_dim].shape[0],
-                                                x.signals[interaction.in_dim].shape[0]))
+        attention_masks = dglsp.spmatrix(
+            indices=torch.tensor([[0], [0]]).to(x.signals[0].device),
+            val=torch.tensor([0.0]).to(x.signals[0].device),
+            shape=(
+                x.signals[interaction.out_dim].shape[0],
+                x.signals[interaction.in_dim].shape[0],
+            ),
+        )
     return attention_masks
 
 
-def _get_layer_mask_types(attention_mask_types: Optional[list[MaskType, ...] | MaskType],
-                          number_of_layers: int) -> list[MaskType, ...]:
+def _get_layer_mask_types(
+    attention_mask_types: Optional[list[MaskType, ...] | MaskType],
+    number_of_layers: int,
+) -> list[MaskType, ...]:
     if attention_mask_types is None:
         attention_mask_types = [MaskType.NO_MASK for _ in range(number_of_layers)]
     else:
         if not isinstance(attention_mask_types, list):
             # If only one mask type is provided, we repeat it for all layers.
-            attention_mask_types = [attention_mask_types for _ in range(number_of_layers)]
-    assert len(attention_mask_types) == number_of_layers, ("The number of attention mask types must be equal "
-                                                           "to the number of layers.")
+            attention_mask_types = [
+                attention_mask_types for _ in range(number_of_layers)
+            ]
+    assert len(attention_mask_types) == number_of_layers, (
+        "The number of attention mask types must be equal " "to the number of layers."
+    )
     return attention_mask_types
 
 
-def _get_layer_tensor_diagrams(tensor_diagram_input: Optional[list[TensorDiagram, ...] | TensorDiagram],
-                               input_sizes: dict[int, int],
-                               number_of_layers: int) -> list[TensorDiagram, ...]:
+def _get_layer_tensor_diagrams(
+    tensor_diagram_input: Optional[list[TensorDiagram, ...] | TensorDiagram],
+    input_sizes: dict[int, int],
+    number_of_layers: int,
+) -> list[TensorDiagram, ...]:
     if tensor_diagram_input is None:
         # In case tensor diagram(s) is (are) not provided, we use a fully connected tensor diagram.
         # First we get all the pairs of keys in the input sizes
         keys = list(input_sizes.keys())
         # Then, the tensor diagram string contains all possible interactions, that is equivalent to the interactions
         # given by the cartesian product of the keys with themselves.
-        tensor_diag_str = ','.join([f'{in_dim}->{out_dim}' for in_dim, out_dim in itertools.product(keys, keys)])
+        tensor_diag_str = ",".join(
+            [
+                f"{in_dim}->{out_dim}"
+                for in_dim, out_dim in itertools.product(keys, keys)
+            ]
+        )
         tensor_diagram = TensorDiagram(tensor_diag_str)
         tensor_diagram_input = [tensor_diagram for _ in range(number_of_layers)]
     else:
         if not isinstance(tensor_diagram_input, list):
             # If only one tensor diagram is provided, we repeat it for all layers.
-            tensor_diagram_input = [tensor_diagram_input for _ in range(number_of_layers)]
+            tensor_diagram_input = [
+                tensor_diagram_input for _ in range(number_of_layers)
+            ]
 
-    assert len(tensor_diagram_input) == number_of_layers, ("The number of tensor diagrams must be equal "
-                                                           "to the number of layers.")
+    assert len(tensor_diagram_input) == number_of_layers, (
+        "The number of tensor diagrams must be equal " "to the number of layers."
+    )
     return tensor_diagram_input
 
 
-def _get_input_preprocessing_layers(input_preprocessing_type: dict[int, InputPreprocessing] | InputPreprocessing,
-                                    input_sizes: dict[int, int],
-                                    positional_encodings_lengths: dict[int, int],
-                                    hidden_size: int,
-                                    initialization: WeightInitialization
-                                    ) -> nn.ModuleList:
+def _get_input_preprocessing_layers(
+    input_preprocessing_type: dict[int, InputPreprocessing] | InputPreprocessing,
+    input_sizes: dict[int, int],
+    positional_encodings_lengths: dict[int, int],
+    hidden_size: int,
+    initialization: WeightInitialization,
+) -> nn.ModuleList:
     if isinstance(input_preprocessing_type, dict):
         assert set(input_preprocessing_type.keys()) == set(input_sizes.keys()), (
             "The keys of the input preprocessing type dictionary must be the same as the keys of the input sizes"
@@ -108,42 +151,49 @@ def _get_input_preprocessing_layers(input_preprocessing_type: dict[int, InputPre
         )
     else:
         input_preprocessing_type = [input_preprocessing_type for _ in input_sizes]
-    input_preprocessing_layers = nn.ModuleList([
-        generate_input_preprocessing_layer(input_preprocessing_type=input_preprocessing_type[dim],
-                                           dim_features=input_sizes[dim],
-                                           dim_positional_encoding=positional_encodings_lengths[dim],
-                                           hidden_dim=hidden_size,
-                                           initialization=initialization)
-        for dim in input_sizes
-    ])
+    input_preprocessing_layers = nn.ModuleList(
+        [
+            generate_input_preprocessing_layer(
+                input_preprocessing_type=input_preprocessing_type[dim],
+                dim_features=input_sizes[dim],
+                dim_positional_encoding=positional_encodings_lengths[dim],
+                hidden_dim=hidden_size,
+                initialization=initialization,
+            )
+            for dim in input_sizes
+        ]
+    )
     return input_preprocessing_layers
 
 
 class CellularTransformer(BaseModel):
 
-    def __init__(self,
-                 input_sizes: dict[int, int],
-                 positional_encodings_lengths: dict[int, int],
-                 out_size: int,
-                 num_layers: int = 8,
-                 hidden_size: int = 80,
-                 num_heads: int = 8,
-                 dropout_attention: float = 0.0,
-                 dropout_final_mlp: float = 0.0,
-                 dropout_input_projections: float = 0.0,
-                 num_hidden_layers_last_mlp: int = 2,
-                 use_bias: bool = True,
-                 initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
-                 input_preprocessing_type: dict[int, InputPreprocessing] | InputPreprocessing =
-                 InputPreprocessing.CONCATENATION_POSITIONAL_ENCODINGS,
-                 layer_tensor_diagrams: Optional[list[TensorDiagram, ...] | TensorDiagram] = None,
-                 attention_mask_types: Optional[list[MaskType, ...] | MaskType] = None,
-                 forget_dimensions: bool = False,  # If True, layer_tensor_diagrams must be None and attention
-                 # is performed with cells as points in a point cloud, forgetting the dimensions.
-                 positional_encoding_type: PositionalEncodingsType =
-                 PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
-                 readout: Readout = Readout.GLOBAL_ADD_POOLING,
-                 ):
+    def __init__(
+        self,
+        input_sizes: dict[int, int],
+        positional_encodings_lengths: dict[int, int],
+        out_size: int,
+        num_layers: int = 8,
+        hidden_size: int = 80,
+        num_heads: int = 8,
+        dropout_attention: float = 0.0,
+        dropout_final_mlp: float = 0.0,
+        dropout_input_projections: float = 0.0,
+        num_hidden_layers_last_mlp: int = 2,
+        use_bias: bool = True,
+        initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
+        input_preprocessing_type: (
+            dict[int, InputPreprocessing] | InputPreprocessing
+        ) = InputPreprocessing.CONCATENATION_POSITIONAL_ENCODINGS,
+        layer_tensor_diagrams: Optional[
+            list[TensorDiagram, ...] | TensorDiagram
+        ] = None,
+        attention_mask_types: Optional[list[MaskType, ...] | MaskType] = None,
+        forget_dimensions: bool = False,  # If True, layer_tensor_diagrams must be None and attention
+        # is performed with cells as points in a point cloud, forgetting the dimensions.
+        positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
+        readout: Readout = Readout.GLOBAL_ADD_POOLING,
+    ):
         super().__init__(dataset_modality=DataModality.CELL_COMPLEX)
         self.readout = readout
         self.num_layers = num_layers
@@ -159,28 +209,46 @@ class CellularTransformer(BaseModel):
         # cellular_data complex to perform attention.
         self.forget_dimensions = forget_dimensions
         if self.forget_dimensions and layer_tensor_diagrams is not None:
-            raise ValueError("If forget_dimensions is True, layer_tensor_diagrams must be None.")
+            raise ValueError(
+                "If forget_dimensions is True, layer_tensor_diagrams must be None."
+            )
         if self.forget_dimensions:
-            layer_tensor_diagrams = None  # We use a fully connected tensor diagram, that is generated when
+            layer_tensor_diagrams = (
+                None  # We use a fully connected tensor diagram, that is generated when
+            )
             # layer tensor diagrams is None.
-        self.layer_tensor_diagrams = _get_layer_tensor_diagrams(layer_tensor_diagrams, input_sizes, num_layers)
-        self.attention_mask_types = _get_layer_mask_types(attention_mask_types, num_layers)
+        self.layer_tensor_diagrams = _get_layer_tensor_diagrams(
+            layer_tensor_diagrams, input_sizes, num_layers
+        )
+        self.attention_mask_types = _get_layer_mask_types(
+            attention_mask_types, num_layers
+        )
         # Input preprocessing layers
-        self.preproc_layers = _get_input_preprocessing_layers(input_preprocessing_type, input_sizes,
-                                                              positional_encodings_lengths, hidden_size, initialization)
+        self.preproc_layers = _get_input_preprocessing_layers(
+            input_preprocessing_type,
+            input_sizes,
+            positional_encodings_lengths,
+            hidden_size,
+            initialization,
+        )
         # If the positional encodings are of eigenvector type, we randomly flip the sign of the positional encodings
         # each time we forward pass the input with the objective of learning invariance to the sign of the eigenvectors.
-        self.flip_sign_pe = (positional_encoding_type
-                             in [PositionalEncodingsType.HODGE_LAPLACIAN_EIGENVECTORS,
-                                 PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS])
-        self.input_dropout_layers = nn.ModuleList([nn.Dropout(dropout_input_projections) for _ in input_sizes.keys()])
+        self.flip_sign_pe = positional_encoding_type in [
+            PositionalEncodingsType.HODGE_LAPLACIAN_EIGENVECTORS,
+            PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
+        ]
+        self.input_dropout_layers = nn.ModuleList(
+            [nn.Dropout(dropout_input_projections) for _ in input_sizes.keys()]
+        )
         # Attention layers
         self.attention_layers = self.get_attention_layers()
         # Final MLP block and readout layer
-        self.predictor = BottleneckMLP(in_features=hidden_size,
-                                       out_features=self.out_size,
-                                       num_hidden_layers=num_hidden_layers_last_mlp,
-                                       dropout=dropout_final_mlp)
+        self.predictor = BottleneckMLP(
+            in_features=hidden_size,
+            out_features=self.out_size,
+            num_hidden_layers=num_hidden_layers_last_mlp,
+            dropout=dropout_final_mlp,
+        )
         self.readout_layer = get_readout_layer(readout)
 
     def get_attention_layers(self) -> nn.ModuleList:
@@ -194,29 +262,38 @@ class CellularTransformer(BaseModel):
         self.forget_dimensions.
         """
         if self.forget_dimensions:
-            return nn.ModuleList([
-                PointCloudAttentionLayer(hidden_size=self.hidden_size,
-                                         num_heads=self.num_heads,
-                                         use_bias=self.use_bias,
-                                         dropout=self.dropout_attention,
-                                         initialization=self.initialization,
-                                         attention_mask_type=self.attention_mask_types[layer_idx])
-                for layer_idx in range(self.num_layers)
-            ])
+            return nn.ModuleList(
+                [
+                    PointCloudAttentionLayer(
+                        hidden_size=self.hidden_size,
+                        num_heads=self.num_heads,
+                        use_bias=self.use_bias,
+                        dropout=self.dropout_attention,
+                        initialization=self.initialization,
+                        attention_mask_type=self.attention_mask_types[layer_idx],
+                    )
+                    for layer_idx in range(self.num_layers)
+                ]
+            )
         else:
-            return nn.ModuleList([
-                HierarchicalAttentionLayer(hidden_size=self.hidden_size,
-                                           num_heads=self.num_heads,
-                                           use_bias=self.use_bias,
-                                           dropout=self.dropout_attention,
-                                           initialization=self.initialization,
-                                           tensor_diagram=self.layer_tensor_diagrams[layer_idx],
-                                           attention_mask_type=self.attention_mask_types[layer_idx])
-                for layer_idx in range(self.num_layers)
-            ])
+            return nn.ModuleList(
+                [
+                    HierarchicalAttentionLayer(
+                        hidden_size=self.hidden_size,
+                        num_heads=self.num_heads,
+                        use_bias=self.use_bias,
+                        dropout=self.dropout_attention,
+                        initialization=self.initialization,
+                        tensor_diagram=self.layer_tensor_diagrams[layer_idx],
+                        attention_mask_type=self.attention_mask_types[layer_idx],
+                    )
+                    for layer_idx in range(self.num_layers)
+                ]
+            )
 
-    def apply_random_sign_flip_if_needed(self, positional_encodings: dict[int, Float[torch.Tensor, "..."]]) \
-            -> dict[int, Float[torch.Tensor, "..."]]:
+    def apply_random_sign_flip_if_needed(
+        self, positional_encodings: dict[int, Float[torch.Tensor, "..."]]
+    ) -> dict[int, Float[torch.Tensor, "..."]]:
         with torch.no_grad():
             if self.training and self.flip_sign_pe:
                 # We apply a random flip of the sign of the positional encodings only if we are training AND it is
@@ -224,14 +301,22 @@ class CellularTransformer(BaseModel):
                 updated_positional_encodings = dict()
                 for dim in positional_encodings:
                     pe_dim = positional_encodings[dim]
-                    rand_sign = 2 * (torch.rand(pe_dim.shape[0], 1, device=pe_dim.device) > 0.5).float() - 1.0
+                    rand_sign = (
+                        2
+                        * (
+                            torch.rand(pe_dim.shape[0], 1, device=pe_dim.device) > 0.5
+                        ).float()
+                        - 1.0
+                    )
                     pe_dim_updated = rand_sign * pe_dim
                     updated_positional_encodings[dim] = pe_dim_updated
                 return updated_positional_encodings
             else:
                 return positional_encodings
 
-    def get_attention_matrices(self, x: CellComplexData) -> dict[Interaction, SparseMatrix]:
+    def get_attention_matrices(
+        self, x: CellComplexData
+    ) -> dict[Interaction, SparseMatrix]:
         attention_masks = dict()
         # We iterate over all possible interactions through the whole set of layers.
         for tensor_diagram in self.layer_tensor_diagrams:
@@ -251,8 +336,11 @@ class CellularTransformer(BaseModel):
                     batch_masks[interaction] = _get_batch_mask(x, interaction)
         return batch_masks
 
-    def forward_readout(self, h: dict[int, Float[torch.Tensor, "..."]],
-                        h_belongings: dict[int, Int[torch.Tensor, "total_signals"]]) -> Float[torch.Tensor, "..."]:
+    def forward_readout(
+        self,
+        h: dict[int, Float[torch.Tensor, "..."]],
+        h_belongings: dict[int, Int[torch.Tensor, "total_signals"]],
+    ) -> Float[torch.Tensor, "..."]:
         # Predictions and readout are computed with vertex features by convention,
         # because they are generally available. This can be changed by simply changing the dimension/the way the
         # output feature vectors are computed using a predictor.
@@ -260,29 +348,39 @@ class CellularTransformer(BaseModel):
         match self.readout:
             case Readout.GLOBAL_ADD_POOLING:
                 out = self.readout_layer(x={0: h}, x_belongings={0: h_belongings[0]})
-                out = out[0] / self.num_heads  # We use the vertex outputs and we normalize by the number of heads.
+                out = (
+                    out[0] / self.num_heads
+                )  # We use the vertex outputs and we normalize by the number of heads.
             case _:
                 raise NotImplementedError(f"Readout {self.readout} is not implemented.")
         return out
 
-    def forward_point_cloud_attention(self, h: dict[int, Float[torch.Tensor, "..."]],
-                                      batch_matrices: dict[Interaction, SparseMatrix],
-                                      attention_matrices: dict[Interaction, SparseMatrix]) \
-            -> dict[int, Float[torch.Tensor, "..."]]:
-        (h_joint,
-         joint_batch_matrix,
-         joint_attention_matrix) = PointCloudAttentionLayer.get_joint_signals_and_batch_and_attention_matrices(
-            x=h, batch_masks=batch_matrices, attention_masks=attention_matrices)
+    def forward_point_cloud_attention(
+        self,
+        h: dict[int, Float[torch.Tensor, "..."]],
+        batch_matrices: dict[Interaction, SparseMatrix],
+        attention_matrices: dict[Interaction, SparseMatrix],
+    ) -> dict[int, Float[torch.Tensor, "..."]]:
+        (h_joint, joint_batch_matrix, joint_attention_matrix) = (
+            PointCloudAttentionLayer.get_joint_signals_and_batch_and_attention_matrices(
+                x=h, batch_masks=batch_matrices, attention_masks=attention_matrices
+            )
+        )
         for layer_idx in range(self.num_layers):
-            h_joint = self.attention_layers[layer_idx](h_joint, joint_batch_matrix, joint_attention_matrix)
-        h_updated = PointCloudAttentionLayer.disentangle_signals(reference_disentangled_x=h,
-                                                                 x=h_joint)
+            h_joint = self.attention_layers[layer_idx](
+                h_joint, joint_batch_matrix, joint_attention_matrix
+            )
+        h_updated = PointCloudAttentionLayer.disentangle_signals(
+            reference_disentangled_x=h, x=h_joint
+        )
         return h_updated
 
-    def forward_hierarchical_attention(self, h: dict[int, Float[torch.Tensor, "..."]],
-                                       batch_matrices: dict[Interaction, SparseMatrix],
-                                       attention_matrices: dict[Interaction, SparseMatrix]) \
-            -> dict[int, Float[torch.Tensor, "..."]]:
+    def forward_hierarchical_attention(
+        self,
+        h: dict[int, Float[torch.Tensor, "..."]],
+        batch_matrices: dict[Interaction, SparseMatrix],
+        attention_matrices: dict[Interaction, SparseMatrix],
+    ) -> dict[int, Float[torch.Tensor, "..."]]:
         for layer_idx in range(self.num_layers):
             h = self.attention_layers[layer_idx](h, batch_matrices, attention_matrices)
         return h
@@ -295,31 +393,47 @@ class CellularTransformer(BaseModel):
             positional_encodings = None
         else:
             positional_encodings = x.other_features["positional_encodings"]
-            positional_encodings = self.apply_random_sign_flip_if_needed(positional_encodings)
+            positional_encodings = self.apply_random_sign_flip_if_needed(
+                positional_encodings
+            )
         # Get attention matrices
         attention_matrices = self.get_attention_matrices(x)
         # Get batch matrices
         batch_matrices = self.get_batch_matrices(x)
         # Apply input preprocessing
         for dim in x.signals:
-            pe_dim = None if self.input_preprocessing_type == InputPreprocessing.NO_POSITIONAL_ENCODINGS else \
-                positional_encodings[dim]
+            pe_dim = (
+                None
+                if self.input_preprocessing_type
+                == InputPreprocessing.NO_POSITIONAL_ENCODINGS
+                else positional_encodings[dim]
+            )
             h[dim] = self.preproc_layers[dim](x.signals[dim], pe_dim)
             h[dim] = self.input_dropout_layers[dim](h[dim])
         # Apply the attention layers.
         if self.forget_dimensions:
-            h = self.forward_point_cloud_attention(h, batch_matrices, attention_matrices)
+            h = self.forward_point_cloud_attention(
+                h, batch_matrices, attention_matrices
+            )
         else:
-            h = self.forward_hierarchical_attention(h, batch_matrices, attention_matrices)
+            h = self.forward_hierarchical_attention(
+                h, batch_matrices, attention_matrices
+            )
         # Perform predictions and readout.
         out = self.forward_readout(h, x.other_features["signals_belonging"])
         return out
 
-    def forward_simplicial_complex(self, x: SimplicialComplexData) -> Float[torch.Tensor, "..."]:
-        raise NotImplementedError("Simplicial complexes cannot be used as input for the cellular_data transformer.")
+    def forward_simplicial_complex(
+        self, x: SimplicialComplexData
+    ) -> Float[torch.Tensor, "..."]:
+        raise NotImplementedError(
+            "Simplicial complexes cannot be used as input for the cellular_data transformer."
+        )
 
     def forward_graph(self, x: Data) -> Float[torch.Tensor, "..."]:
-        raise NotImplementedError("Pytorch_geometric graphs cannot be used as input for the cellular_data transformer.")
+        raise NotImplementedError(
+            "Pytorch_geometric graphs cannot be used as input for the cellular_data transformer."
+        )
 
     @property
     def label_length(self) -> int:

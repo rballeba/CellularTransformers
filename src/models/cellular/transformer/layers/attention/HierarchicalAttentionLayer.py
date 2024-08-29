@@ -8,20 +8,23 @@ from torch import nn
 from models.WeightInitialization import WeightInitialization
 from models.cellular.transformer.TensorDiagram import TensorDiagram, Interaction
 from models.cellular.transformer.layers.attention.MaskType import MaskType
-from models.cellular.transformer.layers.attention.PairwiseAttentionLayer import PairwiseAttentionLayer
+from models.cellular.transformer.layers.attention.PairwiseAttentionLayer import (
+    PairwiseAttentionLayer,
+)
 
 
 class HierarchicalAttentionLayer(nn.Module):
-    def __init__(self,
-                 hidden_size: int,
-                 num_heads: int,
-                 use_bias: bool = True,
-                 dropout: float = 0.0,
-                 initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
-                 tensor_diagram: Optional[TensorDiagram] = None,
-                 transformer_mlp_embedding_dim_multiplier: int = 2,
-                 attention_mask_type: MaskType = MaskType.NO_MASK,
-                 ):
+    def __init__(
+        self,
+        hidden_size: int,
+        num_heads: int,
+        use_bias: bool = True,
+        dropout: float = 0.0,
+        initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
+        tensor_diagram: Optional[TensorDiagram] = None,
+        transformer_mlp_embedding_dim_multiplier: int = 2,
+        attention_mask_type: MaskType = MaskType.NO_MASK,
+    ):
         super().__init__()
         # Parameters of the layer
         self.hidden_size = hidden_size
@@ -30,27 +33,34 @@ class HierarchicalAttentionLayer(nn.Module):
         self.tensor_diagram = tensor_diagram
         # Normalization layers. We have one for each dimension considered.
         self.layers_norm = nn.ModuleDict(
-            {str(dim): nn.LayerNorm(hidden_size) for dim in self.tensor_diagram.considered_dimensions}
+            {
+                str(dim): nn.LayerNorm(hidden_size)
+                for dim in self.tensor_diagram.considered_dimensions
+            }
         )
         # Attention layers. We have one for each interaction in the tensor diagram considered.
         self.attention_layers = nn.ModuleDict(
-            {str(interacting_dims): PairwiseAttentionLayer(
-                hidden_size=hidden_size,
-                num_heads=num_heads,
-                attention_dropout=dropout,
-                activation_dropout=dropout,
-                mlp_embedding_dim_multiplier=transformer_mlp_embedding_dim_multiplier,
-                initialization=initialization,
-                use_bias=use_bias,
-                attention_mask_type=attention_mask_type
-            )
+            {
+                str(interacting_dims): PairwiseAttentionLayer(
+                    hidden_size=hidden_size,
+                    num_heads=num_heads,
+                    attention_dropout=dropout,
+                    activation_dropout=dropout,
+                    mlp_embedding_dim_multiplier=transformer_mlp_embedding_dim_multiplier,
+                    initialization=initialization,
+                    use_bias=use_bias,
+                    attention_mask_type=attention_mask_type,
+                )
                 for interacting_dims in self.tensor_diagram.interactions
             }
         )
 
-    def forward(self, x: dict[int, Float[torch.Tensor, "..."]],
-                batch_masks: dict[Interaction, SparseMatrix],
-                attention_masks: dict[Interaction, SparseMatrix]) -> dict[int, Float[torch.Tensor, "..."]]:
+    def forward(
+        self,
+        x: dict[int, Float[torch.Tensor, "..."]],
+        batch_masks: dict[Interaction, SparseMatrix],
+        attention_masks: dict[Interaction, SparseMatrix],
+    ) -> dict[int, Float[torch.Tensor, "..."]]:
         """
         Performs a transformer layer using batch and attention masks following a tensor diagram that considers the
         dimension hierarchies of the signals. This is, transformer layers are computed for pairwise dimensions
@@ -87,16 +97,20 @@ class HierarchicalAttentionLayer(nn.Module):
                 batch_mask = batch_masks[interaction]
                 attention_mask = attention_masks[interaction]
                 # We compute the transformer layer for the interaction.
-                h = attention_layer(h_target=x[interaction.out_dim],
-                                    h_source_normalized=normalized_x[interaction.in_dim],
-                                    h_target_normalized=normalized_x[interaction.out_dim],
-                                    batch_mask=batch_mask,
-                                    attention_mask=attention_mask)
+                h = attention_layer(
+                    h_target=x[interaction.out_dim],
+                    h_source_normalized=normalized_x[interaction.in_dim],
+                    h_target_normalized=normalized_x[interaction.out_dim],
+                    batch_mask=batch_mask,
+                    attention_mask=attention_mask,
+                )
                 # We accumulate the signals in the output dimension of the interaction.
                 accumulated_signals[interaction.out_dim].append(h)
         # We update the signals of each dimension as the sum of the accumulated signals. If for a specific dimension
         # present at x, there are no accumulated signals, we simply discard this dimension in the updated signals.
         for dim in x:
             if len(accumulated_signals[dim]) != 0:
-                updated_x[dim] = torch.mean(torch.stack(accumulated_signals[dim], dim=0), dim=0) # We do mean to avoid really high numbers.
+                updated_x[dim] = torch.mean(
+                    torch.stack(accumulated_signals[dim], dim=0), dim=0
+                )  # We do mean to avoid really high numbers.
         return updated_x

@@ -20,8 +20,13 @@ class GradualWarmupScheduler(LRScheduler):
         after_scheduler: after target_epoch, use this scheduler(eg. ReduceLROnPlateau)
     """
 
-    def __init__(self, optimizer: Optimizer, multiplier: int, total_epoch: int,
-                 after_scheduler: Optional[LRScheduler] = None):
+    def __init__(
+        self,
+        optimizer: Optimizer,
+        multiplier: int,
+        total_epoch: int,
+        after_scheduler: Optional[LRScheduler] = None,
+    ):
         self.multiplier = multiplier
         if self.multiplier < 1.0:
             raise ValueError("multiplier should be greater thant or equal to 1.")
@@ -54,7 +59,9 @@ class GradualWarmupScheduler(LRScheduler):
                 for base_lr in self.base_lrs
             ]
 
-    def step_ReduceLROnPlateau(self, metrics: SupportsFloat, epoch: Optional[int] = None):
+    def step_ReduceLROnPlateau(
+        self, metrics: SupportsFloat, epoch: Optional[int] = None
+    ):
         if epoch is None:
             epoch = self.last_epoch + 1
         self.last_epoch = (
@@ -74,7 +81,9 @@ class GradualWarmupScheduler(LRScheduler):
             else:
                 self.after_scheduler.step(metrics, epoch - self.total_epoch)
 
-    def step(self, metrics: Optional[SupportsFloat] = None, epoch: Optional[int] = None):
+    def step(
+        self, metrics: Optional[SupportsFloat] = None, epoch: Optional[int] = None
+    ):
         if isinstance(self.after_scheduler, ReduceLROnPlateau):
             self.step_ReduceLROnPlateau(metrics, epoch)
         else:

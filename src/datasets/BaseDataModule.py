@@ -13,7 +13,9 @@ class BaseDataModule(LightningDataModule):
     the DataModule is agnostic to the data modality and can be used in all the experiments.
     """
 
-    def __init__(self, dataset: BaseDataset, batch_size: int, num_workers_per_dataloader: int = 4):
+    def __init__(
+        self, dataset: BaseDataset, batch_size: int, num_workers_per_dataloader: int = 4
+    ):
         super().__init__()
         self.dataset = dataset
         self.batch_size = batch_size
@@ -27,23 +29,38 @@ class BaseDataModule(LightningDataModule):
         # We use them to split the dataset. We assume that we always have training and test indices.
         self.train_dataset = Subset(self.dataset, self.dataset.train_indices)
         # The dataset may not have validation indices. In this case, we expect to receive a None from the property.
-        self.val_dataset = Subset(self.dataset, self.dataset.valid_indices) if self.dataset.valid_indices is not None \
+        self.val_dataset = (
+            Subset(self.dataset, self.dataset.valid_indices)
+            if self.dataset.valid_indices is not None
             else None
+        )
         self.test_dataset = Subset(self.dataset, self.dataset.test_indices)
 
     def train_dataloader(self) -> DataLoader:
-        return get_dataloader(self.train_dataset, dataset_modality=self.dataset.dataset_modality,
-                              batch_size=self.batch_size, shuffle=True,
-                              num_workers=self.num_workers_per_dataloader)
+        return get_dataloader(
+            self.train_dataset,
+            dataset_modality=self.dataset.dataset_modality,
+            batch_size=self.batch_size,
+            shuffle=True,
+            num_workers=self.num_workers_per_dataloader,
+        )
 
     def val_dataloader(self) -> DataLoader:
         if self.val_dataset is None:
             return None
-        return get_dataloader(self.val_dataset, dataset_modality=self.dataset.dataset_modality,
-                              batch_size=self.batch_size, shuffle=False,
-                              num_workers=self.num_workers_per_dataloader)
+        return get_dataloader(
+            self.val_dataset,
+            dataset_modality=self.dataset.dataset_modality,
+            batch_size=self.batch_size,
+            shuffle=False,
+            num_workers=self.num_workers_per_dataloader,
+        )
 
     def test_dataloader(self) -> DataLoader:
-        return get_dataloader(self.test_dataset, dataset_modality=self.dataset.dataset_modality,
-                              batch_size=self.batch_size, shuffle=False,
-                              num_workers=self.num_workers_per_dataloader)
+        return get_dataloader(
+            self.test_dataset,
+            dataset_modality=self.dataset.dataset_modality,
+            batch_size=self.batch_size,
+            shuffle=False,
+            num_workers=self.num_workers_per_dataloader,
+        )

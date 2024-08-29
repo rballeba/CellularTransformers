@@ -5,10 +5,10 @@ from toponetx.utils import incidence_to_adjacency
 
 
 def cc_incidence_matrix(
-        cell_complex: CellComplex,
-        rank: int,
-        signed: bool = True,
-        index: bool = False,
+    cell_complex: CellComplex,
+    rank: int,
+    signed: bool = True,
+    index: bool = False,
 ) -> scipy.sparse.csr_matrix | tuple[dict, dict, scipy.sparse.csr_matrix]:
     """
     Same function as toponet but returns the boundary matrix of the cell complex in the correct order.
@@ -29,11 +29,15 @@ def cc_incidence_matrix(
     node_index = {node: i for i, node in enumerate(nodelist)}
     # edgelist contains edges composed by the indices of the vertices they contain sorted,
     # this is, with the induced orientation by the order of the vertices in the cell complex.
-    edgelist = [sorted((node_index[e[0]], node_index[e[1]])) for e in cell_complex.edges]
+    edgelist = [
+        sorted((node_index[e[0]], node_index[e[1]])) for e in cell_complex.edges
+    ]
     if rank == 1:
         A = scipy.sparse.lil_matrix((len(nodelist), len(edgelist)))
         for ei, e in enumerate(edgelist):
-            (ui, vi) = e[:2]  # Note that the indices are sorted, so we are orienting the edges
+            (ui, vi) = e[
+                :2
+            ]  # Note that the indices are sorted, so we are orienting the edges
             # by the order of the nodes in the cell complex given by their indices
             A[ui, ei] = -1
             A[vi, ei] = 1
@@ -88,9 +92,9 @@ def cc_incidence_matrix(
 
 
 def hodge_laplacian_matrix(
-        cell_complex: CellComplex,
-        rank: int,
-        signed: bool = True,
+    cell_complex: CellComplex,
+    rank: int,
+    signed: bool = True,
 ) -> scipy.sparse.csr_matrix:
     assert cell_complex.dim >= rank >= 0  # No negative dimensional Hodge Laplacian
     if cell_complex.dim > rank >= 0:
@@ -112,16 +116,18 @@ def hodge_laplacian_matrix(
         # we have at least lower laplacians. Also, if the dimension is greater than zero,
         # we have at least upper laplacians for all dimensions except for cell_complex.dim, for
         # which we have lower laplacian.
-        hodge_laplacian = scipy.sparse((len(cell_complex.nodes), len(cell_complex.nodes)))
+        hodge_laplacian = scipy.sparse(
+            (len(cell_complex.nodes), len(cell_complex.nodes))
+        )
     if not signed:
         hodge_laplacian = abs(hodge_laplacian)
     return hodge_laplacian
 
 
 def up_laplacian_matrix(
-        cell_complex: CellComplex,
-        rank: int,
-        signed: bool = True,
+    cell_complex: CellComplex,
+    rank: int,
+    signed: bool = True,
 ) -> scipy.sparse.csr_matrix:
     """
     Same function as toponet but returns the upper laplacian of the cell complex in the correct order.
@@ -139,10 +145,9 @@ def up_laplacian_matrix(
     return L_up
 
 
-def down_laplacian_matrix(cell_complex: CellComplex,
-                          rank: int,
-                          signed: bool = True,
-                          weight=None) -> scipy.sparse.csr_matrix:
+def down_laplacian_matrix(
+    cell_complex: CellComplex, rank: int, signed: bool = True, weight=None
+) -> scipy.sparse.csr_matrix:
     """
     Same function as toponet but returns the lower laplacian of the cell complex in the correct order.
     """
@@ -161,9 +166,9 @@ def down_laplacian_matrix(cell_complex: CellComplex,
     return L_down
 
 
-def lower_adjacency(cell_complex: CellComplex,
-                    dim: int,
-                    s: int = 1) -> scipy.sparse.spmatrix:
+def lower_adjacency(
+    cell_complex: CellComplex, dim: int, s: int = 1
+) -> scipy.sparse.spmatrix:
     # A cell is neighbor of itself and all the other cells appearing in the lower hodge laplacian.
     if dim == 0:
         return scipy.sparse.coo_matrix(
@@ -175,9 +180,9 @@ def lower_adjacency(cell_complex: CellComplex,
         return A.tocoo()
 
 
-def upper_adjacency(cell_complex: CellComplex,
-                    dim: int,
-                    s: int = 1) -> scipy.sparse.spmatrix:
+def upper_adjacency(
+    cell_complex: CellComplex, dim: int, s: int = 1
+) -> scipy.sparse.spmatrix:
     if cell_complex.dim == dim:
         match dim:
             case 0:

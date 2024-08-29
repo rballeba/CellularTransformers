@@ -28,6 +28,7 @@ class ExperimentConfig:
     - number_of_trials: int The number of trials to be performed for the current experiment.
     - metric_type: MetricType The metric to be used to evaluate the model.
     """
+
     model_config: "ModelConfig"
     dataset_config: "DatasetConfig"
     optimizer_config: "OptimizerConfig"
@@ -49,6 +50,7 @@ class DatasetConfig:
     Configuration for the dataset. class_path is the Dataset class, and init_args are the arguments to be passed to the
     dataset.
     """
+
     class_path: str
     init_args: dict
 
@@ -67,6 +69,7 @@ class ModelConfig:
     Configuration for the model. class_path is the Model class, and init_args are the arguments to be passed to the
     model.
     """
+
     class_path: str
     init_args: dict
 
@@ -85,6 +88,7 @@ class SchedulerConfig:
     Configuration for the scheduler. class_path is the Scheduler class, init_args are the arguments to be passed to the
     scheduler, and step is a boolean indicating whether the scheduler should be called at every step or every epoch.
     """
+
     class_path: str
     step: bool
     init_args: dict
@@ -96,5 +100,6 @@ class OptimizerConfig:
     Configuration for the optimizer. class_path is the Optimizer class, and init_args are the arguments to be passed to
     the optimizer.
     """
+
     class_path: str
     init_args: dict
