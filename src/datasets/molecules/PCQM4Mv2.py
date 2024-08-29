@@ -183,7 +183,8 @@ class PCQM4Mv2(BaseDataset):
 
     @property
     def atoms_in_dataset(self) -> list[str]:
-        return ["H", "C", "N", "O", "F", "Cl", "S", "Br", "B", "Ge", "Si", "P", "Se", "As"]
+        return ['Zn', 'V', 'S', 'P', 'Se', 'Sc', 'N', 'H', 'He', 'Ge', 'Be', 'O', 'Mg', 'Si', 'Ni', 'Ti', 'Ne', 'C',
+                'Li', 'Ca', 'F', 'Al', 'Ar', 'B', 'Cl', 'Na', 'Kr', 'Ga', 'Fe', 'As', 'Cu', 'Br']
 
     @property
     def bond_types_in_dataset(self) -> list[BondType]:
