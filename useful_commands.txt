@@ -24,6 +24,8 @@ python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTra
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_L_5.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_L_5 -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
 
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_L_6.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_L_6 -p HodgeLapEig -p BSPe -p RWBSPe  -m sum -m product -f
+
 ---------------------------------------
 
 Generate PCQM4Mv2 dataset (from src folder):
@@ -42,7 +44,7 @@ python3 ./DatasetGeneration.py ../configs/datasets/Molhiv.yaml --all_encodings
 
 Train cellular transformer on PCQM4Mv2 (from src folder and after generating configurations and dataset):
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_M --gpus 5 6 7
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_M --gpus 1 2 3 5
 
 Train cellular transformer on ZINC (from src folder and after generating configurations and dataset)
 
@@ -65,6 +67,8 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCel
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_L_4 --gpus 0 1 2 3
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_L_5 --gpus 4 5 6
+
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_L_6 --gpus 1 2 3 4 5 6
 
 ---------------------------------------
 
