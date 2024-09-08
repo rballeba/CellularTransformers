@@ -30,7 +30,13 @@ def get_callbacks() -> Optional[list[Checkpoint]]:
         save_top_k=1,
         filename="best_model_at_epoch_{epoch}",
     )
+    # Checkpoint callback to save the latest model
+    latest_model_checkpoint = ModelCheckpoint(
+        save_last=True,
+        filename="latest_model",
+    )
     callbacks.append(best_model_callback)
+    callbacks.append(latest_model_checkpoint)
     return callbacks
 
 
