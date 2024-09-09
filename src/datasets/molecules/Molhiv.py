@@ -30,7 +30,8 @@ class Molhiv(BaseDataset):
     Molhiv is a molecule dataset from OGB. Objective: predict whether a molecule inhibits HIV virus replication or not.
     """
     total_examples = 41127.
-    class_frequencies = [39684./total_examples, 1443./total_examples]
+    positive_samples = 1443.
+    negative_samples = 39684.
 
     def __init__(
             self,

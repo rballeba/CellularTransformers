@@ -42,7 +42,8 @@ def get_loss(loss_type: LossType) -> Callable:
         case LossType.BINARY_CROSS_ENTROPY:
             return F.binary_cross_entropy_with_logits
         case LossType.MOLHIV_WEIGHTED_BINARY_CROSS_ENTROPY:
-            return partial(F.binary_cross_entropy_with_logits, weight=torch.tensor(Molhiv.class_frequencies))
+            return partial(F.binary_cross_entropy_with_logits,
+                           weight=torch.tensor([Molhiv.negative_samples/Molhiv.positive_samples]))
         case _:
             raise ValueError(f"Unsupported loss type: {loss_type}")
 
