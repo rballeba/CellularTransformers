@@ -161,6 +161,7 @@ def train(experiment_config: ExperimentConfig) -> None:
             optimizer_config=experiment_config.optimizer_config,
             scheduler_config=experiment_config.scheduler_config,
             metric_type=experiment_config.metric_type,
+            loss_type=experiment_config.loss_type,
         )
         trainer = L.Trainer(
             max_epochs=experiment_config.max_epochs,

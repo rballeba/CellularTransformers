@@ -67,6 +67,7 @@ def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
         accumulate_grad_batches=config["accumulate_grad_batches"],
         number_of_trials=config["number_of_trials"],
         metric_type=MetricType(config["metric_type"]),
+        loss_type=config["loss_type"],
     )
 
 

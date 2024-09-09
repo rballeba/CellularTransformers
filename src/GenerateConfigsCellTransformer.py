@@ -52,6 +52,8 @@ def generate_config(
     experiment_config_instance.metric_type = (
         experiment_config_instance.metric_type.value
     )
+    # Change loss type from LossType to str with its representation
+    experiment_config_instance.loss_type = experiment_config_instance.loss_type.value
     # Finally, save the config
     os.makedirs(save_dir, exist_ok=True)
     generated_config_path = os.path.join(save_dir, f"{experiment_id}.yaml")

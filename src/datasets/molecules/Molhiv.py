@@ -29,14 +29,16 @@ class Molhiv(BaseDataset):
     """
     Molhiv is a molecule dataset from OGB. Objective: predict whether a molecule inhibits HIV virus replication or not.
     """
+    total_examples = 41127.
+    class_frequencies = [39684./total_examples, 1443./total_examples]
 
     def __init__(
-        self,
-        dataset_modality: DataModality,
-        length_positional_encodings: int = 8,
-        save_dir_root: str = "./data",
-        positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
-        force_reload: bool = False,
+            self,
+            dataset_modality: DataModality,
+            length_positional_encodings: int = 8,
+            save_dir_root: str = "./data",
+            positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
+            force_reload: bool = False,
     ):
         super().__init__(
             task_modality=TaskModality.WHOLE_INPUT_BINARY_CLASSIFICATION,
@@ -105,7 +107,7 @@ class Molhiv(BaseDataset):
 
     @property
     def valid_indices(
-        self,
+            self,
     ) -> Optional[Int[torch.Tensor, "number_of_validation_samples"]]:
         if self._val_indices is None:
             self._val_indices = torch.load(self.split_path("valid"))
@@ -209,10 +211,10 @@ class Molhiv(BaseDataset):
     @property
     def molecules_are_generated(self) -> bool:
         return (
-            os.path.exists(self.molecules_path())
-            and os.path.exists(self.length_file)
-            and os.path.exists(self.neighborhood_matrices_path())
-            and os.path.exists(self.split_path())
+                os.path.exists(self.molecules_path())
+                and os.path.exists(self.length_file)
+                and os.path.exists(self.neighborhood_matrices_path())
+                and os.path.exists(self.split_path())
         )
 
     def process_single_molecule(self, idx: int, molecule_molhiv: Series) -> None:

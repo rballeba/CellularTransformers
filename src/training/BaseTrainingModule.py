@@ -1,4 +1,5 @@
 from enum import Enum
+from functools import partial
 from typing import Any, Callable
 
 import lightning as L
@@ -7,13 +8,15 @@ import torch.nn.functional as F
 from jaxtyping import Float
 from lightning.pytorch.utilities.types import STEP_OUTPUT, OptimizerLRScheduler
 from torch_geometric.data import Batch
-from torchmetrics import MeanAbsoluteError, Accuracy, Metric, AUROC
+from torchmetrics import MeanAbsoluteError, Accuracy, Metric
 from torchmetrics.classification import BinaryAccuracy
 
 from datasets.BaseDataset import TaskModality
 from datasets.DataTypes import CellComplexData, SimplicialComplexData
+from datasets.molecules.Molhiv import Molhiv
 from models.BaseModel import BaseModel
 from training.Configs import OptimizerConfig, SchedulerConfig
+from training.losses.LossType import LossType
 from training.metrics.MetricType import MetricType
 from training.metrics.OGBMetric import OGBMetric
 from utils import partial_class_initialization
@@ -25,21 +28,23 @@ class StepMode(Enum):
     TEST = "test"
 
 
-def get_loss(modality: TaskModality) -> Callable:
+def get_loss(loss_type: LossType) -> Callable:
     """
-    Get the loss function based on the task modality.
-    :param modality: Task modality.
+    Get the loss function.
+    :param loss_type: LossType.
     :return: Loss function.
     """
-    match modality:
-        case TaskModality.WHOLE_INPUT_MULTICLASS_CLASSIFICATION:
+    match loss_type:
+        case LossType.CROSS_ENTROPY:
             return F.cross_entropy
-        case TaskModality.WHOLE_INPUT_REGRESSION:
+        case LossType.MEAN_SQUARED_ERROR:
             return F.mse_loss
-        case TaskModality.WHOLE_INPUT_BINARY_CLASSIFICATION:
+        case LossType.BINARY_CROSS_ENTROPY:
             return F.binary_cross_entropy_with_logits
+        case LossType.MOLHIV_WEIGHTED_BINARY_CROSS_ENTROPY:
+            return partial(F.binary_cross_entropy_with_logits, weight=torch.tensor(Molhiv.class_frequencies))
         case _:
-            raise ValueError(f"Unsupported task modality: {modality}")
+            raise ValueError(f"Unsupported loss type: {loss_type}")
 
 
 def get_metric(metric_type: MetricType, label_length: int) -> Metric:
@@ -87,13 +92,14 @@ class BaseTrainingModule(L.LightningModule):
         optimizer_config: OptimizerConfig,
         scheduler_config: SchedulerConfig,
         metric_type: MetricType,
+        loss_type: LossType
     ):
         super().__init__()
         # Lightning special method to save hyperparameters and reload from checkpoint.
         self.save_hyperparameters()
         self.model = model
         self.task_modality = task_modality
-        self.loss_fn = get_loss(task_modality)
+        self.loss_fn = get_loss(loss_type)
         # Metrics for the different Module modalities
         self.train_metric = get_metric(metric_type, model.label_length)
         self.val_metric = get_metric(metric_type, model.label_length)

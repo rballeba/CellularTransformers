@@ -62,3 +62,4 @@ gradient_clip: 5.0
 accumulate_grad_batches: 1
 number_of_trials: 1 # For Molhiv, we run 5 trials.
 metric_type: 'ogb_molhiv_aucroc'
+loss_type: 'molhiv_weighted_binary_cross_entropy'
