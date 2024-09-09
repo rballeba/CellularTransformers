@@ -17,6 +17,7 @@ from datasets.molecules.Molhiv import Molhiv
 from models.BaseModel import BaseModel
 from training.Configs import OptimizerConfig, SchedulerConfig
 from training.losses.LossType import LossType
+from training.losses.bce_logits_molhiv import binary_cross_entropy_with_logits_molhiv
 from training.metrics.MetricType import MetricType
 from training.metrics.OGBMetric import OGBMetric
 from utils import partial_class_initialization
@@ -42,8 +43,7 @@ def get_loss(loss_type: LossType) -> Callable:
         case LossType.BINARY_CROSS_ENTROPY:
             return F.binary_cross_entropy_with_logits
         case LossType.MOLHIV_WEIGHTED_BINARY_CROSS_ENTROPY:
-            return partial(F.binary_cross_entropy_with_logits,
-                           weight=torch.tensor([Molhiv.negative_samples/Molhiv.positive_samples]))
+            return binary_cross_entropy_with_logits_molhiv
         case _:
             raise ValueError(f"Unsupported loss type: {loss_type}")
 
