@@ -10,6 +10,7 @@ from training.Configs import (
     SchedulerConfig,
 )
 from training.metrics.MetricType import MetricType
+from training.losses.LossType import LossType
 
 
 def load_yaml(file_path: str) -> dict[str, Any]:
@@ -67,7 +68,7 @@ def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
         accumulate_grad_batches=config["accumulate_grad_batches"],
         number_of_trials=config["number_of_trials"],
         metric_type=MetricType(config["metric_type"]),
-        loss_type=config["loss_type"],
+        loss_type=LossType(config["loss_type"]),
     )
 
 
