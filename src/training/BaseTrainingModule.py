@@ -17,7 +17,8 @@ from datasets.molecules.Molhiv import Molhiv
 from models.BaseModel import BaseModel
 from training.Configs import OptimizerConfig, SchedulerConfig
 from training.losses.LossType import LossType
-from training.losses.bce_logits_molhiv import binary_cross_entropy_with_logits_molhiv
+from training.losses.MolhivLosses import binary_cross_entropy_with_logits_molhiv
+from training.losses.FocalLoss import binary_focal_loss
 from training.metrics.MetricType import MetricType
 from training.metrics.OGBMetric import OGBMetric
 from utils import partial_class_initialization
@@ -44,6 +45,8 @@ def get_loss(loss_type: LossType) -> Callable:
             return F.binary_cross_entropy_with_logits
         case LossType.MOLHIV_WEIGHTED_BINARY_CROSS_ENTROPY:
             return binary_cross_entropy_with_logits_molhiv
+        case LossType.BINARY_FOCAL_LOSS:
+            return binary_focal_loss
         case _:
             raise ValueError(f"Unsupported loss type: {loss_type}")
 
