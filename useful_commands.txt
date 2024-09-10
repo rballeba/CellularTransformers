@@ -86,7 +86,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCel
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_7 --gpus 1 2 3 4 5
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_8 --gpus 1 2 3 4 5
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_8 --gpus 2 4 5
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_L --gpus 2 4 5
 
@@ -112,4 +112,3 @@ pkill -u $USER -f python3
 # Folder with data (datasets and results)
 
 /data-fast/128-data1/rballester/CellularTransformers
-qq
