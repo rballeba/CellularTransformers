@@ -55,7 +55,7 @@ scheduler_config:
     warmup_iterations: 50
     max_iterations: 350
 # Training configurations
-save_path: '/data-fast/128-data1/rballester/CellularTransformers/results/MolhivCellTransformer_M_6'
+save_path: '/data-fast/128-data1/rballester/CellularTransformers/results/MolhivCellTransformer_M_9'
 batch_size: 32
 max_epochs: 350
 random_seed: 18
