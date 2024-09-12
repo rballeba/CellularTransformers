@@ -21,7 +21,7 @@ model_config:
     drop_path_probability: 0.1
     dropout_final_mlp: 0.0
     dropout_input_projections: 0.0
-    num_hidden_layers_last_mlp: 0
+    num_hidden_layers_last_mlp: 3
     use_bias: True
     input_preprocessing_type: "concatenation_positional_encodings"
     layer_tensor_diagrams: '0->0,0->1,1->0,1->1,1->2,2->1'
