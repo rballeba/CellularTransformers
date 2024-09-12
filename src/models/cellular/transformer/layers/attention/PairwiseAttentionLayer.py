@@ -14,6 +14,7 @@ from models.cellular.transformer.layers.attention.MaskType import MaskType
 from models.cellular.transformer.layers.attention.SparseMultiHeadAttention import (
     SparseMultiHeadAttention,
 )
+from models.general.layers.DropPath import DropPath
 
 
 def _get_attending_cells(batch_mask: SparseMatrix) -> Float[torch.Tensor, "n_target"]:
@@ -55,6 +56,7 @@ class PairwiseAttentionLayer(nn.Module):
         attention_dropout: float = 0.0,
         activation_dropout: float = 0.0,
         mlp_embedding_dim_multiplier: int = 2,
+        drop_path_probability: float = 0.0,
         initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
         use_bias: bool = True,
         attention_mask_type: MaskType = MaskType.NO_MASK,
@@ -81,6 +83,10 @@ class PairwiseAttentionLayer(nn.Module):
         self.FFN2 = nn.Linear(
             hidden_size * mlp_embedding_dim_multiplier, hidden_size, bias=use_bias
         )
+        # Drop path layer to regularize attention.
+        self.drop_path_probability = drop_path_probability
+        if self.drop_path_probability > 0:
+            self.drop_path = DropPath(p=drop_path_probability)
         # Initialization
         self.initialization = initialization
         self.reset_parameters()
@@ -111,6 +117,8 @@ class PairwiseAttentionLayer(nn.Module):
             h_source_normalized, h_target_normalized, batch_mask, attention_mask
         )
         h = F.dropout(h, p=self.activation_dropout, training=self.training)
+        if self.drop_path_probability > 0:
+            h = self.drop_path(h)
         h = h + h_target  # Residual connection with non-normalized target signals.
         h2 = h
         h = self.layer_norm(h)

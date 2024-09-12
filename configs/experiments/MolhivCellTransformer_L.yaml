@@ -17,6 +17,8 @@ model_config:
     hidden_size: 128 
     num_heads: 8
     dropout_attention: 0.0
+    dropout_activations: 0.0
+    drop_path_probability: 0.0
     dropout_final_mlp: 0.0
     dropout_input_projections: 0.0
     num_hidden_layers_last_mlp: 3

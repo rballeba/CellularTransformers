@@ -177,8 +177,10 @@ class CellularTransformer(BaseModel):
         hidden_size: int = 80,
         num_heads: int = 8,
         dropout_attention: float = 0.0,
+        dropout_activations: float = 0.0,
         dropout_final_mlp: float = 0.0,
         dropout_input_projections: float = 0.0,
+        drop_path_probability: float = 0.0,
         num_hidden_layers_last_mlp: int = 2,
         use_bias: bool = True,
         initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
@@ -201,6 +203,8 @@ class CellularTransformer(BaseModel):
         self.positional_encoding_type = positional_encoding_type
         self.input_preprocessing_type = input_preprocessing_type
         self.dropout_attention = dropout_attention
+        self.dropout_activations = dropout_activations
+        self.drop_path_probability = drop_path_probability
         self.use_bias = use_bias
         self.hidden_size = hidden_size
         self.initialization = initialization
@@ -268,7 +272,9 @@ class CellularTransformer(BaseModel):
                         hidden_size=self.hidden_size,
                         num_heads=self.num_heads,
                         use_bias=self.use_bias,
-                        dropout=self.dropout_attention,
+                        attention_dropout=self.dropout_attention,
+                        activation_dropout=self.dropout_activations,
+                        drop_path_probability=self.drop_path_probability,
                         initialization=self.initialization,
                         attention_mask_type=self.attention_mask_types[layer_idx],
                     )
@@ -282,7 +288,9 @@ class CellularTransformer(BaseModel):
                         hidden_size=self.hidden_size,
                         num_heads=self.num_heads,
                         use_bias=self.use_bias,
-                        dropout=self.dropout_attention,
+                        attention_dropout=self.dropout_attention,
+                        activation_dropout=self.dropout_activations,
+                        drop_path_probability=self.drop_path_probability,
                         initialization=self.initialization,
                         tensor_diagram=self.layer_tensor_diagrams[layer_idx],
                         attention_mask_type=self.attention_mask_types[layer_idx],
