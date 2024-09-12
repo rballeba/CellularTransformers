@@ -47,6 +47,8 @@ def get_loss(loss_type: LossType) -> Callable:
             return binary_cross_entropy_with_logits_molhiv
         case LossType.BINARY_FOCAL_LOSS:
             return binary_focal_loss
+        case LossType.BINARY_FOCAL_LOSS_SMALL_IMPACT:
+            return partial(binary_focal_loss, gamma=1.0)
         case _:
             raise ValueError(f"Unsupported loss type: {loss_type}")
 

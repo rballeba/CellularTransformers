@@ -7,3 +7,4 @@ class LossType(Enum):
     BINARY_CROSS_ENTROPY = "binary_cross_entropy"
     MOLHIV_WEIGHTED_BINARY_CROSS_ENTROPY = "molhiv_weighted_binary_cross_entropy"
     BINARY_FOCAL_LOSS = "binary_focal_loss"
+    BINARY_FOCAL_LOSS_SMALL_IMPACT = "binary_focal_loss_small_impact"
