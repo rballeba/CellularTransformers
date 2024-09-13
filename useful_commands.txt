@@ -2,6 +2,8 @@ Generate PCQM4Mv2 configs (from src folder):
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/PCQM4Mv2CellTransformer_M.yaml ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_M -p BSPe -p RWBSPe -m sum -m product -f
 
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/PCQM4Mv2CellTransformer_GPS.yaml ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_GPS -p BSPe -p RWBSPe -m sum -m product -f
+
 Generate ZINC configs (from src folder):
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer.yaml ../configs/auto_generated/experiments/ZINCCellTransformer -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe -p TopoSlepiansPE -p HodgeletsPE  -m sum -m product -f
@@ -74,6 +76,8 @@ Train cellular transformer on PCQM4Mv2 (from src folder and after generating con
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_M --num_processes_per_gpu 1  --gpus 1 2 3 5
 
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_GPS --num_processes_per_gpu 1  --gpus 0 1
+
 Train cellular transformer on ZINC (from src folder and after generating configurations and dataset)
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer --num_processes_per_gpu 1  --gpus 0 1 2 3 4 5 6 7
@@ -106,7 +110,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCel
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_10 --num_processes_per_gpu 1  --gpus 4 5
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_11 --num_processes_per_gpu 8  --gpus 7
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_11 --num_processes_per_gpu 6  --gpus 7
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_12 --num_processes_per_gpu 1  --gpus 4 5
 
@@ -124,7 +128,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCel
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_XL --num_processes_per_gpu 1 --gpus 0 1 2 3 4
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS --num_processes_per_gpu 8 --gpus 6
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS --num_processes_per_gpu 6 --gpus 6
 
 ---------------------------------------
 
