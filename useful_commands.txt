@@ -34,6 +34,10 @@ python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTra
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M_10.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M_10 -p BSPe -p RWBSPe  -m sum -m product -f
 
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M_11.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M_11 -p BSPe -p RWBSPe  -m sum -m product -f
+
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M_12.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M_12 -p BSPe -p RWBSPe  -m sum -m product -f
+
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_L.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_L -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_L_2.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_L_2 -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
@@ -99,6 +103,10 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCel
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_9 --gpus 0 1 2 3
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_10 --gpus 4 5
+
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_11 --gpus 1 2 3
+
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_12 --gpus 4 5
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_L --gpus 2 4 5
 
