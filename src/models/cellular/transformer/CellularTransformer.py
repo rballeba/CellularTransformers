@@ -359,7 +359,7 @@ class CellularTransformer(BaseModel):
                 out = (
                     out[0] / self.num_heads
                 )  # We use the vertex outputs and we normalize by the number of heads.
-            case Readout.GLOBAL_ADD_MEAN:
+            case Readout.GLOBAL_MEAN_POOLING:
                 out = self.readout_layer(x={0: h}, x_belongings={0: h_belongings[0]})
                 out = out[0]
                 # We do not normalize in this case as the mean pooling already does it.
