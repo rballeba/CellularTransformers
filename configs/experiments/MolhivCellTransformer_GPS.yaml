@@ -28,6 +28,7 @@ model_config:
     forget_dimensions: False
     positional_encoding_type: 'BSPe'
     attention_mask_types: 'sum'
+    readout: 'global_add_mean'
 
 # Dataset builder details
 dataset_config:
