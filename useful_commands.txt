@@ -52,6 +52,8 @@ python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTra
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_XL.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_XL -p HodgeLapEig -p BSPe -p RWBSPe  -m sum -m product -f
 
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_GPS.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_GPS -p HodgeLapEig -p BSPe -p RWBSPe  -m sum -m product -f
+
 ---------------------------------------
 
 Generate PCQM4Mv2 dataset (from src folder):
@@ -121,6 +123,8 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCel
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_L_6 --num_processes_per_gpu 1  --gpus 1 2 3 4 5 6
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_XL --num_processes_per_gpu 1 --gpus 0 1 2 3 4
+
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS --num_processes_per_gpu 8 --gpus 6
 
 ---------------------------------------
 
