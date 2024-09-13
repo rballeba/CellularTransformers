@@ -47,6 +47,12 @@ def main():
     parser.add_argument(
         "--gpus", nargs="+", default=["0"], help="List of GPU IDs to use"
     )
+    parser.add_argument(
+        "--num_processes_per_gpu",
+        type=int,
+        default=1,
+        help="Number of processes to use per GPU for parallel execution",
+    )
     args = parser.parse_args()
 
     experiment_files = get_experiment_files(args.folder_experiments)
@@ -56,7 +62,8 @@ def main():
         return
 
     for gpu in args.gpus:
-        gpu_queue.put(gpu)
+        for _ in range(args.num_processes_per_gpu):
+            gpu_queue.put(gpu)
 
     with Pool(processes=len(args.gpus)) as pool:
         pool.map(execute_script, experiment_files)
