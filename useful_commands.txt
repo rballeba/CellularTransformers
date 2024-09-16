@@ -8,6 +8,8 @@ Generate ZINC configs (from src folder):
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer.yaml ../configs/auto_generated/experiments/ZINCCellTransformer -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe -p TopoSlepiansPE -p HodgeletsPE  -m sum -m product -f
 
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_127.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_127 -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe -p TopoSlepiansPE -p HodgeletsPE  -m sum -m product -f
+
 Generate Molhiv configs (from src folder):
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_S.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_S -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
@@ -56,6 +58,8 @@ python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTra
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_GPS.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_GPS -p HodgeLapEig -p BSPe -p RWBSPe  -m sum -m product -f
 
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_GPS_unweighted.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_GPS_unweighted -p HodgeLapEig -p BSPe -p RWBSPe  -m sum -m product -f
+
 ---------------------------------------
 
 Generate PCQM4Mv2 dataset (from src folder):
@@ -76,11 +80,14 @@ Train cellular transformer on PCQM4Mv2 (from src folder and after generating con
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_M --num_processes_per_gpu 1  --gpus 1 2 3 5
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_GPS --num_processes_per_gpu 2  --gpus 0 1
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_GPS --num_processes_per_gpu 1  --gpus 0 1 2 3
 
 Train cellular transformer on ZINC (from src folder and after generating configurations and dataset)
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer --num_processes_per_gpu 1  --gpus 0 1 2 3 4 5 6 7
+
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_127 --num_processes_per_gpu 4  --gpus 0 1 2 3 4 5
+
 
 Train cellular transformer on ogb molhiv (from src folder and after generating configurations and dataset)
 
@@ -130,6 +137,9 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCel
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS --num_processes_per_gpu 6 --gpus 6
 
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS_unweighted --num_processes_per_gpu 6 --gpus 6
+
+
 ---------------------------------------
 
 # Kill all your own python processes
@@ -144,6 +154,7 @@ pgrep -af "PCQM4Mv2CellTransformer_GPS"
 # Kill specific experiments
 
 pgrep -f "PCQM4Mv2CellTransformer_GPS" | xargs kill -9
+pgrep -f "MolhivCellTransformer_M_6" | xargs kill -9
 
 # Folder with data (datasets and results)
 

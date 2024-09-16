@@ -58,7 +58,7 @@ scheduler_config:
 
 # Training configurations
 save_path: '/data-fast/128-data1/rballester/CellularTransformers/results/PCQM4Mv2CellTransformer_GPS'
-batch_size: 256
+batch_size: 1024
 max_epochs: 150
 random_seed: 8
 num_workers_per_dataloader: 8
