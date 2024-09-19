@@ -82,7 +82,7 @@ Train cellular transformer on PCQM4Mv2 (from src folder and after generating con
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_M --num_processes_per_gpu 1  --gpus 1 2 3 5
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_GPS --num_processes_per_gpu 1  --gpus 0 1
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_GPS --num_processes_per_gpu 1  --gpus 0 1 3 4
 
 Train cellular transformer on ZINC (from src folder and after generating configurations and dataset)
 
