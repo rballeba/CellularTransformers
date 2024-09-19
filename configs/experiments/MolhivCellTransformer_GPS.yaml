@@ -60,9 +60,9 @@ save_path: '/data-fast/128-data1/rballester/CellularTransformers/results/MolhivC
 batch_size: 32
 max_epochs: 100
 random_seed: 18
-num_workers_per_dataloader: 8
+num_workers_per_dataloader: 4
 gradient_clip: 0
 accumulate_grad_batches: 1
-number_of_trials: 1 # For Molhiv, we run 5 trials.
+number_of_trials: 4 # For Molhiv, we run 4 trials.
 metric_type: 'ogb_molhiv_aucroc'
 loss_type: 'molhiv_weighted_binary_cross_entropy'

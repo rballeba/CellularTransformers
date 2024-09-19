@@ -113,6 +113,7 @@ def get_training_state_and_checkpoint(
         if (
             os.path.isfile(os.path.join(checkpoint_folder, checkpoint))
             and checkpoint.endswith(".ckpt")
+            and checkpoint.startswith("best_model_at_epoch")
         )
     ]
     if len(checkpoints) > 1:
