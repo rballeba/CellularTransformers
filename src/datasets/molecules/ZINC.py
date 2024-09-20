@@ -1,4 +1,5 @@
 import os
+import pickle
 from typing import Optional, Literal
 
 import pandas as pd
@@ -7,8 +8,10 @@ from jaxtyping import Int
 from rdkit.Chem import BondType
 from rdkit.Chem.rdchem import BondType as BT
 from toponetx import CellComplex
+from torch.utils.data import Dataset
 from torch_geometric.data import Data, download_url
 from tqdm import tqdm
+import zipfile
 
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData
@@ -22,6 +25,16 @@ from positional_encodings.PositionalEncodings import (
     PositionalEncodingsType,
     get_positional_encodings,
 )
+
+
+def combine_logP_SA_cycle_normalized_and_smiles(smiles: list[str], zinc_subdataset: Dataset,
+                                                indices_to_pick: list[int]) -> pd.DataFrame:
+    df = pd.DataFrame()
+    for idx in indices_to_pick:
+        smile = smiles[idx]
+        logP_SA_cycle_normalized = zinc_subdataset[idx]['logP_SA_cycle_normalized']
+        df = df.append({'smile': smile, 'logP_SA_cycle_normalized': logP_SA_cycle_normalized}, ignore_index=True)
+    return df
 
 
 class ZINC(BaseDataset):
@@ -65,9 +78,7 @@ class ZINC(BaseDataset):
                 atoms_in_dataset=self.atoms_in_dataset,
                 bonds_in_dataset=self.bond_types_in_dataset,
             )
-            cell_complex.logP = torch.tensor(row[1], dtype=torch.float32)
-            cell_complex.qed = torch.tensor(row[2], dtype=torch.float32)
-            cell_complex.sas = torch.tensor(row[3], dtype=torch.float32)
+            cell_complex.logP_SA_cycle_normalized = row[1].to(torch.float32).clone().detach()
             # Generate matrices
             neighborhood_matrices_instance = get_all_neighborhood_matrices(cell_complex)
             molecules.append(cell_complex)
@@ -87,7 +98,7 @@ class ZINC(BaseDataset):
         # Set data
         other_features = dict()
         other_features["positional_encodings"] = pe
-        other_features["y"] = cell_complex.logP
+        other_features["y"] = cell_complex.logP_SA_cycle_normalized
         return CellComplexData(
             signals=signals,
             neighborhood_matrices=neighborhood_matrices,
@@ -157,7 +168,10 @@ class ZINC(BaseDataset):
             "train.index",
             "val.index",
             "test.index",
-            "250k_rndm_zinc_drugs_clean_3.csv",
+            "smiles_train.txt",
+            "smiles_val.txt",
+            "smiles_test.txt",
+            "molecules_zinc_full.zip",
         ]
         files_to_download = [
             os.path.join(self.raw_save_dir, file) for file in files_to_download
@@ -165,11 +179,18 @@ class ZINC(BaseDataset):
         return all([os.path.exists(file) for file in files_to_download])
 
     def download_raw_data(self) -> None:
-        download_url(
-            "https://raw.githubusercontent.com/aspuru-guzik-group/chemical_vae/main/models/zinc/"
-            "250k_rndm_zinc_drugs_clean_3.csv",
-            self.raw_save_dir,
-        )
+        for split in ["train", "val", "test"]:
+            url_end = split if split != "val" else "valid"
+            download_url(
+                f"https://raw.githubusercontent.com/wengong-jin/icml18-jtnn/master/data/zinc/{url_end}.txt",
+                self.raw_save_dir,
+                filename=f"smiles_{split}.txt",
+            )
+        download_url('https://www.dropbox.com/s/grhitgnuuixoxwl/molecules_zinc_full.zip?dl=1',
+                     self.raw_save_dir)
+        # Extract the zip file
+        with zipfile.ZipFile(os.path.join(self.raw_save_dir, "molecules_zinc_full.zip"), 'r') as zip_ref:
+            zip_ref.extractall(self.raw_save_dir)
         for split in ["train", "val", "test"]:
             download_url(self.get_split_url(split), self.raw_save_dir)
 
@@ -203,8 +224,24 @@ class ZINC(BaseDataset):
         # Create folder where the molecules will be saved
         os.makedirs(self.processed_save_dir, exist_ok=True)
         os.makedirs(self.split_path(), exist_ok=True)
-        # Load the dataset
-        zinc_raw = pd.read_csv(self.raw_save_dir + "/250k_rndm_zinc_drugs_clean_3.csv")
+        # Load the smiles datasets
+        train_mols_path = os.path.join(self.raw_save_dir, "smiles_train.txt")
+        val_mols_path = os.path.join(self.raw_save_dir, "smiles_val.txt")
+        test_mols_path = os.path.join(self.raw_save_dir, "smiles_test.txt")
+        with open(train_mols_path, 'r') as f:
+            train_mols = f.read().split('\n')
+        with open(val_mols_path, 'r') as f:
+            val_mols = f.read().split('\n')
+        with open(test_mols_path, 'r') as f:
+            test_mols = f.read().split('\n')
+        # Load the graph datasets from the Benchmarking GNNs repository
+        molecules_zinc_full_graph_ds_path = os.path.join(self.raw_save_dir, 'molecules', 'zinc_full')
+        with open(molecules_zinc_full_graph_ds_path + '/train.pickle', 'rb') as f:
+            train_full_zinc_ds = pickle.load(f)
+        with open(molecules_zinc_full_graph_ds_path + '/val.pickle', 'rb') as f:
+            val_full_zinc_ds = pickle.load(f)
+        with open(molecules_zinc_full_graph_ds_path + '/test.pickle', 'rb') as f:
+            test_full_zinc_ds = pickle.load(f)
         # Load the splits
         train_idx = (
             pd.read_csv(self.raw_save_dir + "/train.index", header=None)
@@ -221,13 +258,13 @@ class ZINC(BaseDataset):
             .to_numpy()
             .flatten()
         )
-        # Take the pandas subset of the indices
-        zinc_train = zinc_raw.iloc[train_idx]
-        zinc_val = zinc_raw.iloc[val_idx]
-        zinc_test = zinc_raw.iloc[test_idx]
+        # Now we combine the logP_SA_cycle_normalized feature and the smiles into three different dataframes
+        train_df = combine_logP_SA_cycle_normalized_and_smiles(train_mols, train_full_zinc_ds, train_idx)
+        val_df = combine_logP_SA_cycle_normalized_and_smiles(val_mols, val_full_zinc_ds, val_idx)
+        test_df = combine_logP_SA_cycle_normalized_and_smiles(test_mols, test_full_zinc_ds, test_idx)
         all_proc_molecules, all_proc_neighb_matrices = [], []
         # For each split, process its molecules and add them to the list
-        for chunk_raw_dataset in [zinc_train, zinc_val, zinc_test]:
+        for chunk_raw_dataset in [train_df, val_df, test_df]:
             print(f"Processing chunk of {len(chunk_raw_dataset)} molecules...")
             molecules, neighborhood_matrices = self.process_batch_molecules(
                 chunk_raw_dataset
@@ -235,14 +272,14 @@ class ZINC(BaseDataset):
             all_proc_molecules.extend(molecules)
             all_proc_neighb_matrices.extend(neighborhood_matrices)
         # Now generate the splits.
-        train_indices = torch.tensor(range(len(zinc_train)))
+        train_indices = torch.tensor(range(len(train_df)))
         val_indices = torch.tensor(
-            range(len(zinc_train), len(zinc_train) + len(zinc_val))
+            range(len(train_df), len(train_df) + len(val_df))
         )
         test_indices = torch.tensor(
             range(
-                len(zinc_train) + len(zinc_val),
-                len(zinc_train) + len(zinc_val) + len(zinc_test),
+                len(train_df) + len(val_df),
+                len(train_df) + len(val_df) + len(test_df),
             )
         )
         # Save the molecules, the neighborhood matrices, and the splits
