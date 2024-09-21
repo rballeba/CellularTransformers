@@ -23,7 +23,7 @@ model_config:
     dropout_input_projections: 0.0
     num_hidden_layers_last_mlp: 0
     use_bias: True
-    input_preprocessing_type: "concatenation_positional_encodings"
+    input_preprocessing_type: "sum_positional_encodings"
     layer_tensor_diagrams: '0->0,0->1,0->2,1->0,1->1,1->2,2->0,2->1,2->2'
     forget_dimensions: False
     positional_encoding_type: 'BSPe'
@@ -36,7 +36,7 @@ dataset_config:
   init_args:
     dataset_modality: 'cell_complex'
     length_positional_encodings: 20
-    save_dir_root: '/data-fast/128-data1/rballester/CellularTransformers/data'
+    save_dir_root: '/data-fast/126-data1/rballester/CellularTransformers/data'
     positional_encoding_type: 'BSPe'
 
 #Optimizer configurations
@@ -57,7 +57,7 @@ scheduler_config:
     max_iterations: 150
 
 # Training configurations
-save_path: '/data-fast/128-data1/rballester/CellularTransformers/results/PCQM4Mv2CellTransformer_GPS'
+save_path: '/data-fast/126-data1/rballester/CellularTransformers/results/PCQM4Mv2CellTransformer_GPS'
 batch_size: 256
 max_epochs: 150
 random_seed: 8

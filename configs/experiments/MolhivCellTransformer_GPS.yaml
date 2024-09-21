@@ -59,7 +59,7 @@ scheduler_config:
 save_path: '/data-fast/128-data1/rballester/CellularTransformers/results/MolhivCellTransformer_GPS'
 batch_size: 32
 max_epochs: 100
-random_seed: 18
+random_seed: 8
 num_workers_per_dataloader: 4
 gradient_clip: 0
 accumulate_grad_batches: 1

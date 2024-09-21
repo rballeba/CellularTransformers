@@ -9,21 +9,21 @@ model_config:
       2: 4 # Cell features
     positional_encodings_lengths:
       # Right now, we have fixed sizes
-      0: 16
-      1: 16
-      2: 16
+      0: 20
+      1: 20
+      2: 20
     out_size: 1 # Regression task. Only one out size because by convention this model uses only vertex signals at output
     num_layers: 10
-    hidden_size: 32
+    hidden_size: 64
     num_heads: 4
-    dropout_attention: 0.1
+    dropout_attention: 0.5
     drop_path_probability: 0.0
-    dropout_activations: 0.1
+    dropout_activations: 0.0
     dropout_final_mlp: 0.0
     dropout_input_projections: 0.0
-    num_hidden_layers_last_mlp: 2
+    num_hidden_layers_last_mlp: 0
     use_bias: True
-    input_preprocessing_type: "concatenation_positional_encodings"
+    input_preprocessing_type: "sum_positional_encodings"
     layer_tensor_diagrams: '0->0,0->1,0->2,1->0,1->1,1->2,2->0,2->1,2->2'
     forget_dimensions: False
     positional_encoding_type: 'BSPe'
@@ -35,7 +35,7 @@ dataset_config:
   class_path: builders.ZINCBuilder.ZINCBuilder
   init_args:
     dataset_modality: 'cell_complex'
-    length_positional_encodings: 16
+    length_positional_encodings: 20
     save_dir_root: '/data-fast/127-data2/rballester/CellularTransformers/data'
     positional_encoding_type: 'BSPe'
 
@@ -58,11 +58,11 @@ scheduler_config:
 
 # Training configurations
 save_path: '/data-fast/127-data2/rballester/CellularTransformers/results/ZINCCellTransformer'
-batch_size: 512
-max_epochs: 1500
+batch_size: 32
+max_epochs: 2000
 random_seed: 8
 num_workers_per_dataloader: 8
-gradient_clip: 5.0
+gradient_clip: 0
 accumulate_grad_batches: 1 # No gradient accumulation
 number_of_trials: 4 # For ZINC, we run 4 trials.
 metric_type: 'mean_absolute_error'
