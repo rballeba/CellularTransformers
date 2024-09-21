@@ -351,7 +351,11 @@ class CellularTransformer(BaseModel):
     ) -> Float[torch.Tensor, "..."]:
         if self.readout == Readout.NO_READOUT:
             return self.readout_layer(x=h, x_belongings=h_belongings)
-        # Predictions and readout are computed with vertex features by convention,
+        if self.readout == Readout.ALL_GLOBAL_ADD_POOLING:
+            out = self.readout_layer(x=h, x_belongings=h_belongings)
+            out = out / self.num_heads
+            return out
+        # Predictions and readout are computed with vertex features by convention for non global readouts,
         # because they are generally available. This can be changed by simply changing the dimension/the way the
         # output feature vectors are computed using a predictor.
         h = self.predictor(h[0])
