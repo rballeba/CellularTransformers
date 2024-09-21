@@ -84,7 +84,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2C
 
 Train cellular transformer on ZINC (from src folder and after generating configurations and dataset)
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_127 --num_processes_per_gpu 2  --gpus 0 1 2 3 4 5 6
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_127 --num_processes_per_gpu 2  --gpus 0 1 2 3 4 5 6 7
 
 
 Train cellular transformer on ogb molhiv (from src folder and after generating configurations and dataset)
@@ -139,6 +139,9 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCel
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS_focal_loss --num_processes_per_gpu 6 --gpus 6
 
+# Test specific experiments
+
+CUDA_VISIBLE_DEVICES=5 python3 ./TestSpecificExperiment.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS/pe_HodgeLapEig_mask_product_forget_False.yaml
 
 ---------------------------------------
 

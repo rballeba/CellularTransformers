@@ -90,11 +90,13 @@ def test(experiment_config: ExperimentConfig) -> dict[str, dict]:
             gradient_clip_val=experiment_config.gradient_clip,  # 0.0 means no gradient clipping
             accumulate_grad_batches=experiment_config.accumulate_grad_batches,  # Usually 1 for no gradient accumulation
             logger=False,
-            checkpoint_callback=False,
         )
         full_checkpoint = os.path.join(root_checkpoint_folder, checkpoint)
         out_test = trainer.test(model=training_module, datamodule=data_module, ckpt_path=full_checkpoint)[0]
-        checkpoints_results[checkpoint] = [out_test]
+        if checkpoint.startswith("best_model_at_epoch"):
+            checkpoints_results['best_model_validation'] = [out_test]
+        else:
+            checkpoints_results[checkpoint] = [out_test]
     return checkpoints_results
 
 
