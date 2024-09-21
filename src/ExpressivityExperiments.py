@@ -30,7 +30,7 @@ def main():
     )
 
     args = parser.parse_args()
-    print(f"Running experiment {args.experiment}")
+    print(f"Running modality {args.experiment}")
     match args.experiment:
         case "SR":
             available_experiments[args.experiment](args.config)
