@@ -31,6 +31,7 @@ def sr_individual_experiment(config: SRExperimentConfig, seed: int, family: str,
         batch_size=config.batch_size,
         num_workers_per_dataloader=config.num_workers_per_dataloader,
     )
+    data_module.setup('test')
     dataloader = data_module.test_dataloader()
     for batch in dataloader:
         predictions.append(model(batch).detach().cpu())

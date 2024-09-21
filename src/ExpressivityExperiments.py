@@ -6,6 +6,7 @@ available_experiments = {
     "SR": sr_experiment
 }
 
+
 def main():
     parser = argparse.ArgumentParser(
         description="Perform experiments related with the expressivity of the cellular transformer."
