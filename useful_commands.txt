@@ -147,6 +147,17 @@ CUDA_VISIBLE_DEVICES=5 python3 ./TestIndividualExperiment.py ../configs/auto_gen
 
 python3 ./TestMultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS --num_processes_per_gpu 2 --gpus 5
 
+# Generate table results
+
+python3 ./SummarizeResults.py /data-fast/128-data1/rballester/CellularTransformers/results/MolhivCellTransformer_GPS
+
+---------------------------------------
+Expressivity results
+
+SR experiments
+
+CUDA_VISIBLE_DEVICES=5 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_5_layers.yaml
+
 ---------------------------------------
 
 # Kill all your own python processes

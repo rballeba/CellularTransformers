@@ -71,16 +71,16 @@ class SR(BaseDataset):
 
     @property
     def complexes_path(self):
-        return os.path.join(self.data_root, f'{self.family}_complexes.pt')
+        return os.path.join(self.save_dir, f'{self.family}_complexes.pt')
 
     @property
     def neighborhood_matrices_path(self):
-        return os.path.join(self.data_root, f'{self.family}_neighborhood_matrices.pt')
+        return os.path.join(self.save_dir, f'{self.family}_neighborhood_matrices.pt')
 
     @property
     def positional_encodings_path(self) -> str:
         pe_filename = f"{self.family}_{self.positional_encoding_type.value}_length_{self.length_positional_encodings}.pt"
-        return os.path.join(self.data_root, pe_filename)
+        return os.path.join(self.save_dir, pe_filename)
 
     @property
     def positional_encodings_are_generated(self) -> bool:
@@ -141,7 +141,7 @@ class SR(BaseDataset):
 
     def generate_and_save_complexes(self) -> None:
         print("Generating SR complexes...")
-        os.makedirs(self.save_dir_root, exist_ok=True)
+        os.makedirs(self.save_dir, exist_ok=True)
         # First, we load the family of graphs
         graphs = nx.read_graph6(self.family_file)
         # Then, we generate the complexes

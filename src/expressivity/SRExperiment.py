@@ -15,8 +15,10 @@ def sr_individual_experiment(config: SRExperimentConfig, seed: int, family: str,
                              epsilon=1e-4, p_norm: int = 2) -> float:
     assert p_norm >= 1
     seed_everything(seed)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     # First, we initialize the model
     model = config.model_config.build_model()
+    model.to(device)
     # Then, we load the SR dataset
     dataset = SR(family=family,
                  dataset_modality=DataModality.CELL_COMPLEX,
@@ -31,8 +33,10 @@ def sr_individual_experiment(config: SRExperimentConfig, seed: int, family: str,
         batch_size=config.batch_size,
         num_workers_per_dataloader=config.num_workers_per_dataloader,
     )
+    data_module.setup('test')
     dataloader = data_module.test_dataloader()
     for batch in dataloader:
+        batch = batch.to(device)
         predictions.append(model(batch).detach().cpu())
     predictions = torch.cat(predictions, dim=0)
     # Now, predictions contains, per each graph, a vector with the predictions.
