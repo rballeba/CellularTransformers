@@ -143,6 +143,10 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCel
 
 CUDA_VISIBLE_DEVICES=5 python3 ./TestIndividualExperiment.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS/pe_HodgeLapEig_mask_product_forget_False.yaml
 
+# Test Molhiv Cell Transformer
+
+python3 ./TestMultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS --num_processes_per_gpu 2 --gpus 5
+
 ---------------------------------------
 
 # Kill all your own python processes
