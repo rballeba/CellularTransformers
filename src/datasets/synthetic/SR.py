@@ -15,15 +15,15 @@ from datasets.cellular_data.Neighborhoods import get_all_neighborhood_matrices
 from datasets.molecules.Smiles2Cell import extract_molecule_signals as extract_complex_signals
 from positional_encodings.PositionalEncodings import PositionalEncodingsType, get_positional_encodings
 
-_available_families = {'sr281264',
-                       'sr251256',
-                       'sr401224',
-                       'sr291467',
-                       'sr351899',
-                       'sr351668',
-                       'sr16622',
-                       'sr361446',
-                       'sr261034'}
+sr_available_families = {'sr281264',
+                         'sr251256',
+                         'sr401224',
+                         'sr291467',
+                         'sr351899',
+                         'sr351668',
+                         'sr16622',
+                         'sr361446',
+                         'sr261034'}
 
 
 def _lift_graph(graph: nx.Graph) -> CellComplex:
@@ -50,8 +50,8 @@ class SR(BaseDataset):
             task_modality=TaskModality.WHOLE_INPUT_REGRESSION,
             dataset_modality=dataset_modality,
         )
-        assert family in _available_families, \
-            f"Family {family} not available. Available families: {_available_families}"
+        assert family in sr_available_families, \
+            f"Family {family} not available. Available families: {sr_available_families}"
         self.data_root = data_root
         self.family = family
         self.force_reload = force_reload

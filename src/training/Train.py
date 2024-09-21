@@ -47,7 +47,7 @@ def get_final_save_path(experiment_config: ExperimentConfig) -> str:
 
 
 def train_individual(
-    experiment_config: ExperimentConfig, random_seed_addition: int = 10
+        experiment_config: ExperimentConfig, random_seed_addition: int = 10
 ) -> None:
     """
     Trains the model for the given experiment configuration. For each trial, the random seed is changed by adding the
@@ -63,8 +63,90 @@ def train_individual(
         experiment_config.random_seed += random_seed_addition
 
 
+def test(experiment_config: ExperimentConfig) -> dict[str, dict]:
+    final_save_path = get_final_save_path(experiment_config)
+    root_checkpoint_folder, all_checkpoints = get_all_checkpoints(final_save_path)
+    checkpoints_results = dict()
+    for checkpoint in all_checkpoints:
+        # Load the model
+        model = experiment_config.model_config.build_model()
+        dataset = experiment_config.dataset_config.build_dataset()
+        data_module = BaseDataModule(
+            dataset=dataset,
+            batch_size=experiment_config.batch_size,
+            num_workers_per_dataloader=experiment_config.num_workers_per_dataloader,
+        )
+        training_module = BaseTrainingModule(
+            model=model,
+            task_modality=dataset.task_modality,
+            optimizer_config=experiment_config.optimizer_config,
+            scheduler_config=experiment_config.scheduler_config,
+            metric_type=experiment_config.metric_type,
+            loss_type=experiment_config.loss_type,
+        )
+        trainer = L.Trainer(
+            max_epochs=experiment_config.max_epochs,
+            default_root_dir=final_save_path,
+            gradient_clip_val=experiment_config.gradient_clip,  # 0.0 means no gradient clipping
+            accumulate_grad_batches=experiment_config.accumulate_grad_batches,  # Usually 1 for no gradient accumulation
+            logger=False,
+            checkpoint_callback=False,
+        )
+        full_checkpoint = os.path.join(root_checkpoint_folder, checkpoint)
+        out_test = trainer.test(model=training_module, datamodule=data_module, ckpt_path=full_checkpoint)[0]
+        checkpoints_results[checkpoint] = [out_test]
+    return checkpoints_results
+
+
+def test_individual(
+        experiment_config: ExperimentConfig, random_seed_addition: int = 10) -> None:
+    """
+    Tests the model for the given experiment configuration. For each trial, the random seed is changed by adding the
+    random_seed_addition to the original random seed.
+    :param experiment_config:
+    :param random_seed_addition:
+    :return:
+    """
+    checkpoints_results = dict()
+    # First, we get the latest and best checkpoint for each trial.
+    checkpoints_results = None
+    for trial in range(experiment_config.number_of_trials):
+        if checkpoints_results is None:
+            checkpoints_results = test(experiment_config)
+        else:
+            for checkpoint, results in test(experiment_config).items():
+                checkpoints_results[checkpoint] += results
+        # Change random seed
+        experiment_config.random_seed += random_seed_addition
+    print(checkpoints_results)
+
+
+def get_all_checkpoints(save_path: str) -> tuple[str, list[str]]:
+    logs_folder = os.path.join(save_path, "lightning_logs")
+    versions = [
+        int(subpath.split("_")[1])
+        for subpath in os.listdir(logs_folder)
+        if os.path.isdir(os.path.join(logs_folder, subpath))
+    ]
+    latest_version = max(
+        versions
+    )
+    training_folder = os.path.join(logs_folder, f"version_{latest_version}")
+    checkpoint_folder = os.path.join(training_folder, "checkpoints")
+    # Get all checkpoints
+    checkpoints = [
+        checkpoint
+        for checkpoint in os.listdir(checkpoint_folder)
+        if (
+                os.path.isfile(os.path.join(checkpoint_folder, checkpoint))
+                and checkpoint.endswith(".ckpt")
+        )
+    ]
+    return checkpoint_folder, checkpoints
+
+
 def get_training_state_and_checkpoint(
-    save_path: str,
+        save_path: str,
 ) -> list[TrainingState, Optional[str]]:
     # If the base directory does not exist, training has not started.
     if not os.path.exists(save_path):
@@ -111,9 +193,9 @@ def get_training_state_and_checkpoint(
         checkpoint
         for checkpoint in os.listdir(checkpoint_folder)
         if (
-            os.path.isfile(os.path.join(checkpoint_folder, checkpoint))
-            and checkpoint.endswith(".ckpt")
-            and checkpoint.startswith("best_model_at_epoch")
+                os.path.isfile(os.path.join(checkpoint_folder, checkpoint))
+                and checkpoint.endswith(".ckpt")
+                and checkpoint.startswith("best_model_at_epoch")
         )
     ]
     if len(checkpoints) > 1:
@@ -144,7 +226,7 @@ def train(experiment_config: ExperimentConfig) -> None:
             # Create the path and save the experiment config as a yaml
             os.makedirs(final_save_path, exist_ok=True)
             with open(
-                os.path.join(final_save_path, "experiment_config.yaml"), "w"
+                    os.path.join(final_save_path, "experiment_config.yaml"), "w"
             ) as file:
                 yaml.dump(experiment_config, file)
         # We build the model, dataset, training datamodule, and trainer to perform training using the Lightning

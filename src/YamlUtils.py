@@ -2,6 +2,8 @@ from typing import Any, IO
 
 import yaml
 
+from expressivity.Configs import SRExperimentConfig
+from positional_encodings.PositionalEncodings import PositionalEncodingsType
 from training.Configs import (
     ExperimentConfig,
     ModelConfig,
@@ -69,6 +71,31 @@ def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
         number_of_trials=config["number_of_trials"],
         metric_type=MetricType(config["metric_type"]),
         loss_type=LossType(config["loss_type"]),
+    )
+
+
+def load_sr_experiment_config(yaml_file: str) -> "SRExperimentConfig":
+    """
+    Loads an SRExperimentConfig object from a yaml configuration file.
+    :param yaml_file: str Path to the yaml file containing the SRExperimentConfig.
+    :return: SRExperimentConfig The SRExperimentConfig object.
+    """
+    with open(yaml_file, "r") as file:
+        config = yaml.load(file, NestedYamlLoader)
+
+    return SRExperimentConfig(
+        ModelConfig(
+            class_path=config["model_config"]["class_path"],
+            init_args=config["model_config"]["init_args"],
+        ),
+        save_path=config["save_path"],
+        raw_sr_data_path=config["raw_sr_data_path"],
+        batch_size=config["batch_size"],
+        random_seeds=config["random_seeds"],
+        num_workers_per_dataloader=config["num_workers_per_dataloader"],
+        length_positional_encodings=config["length_positional_encodings"],
+        save_dataset_path=config["save_dataset_path"],
+        positional_encodings_type=PositionalEncodingsType(config["positional_encodings_type"]),
     )
 
 
