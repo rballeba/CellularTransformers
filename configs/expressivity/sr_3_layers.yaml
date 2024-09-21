@@ -28,7 +28,7 @@ model_config:
     forget_dimensions: False
     positional_encoding_type: 'zeros'
     attention_mask_types: 'sum'
-    readout: 'global_mean_pool'
+    readout: 'all_global_add_pool'
 
 save_dataset_path: '/data-fast/128-data1/rballester/CellularTransformers/data'
 save_path: '/data-fast/128-data1/rballester/CellularTransformers/results/expressivity/sr'
