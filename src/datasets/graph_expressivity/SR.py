@@ -42,7 +42,7 @@ class SR(BaseDataset):
                  family: str,
                  dataset_modality: DataModality,
                  length_positional_encodings: int = 8,
-                 data_root: str = './datasets/synthetic/raw/',
+                 data_root: str = './datasets/graph_expressivity/raw/',
                  save_dir_root: str = "./data",
                  positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
                  force_reload: bool = False):

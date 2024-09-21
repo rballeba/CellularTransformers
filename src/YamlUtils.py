@@ -89,6 +89,7 @@ def load_sr_experiment_config(yaml_file: str) -> "SRExperimentConfig":
             init_args=config["model_config"]["init_args"],
         ),
         save_path=config["save_path"],
+        name_experiment=config["name_experiment"],
         raw_sr_data_path=config["raw_sr_data_path"],
         batch_size=config["batch_size"],
         random_seeds=config["random_seeds"],
