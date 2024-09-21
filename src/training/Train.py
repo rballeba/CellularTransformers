@@ -1,4 +1,5 @@
 import os
+import pickle
 import shutil
 from enum import Enum
 from typing import Optional
@@ -109,7 +110,6 @@ def test_individual(
     :param random_seed_addition:
     :return:
     """
-    checkpoints_results = dict()
     # First, we get the latest and best checkpoint for each trial.
     checkpoints_results = None
     for trial in range(experiment_config.number_of_trials):
@@ -120,7 +120,9 @@ def test_individual(
                 checkpoints_results[checkpoint] += results
         # Change random seed
         experiment_config.random_seed += random_seed_addition
-    print(checkpoints_results)
+    # Save using pickle
+    with open(os.path.join(experiment_config.save_path, "test_results.pkl"), "wb") as f:
+        pickle.dump(checkpoints_results, f)
 
 
 def get_all_checkpoints(save_path: str) -> tuple[str, list[str]]:
