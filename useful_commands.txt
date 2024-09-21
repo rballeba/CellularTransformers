@@ -158,6 +158,10 @@ SR experiments
 
 CUDA_VISIBLE_DEVICES=5 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_5_layers.yaml
 
+Summarize SR experiments
+
+python3 ./ExpressivityExperiments.py SR_summarize --folder_experiments /data-fast/128-data1/rballester/CellularTransformers/results/expressivity/sr
+
 ---------------------------------------
 
 # Kill all your own python processes
