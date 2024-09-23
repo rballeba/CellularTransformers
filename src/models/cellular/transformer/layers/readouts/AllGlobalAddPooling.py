@@ -11,13 +11,14 @@ class AllGlobalAddPooling(BaseReadout):
         x: dict[int, Float[torch.Tensor, "..."], ...],
         x_belongings: dict[int, list[int]],
     ) -> dict[int, Float[torch.Tensor, "..."], ...] | Float[torch.Tensor, "..."]:
-        readout_total = None
-        for key in x.keys():
-            if readout_total is None:
-                readout_total = pyg_nn.global_add_pool(x[key], x_belongings[key])
-            else:
-                readout_total += pyg_nn.global_add_pool(x[key], x_belongings[key])
-        return readout_total
+        # Concatenate all x tensors
+        sorted_x_indices = sorted(list(x.keys()))
+        x_concat = torch.cat([x[i] for i in sorted_x_indices], dim=0)
+        x_belongings_concat = torch.cat(
+            [x_belongings[i] for i in sorted_x_indices], dim=0
+        )
+        out = pyg_nn.global_add_pool(x_concat, x_belongings_concat)
+        return out
 
     @property
     def is_global(self):
