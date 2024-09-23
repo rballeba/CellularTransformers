@@ -8,6 +8,10 @@ Generate ZINC configs (from src folder):
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_127.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_127 -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe -p TopoSlepiansPE -p HodgeletsPE  -m sum -m product -f
 
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_M_127.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_M_127 -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe -p TopoSlepiansPE -p HodgeletsPE -m product -f
+
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_GPS_2.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_2 -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe -p TopoSlepiansPE -p HodgeletsPE -m product -f
+
 Generate Molhiv configs (from src folder):
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_S.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_S -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
@@ -86,6 +90,10 @@ Train cellular transformer on ZINC (from src folder and after generating configu
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_127 --num_processes_per_gpu 2  --gpus 0 1 2 3 4 5 6 7
 
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_M_127 --num_processes_per_gpu 2  --gpus 0 1 2 3 4 5 6
+
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_2 --num_processes_per_gpu 2  --gpus 0 1 2 3 4 5 6
+
 
 Train cellular transformer on ogb molhiv (from src folder and after generating configurations and dataset)
 
@@ -156,7 +164,7 @@ Expressivity results
 
 SR experiments
 
-CUDA_VISIBLE_DEVICES=5 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_5_layers.yaml
+CUDA_VISIBLE_DEVICES=7 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_6_layers_forget.yaml
 
 Summarize SR experiments
 

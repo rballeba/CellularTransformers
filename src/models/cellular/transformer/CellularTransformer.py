@@ -197,6 +197,7 @@ class CellularTransformer(BaseModel):
         readout: Readout = Readout.GLOBAL_ADD_POOLING,
     ):
         super().__init__(dataset_modality=DataModality.CELL_COMPLEX)
+        self.input_sizes = input_sizes
         self.readout = readout
         self.num_layers = num_layers
         self.num_heads = num_heads
@@ -205,9 +206,11 @@ class CellularTransformer(BaseModel):
         self.dropout_attention = dropout_attention
         self.dropout_activations = dropout_activations
         self.drop_path_probability = drop_path_probability
+        self.num_hidden_layers_last_mlp = num_hidden_layers_last_mlp
         self.use_bias = use_bias
         self.hidden_size = hidden_size
         self.initialization = initialization
+        self.dropout_final_mlp = dropout_final_mlp
         self.out_size = out_size
         # Configuring the attention type. Here, we decide if we drop the hierarchical structure of the
         # cellular_data complex to perform attention.
@@ -247,13 +250,31 @@ class CellularTransformer(BaseModel):
         # Attention layers
         self.attention_layers = self.get_attention_layers()
         # Final MLP block and readout layer
-        self.predictor = BottleneckMLP(
-            in_features=hidden_size,
-            out_features=self.out_size,
-            num_hidden_layers=num_hidden_layers_last_mlp,
-            dropout=dropout_final_mlp,
-        )
+        self.predictor_head = self.get_prediction_head()
         self.readout_layer = get_readout_layer(readout)
+
+    def get_prediction_head(self) -> Optional[nn.ModuleDict | nn.Module]:
+        if self.readout == Readout.ALL_GLOBAL_ADD_POOLING:
+            return nn.ModuleDict(
+                {
+                    str(i): BottleneckMLP(
+                        in_features=self.hidden_size,
+                        out_features=self.out_size,
+                        num_hidden_layers=self.num_hidden_layers_last_mlp,
+                        dropout=self.dropout_final_mlp,
+                    )
+                    for i in self.input_sizes.keys()
+                }
+            )
+        elif self.readout == Readout.NO_READOUT:
+            return None
+        else:
+            return BottleneckMLP(
+                in_features=self.hidden_size,
+                out_features=self.out_size,
+                num_hidden_layers=self.num_hidden_layers_last_mlp,
+                dropout=self.dropout_final_mlp,
+            )
 
     def get_attention_layers(self) -> nn.ModuleList:
         """
@@ -349,16 +370,20 @@ class CellularTransformer(BaseModel):
         h: dict[int, Float[torch.Tensor, "..."]],
         h_belongings: dict[int, Int[torch.Tensor, "total_signals"]],
     ) -> Float[torch.Tensor, "..."]:
+        # Global readouts are computed using all possible features at the final attention layer. 
+        # No readout is a layer that do not perform any computation and that directly accepts h and
+        # h_belongings as input.
         if self.readout == Readout.NO_READOUT:
             return self.readout_layer(x=h, x_belongings=h_belongings)
         if self.readout == Readout.ALL_GLOBAL_ADD_POOLING:
+            h = {i: self.predictor_head[str(i)](h[i]) for i in h}
             out = self.readout_layer(x=h, x_belongings=h_belongings)
             out = out / self.num_heads
             return out
         # Predictions and readout are computed with vertex features by convention for non global readouts,
         # because they are generally available. This can be changed by simply changing the dimension/the way the
         # output feature vectors are computed using a predictor.
-        h = self.predictor(h[0])
+        h = self.predictor_head(h[0])
         match self.readout:
             case Readout.GLOBAL_ADD_POOLING:
                 out = self.readout_layer(x={0: h}, x_belongings={0: h_belongings[0]})
