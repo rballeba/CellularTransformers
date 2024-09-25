@@ -61,8 +61,8 @@ def main():
         print(f"No files found in {args.folder_experiments}")
         return
 
-    for gpu in args.gpus:
-        for _ in range(args.num_processes_per_gpu):
+    for _ in range(args.num_processes_per_gpu):
+        for gpu in args.gpus:
             gpu_queue.put(gpu)
 
     with Pool(processes=args.num_processes_per_gpu*len(args.gpus)) as pool:
