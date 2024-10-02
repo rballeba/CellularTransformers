@@ -34,11 +34,50 @@ from models.cellular.transformer.layers.attention.PointCloudAttentionLayer impor
 )
 from positional_encodings.PositionalEncodings import PositionalEncodingsType
 
+def _get_batch_mask_improved(s: Float[torch.Tensor, "1, source_simplices"],
+                             t: Float[torch.Tensor, "1, target_simplices"]) \
+        -> Float[torch.Tensor, "target_simplices, source_simplices"]:
+    mask_n = torch.zeros((len(t), len(s)), dtype=torch.float32)
+    ps_start, pt_start = 0, 0
+    ps, pt = 0, 0
 
-def _get_batch_mask(x: CellComplexData, interaction: Interaction):
+    while ps < len(s) or pt < len(t):
+        if ps < len(s) and pt < len(t) and s[ps].item() == t[pt].item():
+            key = s[ps].item()
+            while ps < len(s) and s[ps].item() == key:
+                ps += 1
+            while pt < len(t) and t[pt].item() == key:
+                pt += 1
+            mask_n[pt_start:pt, ps_start:ps] = 1
+            ps_start, pt_start = ps, pt
+
+        elif ps < len(s) and (pt >= len(t) or s[ps].item() < t[pt].item()):
+            key = s[ps].item()
+            while ps < len(s) and s[ps].item() == key:
+                ps += 1
+                ps_start += 1
+        elif pt < len(t) and (ps >= len(s) or t[pt].item() < s[ps].item()):
+            key = t[pt].item()
+            while pt < len(t) and t[pt].item() == key:
+                pt += 1
+                pt_start += 1
+
+        if ps >= len(s) and pt >= len(t):
+            break
+
+    if ps_start < len(s) and pt_start < len(t):
+        mask_n[pt_start:pt, ps_start:ps] = 1
+
+    return mask_n
+
+
+def _get_batch_mask(x: CellComplexData, interaction: Interaction, improved: bool = True):
     target_belongings = x.other_features["signals_belonging"][interaction.out_dim]
     source_belongings = x.other_features["signals_belonging"][interaction.in_dim]
-    batch_mask_dense = (target_belongings.unsqueeze(1) == source_belongings).to_sparse()
+    if improved:
+        batch_mask_dense = _get_batch_mask_improved(s=source_belongings, t=target_belongings)
+    else:
+        batch_mask_dense = (target_belongings.unsqueeze(1) == source_belongings).to_sparse()
     batch_mask = dglsp.spmatrix(
         indices=batch_mask_dense.indices().to(target_belongings.device),
         shape=tuple(batch_mask_dense.shape),

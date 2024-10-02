@@ -1,16 +1,19 @@
 import importlib
+from typing import Callable
 from functools import partial
 from typing import Any
+from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import numpy as np
 import scipy
 import torch
 from dgl import sparse as dglsp
 from dgl.sparse import SparseMatrix
+from tqdm import tqdm
 
 
 def scipy_sparse_matrix_to_dgl_sparse(
-    scipy_sparse_matrix: scipy.sparse.spmatrix,
+        scipy_sparse_matrix: scipy.sparse.spmatrix,
 ) -> dglsp.SparseMatrix:
     scipy_sparse_matrix = scipy_sparse_matrix.tocoo()
     rows = scipy_sparse_matrix.row
@@ -27,13 +30,13 @@ def scipy_sparse_matrix_to_dgl_sparse(
 
 
 def dict_of_tensors_to_device(
-    tensor_dict: dict[Any, torch.Tensor], device: torch.device
+        tensor_dict: dict[Any, torch.Tensor], device: torch.device
 ) -> dict[Any, torch.Tensor]:
     return {key: value.to(device) for key, value in tensor_dict.items()}
 
 
 def list_of_tensors_to_device(
-    tensor_list: list[torch.Tensor], device: torch.device
+        tensor_list: list[torch.Tensor], device: torch.device
 ) -> list[torch.Tensor]:
     return [x.to(device) for x in tensor_list]
 
@@ -72,3 +75,19 @@ def concat_tensors(tensors: list[torch.Tensor], dim: int = 0) -> torch.Tensor:
     if tensors[0].dim() == 0:
         return torch.stack(tensors, dim=dim)
     return torch.cat(tensors, dim=dim)
+
+
+def execute_multithread_with_block(function: Callable, args: list[Any], max_workers: int = 8):
+    with ProcessPoolExecutor(max_workers=max_workers) as executor:
+        futures = [
+            executor.submit(function, arg) for arg in args
+        ]
+        try:
+            for _ in tqdm(as_completed(futures), total=len(futures)):
+                pass  # This will update the progress bar as tasks complete
+        except Exception as e:
+            print(f"Exception occurred: {e}")
+            print(f"Trying to shut down the executor...")
+            executor.shutdown(wait=False)
+            print(f"Executor shut down.")
+            raise e

@@ -23,6 +23,7 @@ from positional_encodings.PositionalEncodings import (
     PositionalEncodingsType,
     get_positional_encodings,
 )
+from utils import execute_multithread_with_block
 
 
 class PCQM4Mv2(BaseDataset):
@@ -152,19 +153,7 @@ class PCQM4Mv2(BaseDataset):
         args_list = [(i, *smiles_ds[i]) for i in range(len(smiles_ds))]
         # Use ProcessPoolExecutor for parallel processing
         print("Processing smiles...")
-        with ProcessPoolExecutor(max_workers=max_workers) as executor:
-            futures = [
-                executor.submit(self.process_single_molecule, arg) for arg in args_list
-            ]
-            try:
-                for _ in tqdm(as_completed(futures), total=len(futures)):
-                    pass  # This will update the progress bar as tasks complete
-            except Exception as e:
-                print(f"Exception occurred: {e}")
-                print(f"Trying to shut down the executor...")
-                executor.shutdown(wait=False)
-                print(f"Executor shut down.")
-                raise e
+        execute_multithread_with_block(self.process_single_molecule, args_list, max_workers)
         # Finally, save splits
         self.generate_and_save_splits(smiles_ds)
         print("PCQM4Mv2 cell dataset generated.")
@@ -185,13 +174,7 @@ class PCQM4Mv2(BaseDataset):
         max_workers = min(
             max_workers, cpu_count()
         )  # Number of workers used during preprocessing.
-        with ProcessPoolExecutor(max_workers=max_workers) as executor:
-            futures = [
-                executor.submit(self.process_single_positional_encoding, arg)
-                for arg in range(len(self))
-            ]
-            for _ in tqdm(as_completed(futures), total=len(futures)):
-                pass  # This will update the progress bar as tasks complete
+        execute_multithread_with_block(self.process_single_positional_encoding, range(len(self)), max_workers)
 
     def generate_and_save_splits(self, smiles_ds) -> None:
         os.makedirs(self.split_path(), exist_ok=True)
