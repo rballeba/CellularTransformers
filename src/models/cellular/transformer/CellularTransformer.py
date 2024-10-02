@@ -291,7 +291,10 @@ class CellularTransformer(BaseModel):
         self.attention_layers = self.get_attention_layers()
         # Final MLP block and readout layer
         self.predictor_head = self.get_prediction_head()
-        self.readout_layer = get_readout_layer(readout)
+        if self.readout == Readout.SET2SET_POOLING:
+            self.readout_layer = get_readout_layer(readout, input_dim=hidden_size)
+        else:
+            self.readout_layer = get_readout_layer(readout)
 
     def get_prediction_head(self) -> Optional[nn.ModuleDict | nn.Module]:
         if self.readout == Readout.ALL_GLOBAL_ADD_POOLING:
@@ -419,6 +422,11 @@ class CellularTransformer(BaseModel):
             h = {i: self.predictor_head[str(i)](h[i]) for i in h}
             out = self.readout_layer(x=h, x_belongings=h_belongings)
             out = out / self.num_heads
+            return out
+        if self.readout == Readout.SET2SET_POOLING:
+            h = {i: self.predictor_head(h[i]) for i in h}
+            h = self.readout_layer(x=h, x_belongings=h_belongings)
+            out = self.predictor_head(h)
             return out
         # Predictions and readout are computed with vertex features by convention for non global readouts,
         # because they are generally available. This can be changed by simply changing the dimension/the way the

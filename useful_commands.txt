@@ -34,6 +34,8 @@ python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTrans
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_Slim_6_Max_0.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_Slim_6_Max_0 -p HodgeLapEig -m product -f
 
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_Slim_6_Set2Set.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_Slim_6_Set2Set -p HodgeLapEig -m product -f
+
 Generate Molhiv configs (from src folder):
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_S.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_S -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
@@ -138,6 +140,8 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellT
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_Slim_6_Mean_0 --num_processes_per_gpu 1  --gpus 0 1 2 3
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_Slim_6_Max_0 --num_processes_per_gpu 1  --gpus 0 1 2 3
+
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_Slim_6_Set2Set --num_processes_per_gpu 1  --gpus 0 1 2 3
 
 Train cellular transformer on ogb molhiv (from src folder and after generating configurations and dataset)
 

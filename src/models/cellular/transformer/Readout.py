@@ -7,6 +7,7 @@ from models.cellular.transformer.layers.readouts.GlobalAddPooling import (
 from models.cellular.transformer.layers.readouts.GlobalMaxPooling import GlobalMaxPooling
 from models.cellular.transformer.layers.readouts.GlobalMeanPooling import GlobalMeanPooling
 from models.cellular.transformer.layers.readouts.NoReadout import NoReadout
+from models.cellular.transformer.layers.readouts.Set2SetPooling import Set2SetPooling
 
 
 class Readout(Enum):
@@ -15,9 +16,10 @@ class Readout(Enum):
     GLOBAL_MEAN_POOLING = "global_mean_pool"
     GLOBAL_MAX_POOLING = "global_max_pool"
     NO_READOUT = "no_readout"
+    SET2SET_POOLING = "set2set_pool"
 
 
-def get_readout_layer(readout_type: Readout):
+def get_readout_layer(readout_type: Readout, **kwargs):
     match readout_type:
         case Readout.GLOBAL_ADD_POOLING:
             return GlobalAddPooling()
@@ -29,6 +31,7 @@ def get_readout_layer(readout_type: Readout):
             return NoReadout()
         case Readout.ALL_GLOBAL_ADD_POOLING:
             return AllGlobalAddPooling()
-
+        case Readout.SET2SET_POOLING:
+            return Set2SetPooling(input_dim=kwargs["input_dim"])
         case _:
             raise ValueError(f"Readout layer type {readout_type} not recognized.")
