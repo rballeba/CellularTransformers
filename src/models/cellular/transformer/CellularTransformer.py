@@ -34,6 +34,7 @@ from models.cellular.transformer.layers.attention.PointCloudAttentionLayer impor
 )
 from positional_encodings.PositionalEncodings import PositionalEncodingsType
 
+
 def _get_batch_mask_improved(s: Float[torch.Tensor, "1, source_simplices"],
                              t: Float[torch.Tensor, "1, target_simplices"]) \
         -> Float[torch.Tensor, "target_simplices, source_simplices"]:
@@ -127,8 +128,8 @@ def _get_attention_mask(x: CellComplexData, interaction: Interaction):
 
 
 def _get_layer_mask_types(
-    attention_mask_types: Optional[list[MaskType, ...] | MaskType],
-    number_of_layers: int,
+        attention_mask_types: Optional[list[MaskType, ...] | MaskType],
+        number_of_layers: int,
 ) -> list[MaskType, ...]:
     if attention_mask_types is None:
         attention_mask_types = [MaskType.NO_MASK for _ in range(number_of_layers)]
@@ -145,9 +146,9 @@ def _get_layer_mask_types(
 
 
 def _get_layer_tensor_diagrams(
-    tensor_diagram_input: Optional[list[TensorDiagram, ...] | TensorDiagram],
-    input_sizes: dict[int, int],
-    number_of_layers: int,
+        tensor_diagram_input: Optional[list[TensorDiagram, ...] | TensorDiagram],
+        input_sizes: dict[int, int],
+        number_of_layers: int,
 ) -> list[TensorDiagram, ...]:
     if tensor_diagram_input is None:
         # In case tensor diagram(s) is (are) not provided, we use a fully connected tensor diagram.
@@ -177,11 +178,11 @@ def _get_layer_tensor_diagrams(
 
 
 def _get_input_preprocessing_layers(
-    input_preprocessing_type: dict[int, InputPreprocessing] | InputPreprocessing,
-    input_sizes: dict[int, int],
-    positional_encodings_lengths: dict[int, int],
-    hidden_size: int,
-    initialization: WeightInitialization,
+        input_preprocessing_type: dict[int, InputPreprocessing] | InputPreprocessing,
+        input_sizes: dict[int, int],
+        positional_encodings_lengths: dict[int, int],
+        hidden_size: int,
+        initialization: WeightInitialization,
 ) -> nn.ModuleList:
     if isinstance(input_preprocessing_type, dict):
         assert set(input_preprocessing_type.keys()) == set(input_sizes.keys()), (
@@ -208,32 +209,32 @@ def _get_input_preprocessing_layers(
 class CellularTransformer(BaseModel):
 
     def __init__(
-        self,
-        input_sizes: dict[int, int],
-        positional_encodings_lengths: dict[int, int],
-        out_size: int,
-        num_layers: int = 8,
-        hidden_size: int = 80,
-        num_heads: int = 8,
-        dropout_attention: float = 0.0,
-        dropout_activations: float = 0.0,
-        dropout_final_mlp: float = 0.0,
-        dropout_input_projections: float = 0.0,
-        drop_path_probability: float = 0.0,
-        num_hidden_layers_last_mlp: int = 2,
-        use_bias: bool = True,
-        initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
-        input_preprocessing_type: (
-            dict[int, InputPreprocessing] | InputPreprocessing
-        ) = InputPreprocessing.CONCATENATION_POSITIONAL_ENCODINGS,
-        layer_tensor_diagrams: Optional[
-            list[TensorDiagram, ...] | TensorDiagram
-        ] = None,
-        attention_mask_types: Optional[list[MaskType, ...] | MaskType] = None,
-        forget_dimensions: bool = False,  # If True, layer_tensor_diagrams must be None and attention
-        # is performed with cells as points in a point cloud, forgetting the dimensions.
-        positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
-        readout: Readout = Readout.GLOBAL_ADD_POOLING,
+            self,
+            input_sizes: dict[int, int],
+            positional_encodings_lengths: dict[int, int],
+            out_size: int,
+            num_layers: int = 8,
+            hidden_size: int = 80,
+            num_heads: int = 8,
+            dropout_attention: float = 0.0,
+            dropout_activations: float = 0.0,
+            dropout_final_mlp: float = 0.0,
+            dropout_input_projections: float = 0.0,
+            drop_path_probability: float = 0.0,
+            num_hidden_layers_last_mlp: int = 2,
+            use_bias: bool = True,
+            initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
+            input_preprocessing_type: (
+                    dict[int, InputPreprocessing] | InputPreprocessing
+            ) = InputPreprocessing.CONCATENATION_POSITIONAL_ENCODINGS,
+            layer_tensor_diagrams: Optional[
+                list[TensorDiagram, ...] | TensorDiagram
+                ] = None,
+            attention_mask_types: Optional[list[MaskType, ...] | MaskType] = None,
+            forget_dimensions: bool = False,  # If True, layer_tensor_diagrams must be None and attention
+            # is performed with cells as points in a point cloud, forgetting the dimensions.
+            positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
+            readout: Readout = Readout.GLOBAL_ADD_POOLING,
     ):
         super().__init__(dataset_modality=DataModality.CELL_COMPLEX)
         self.input_sizes = input_sizes
@@ -360,7 +361,7 @@ class CellularTransformer(BaseModel):
             )
 
     def apply_random_sign_flip_if_needed(
-        self, positional_encodings: dict[int, Float[torch.Tensor, "..."]]
+            self, positional_encodings: dict[int, Float[torch.Tensor, "..."]]
     ) -> dict[int, Float[torch.Tensor, "..."]]:
         with torch.no_grad():
             if self.training and self.flip_sign_pe:
@@ -370,11 +371,11 @@ class CellularTransformer(BaseModel):
                 for dim in positional_encodings:
                     pe_dim = positional_encodings[dim]
                     rand_sign = (
-                        2
-                        * (
-                            torch.rand(pe_dim.shape[0], 1, device=pe_dim.device) > 0.5
-                        ).float()
-                        - 1.0
+                            2
+                            * (
+                                    torch.rand(pe_dim.shape[0], 1, device=pe_dim.device) > 0.5
+                            ).float()
+                            - 1.0
                     )
                     pe_dim_updated = rand_sign * pe_dim
                     updated_positional_encodings[dim] = pe_dim_updated
@@ -383,7 +384,7 @@ class CellularTransformer(BaseModel):
                 return positional_encodings
 
     def get_attention_matrices(
-        self, x: CellComplexData
+            self, x: CellComplexData
     ) -> dict[Interaction, SparseMatrix]:
         attention_masks = dict()
         # We iterate over all possible interactions through the whole set of layers.
@@ -405,9 +406,9 @@ class CellularTransformer(BaseModel):
         return batch_masks
 
     def forward_readout(
-        self,
-        h: dict[int, Float[torch.Tensor, "..."]],
-        h_belongings: dict[int, Int[torch.Tensor, "total_signals"]],
+            self,
+            h: dict[int, Float[torch.Tensor, "..."]],
+            h_belongings: dict[int, Int[torch.Tensor, "total_signals"]],
     ) -> Float[torch.Tensor, "..."]:
         # Global readouts are computed using all possible features at the final attention layer. 
         # No readout is a layer that do not perform any computation and that directly accepts h and
@@ -427,21 +428,25 @@ class CellularTransformer(BaseModel):
             case Readout.GLOBAL_ADD_POOLING:
                 out = self.readout_layer(x={0: h}, x_belongings={0: h_belongings[0]})
                 out = (
-                    out[0] / self.num_heads
+                        out[0] / self.num_heads
                 )  # We use the vertex outputs and we normalize by the number of heads.
             case Readout.GLOBAL_MEAN_POOLING:
                 out = self.readout_layer(x={0: h}, x_belongings={0: h_belongings[0]})
                 out = out[0]
                 # We do not normalize in this case as the mean pooling already does it.
+            case Readout.GLOBAL_MAX_POOLING:
+                out = self.readout_layer(x={0: h}, x_belongings={0: h_belongings[0]})
+                out = out[0]
+                # We do not normalize in this case as the max pooling only selects the value of one vertex.
             case _:
                 raise NotImplementedError(f"Readout {self.readout} is not implemented.")
         return out
 
     def forward_point_cloud_attention(
-        self,
-        h: dict[int, Float[torch.Tensor, "..."]],
-        batch_matrices: dict[Interaction, SparseMatrix],
-        attention_matrices: dict[Interaction, SparseMatrix],
+            self,
+            h: dict[int, Float[torch.Tensor, "..."]],
+            batch_matrices: dict[Interaction, SparseMatrix],
+            attention_matrices: dict[Interaction, SparseMatrix],
     ) -> dict[int, Float[torch.Tensor, "..."]]:
         (h_joint, joint_batch_matrix, joint_attention_matrix) = (
             PointCloudAttentionLayer.get_joint_signals_and_batch_and_attention_matrices(
@@ -458,10 +463,10 @@ class CellularTransformer(BaseModel):
         return h_updated
 
     def forward_hierarchical_attention(
-        self,
-        h: dict[int, Float[torch.Tensor, "..."]],
-        batch_matrices: dict[Interaction, SparseMatrix],
-        attention_matrices: dict[Interaction, SparseMatrix],
+            self,
+            h: dict[int, Float[torch.Tensor, "..."]],
+            batch_matrices: dict[Interaction, SparseMatrix],
+            attention_matrices: dict[Interaction, SparseMatrix],
     ) -> dict[int, Float[torch.Tensor, "..."]]:
         for layer_idx in range(self.num_layers):
             h = self.attention_layers[layer_idx](h, batch_matrices, attention_matrices)
@@ -487,7 +492,7 @@ class CellularTransformer(BaseModel):
             pe_dim = (
                 None
                 if self.input_preprocessing_type
-                == InputPreprocessing.NO_POSITIONAL_ENCODINGS
+                   == InputPreprocessing.NO_POSITIONAL_ENCODINGS
                 else positional_encodings[dim]
             )
             h[dim] = self.preproc_layers[dim](x.signals[dim], pe_dim)
@@ -506,7 +511,7 @@ class CellularTransformer(BaseModel):
         return out
 
     def forward_simplicial_complex(
-        self, x: SimplicialComplexData
+            self, x: SimplicialComplexData
     ) -> Float[torch.Tensor, "..."]:
         raise NotImplementedError(
             "Simplicial complexes cannot be used as input for the cellular_data transformer."
