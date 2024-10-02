@@ -35,9 +35,9 @@ from models.cellular.transformer.layers.attention.PointCloudAttentionLayer impor
 from positional_encodings.PositionalEncodings import PositionalEncodingsType
 
 
-def _get_batch_mask_improved(s: Float[torch.Tensor, "1, source_simplices"],
-                             t: Float[torch.Tensor, "1, target_simplices"]) \
-        -> Float[torch.Tensor, "target_simplices, source_simplices"]:
+def _get_batch_mask_improved(s: Float[torch.Tensor, "1 source_simplices"],
+                             t: Float[torch.Tensor, "1 target_simplices"]) \
+        -> Float[torch.Tensor, "target_simplices source_simplices"]:
     mask_n = torch.zeros((len(t), len(s)), dtype=torch.float32)
     ps_start, pt_start = 0, 0
     ps, pt = 0, 0
@@ -72,7 +72,7 @@ def _get_batch_mask_improved(s: Float[torch.Tensor, "1, source_simplices"],
     return mask_n
 
 
-def _get_batch_mask(x: CellComplexData, interaction: Interaction, improved: bool = True):
+def _get_batch_mask(x: CellComplexData, interaction: Interaction, improved: bool = False):
     target_belongings = x.other_features["signals_belonging"][interaction.out_dim]
     source_belongings = x.other_features["signals_belonging"][interaction.in_dim]
     if improved:

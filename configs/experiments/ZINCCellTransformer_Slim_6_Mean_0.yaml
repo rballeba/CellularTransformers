@@ -24,7 +24,7 @@ model_config:
     num_hidden_layers_last_mlp: 0
     use_bias: True
     input_preprocessing_type: "sum_positional_encodings"
-    layer_tensor_diagrams: '0->0,0->1,0->2,1->0,1->1,1->2,2->0,2->1,2->2'
+    layer_tensor_diagrams: '0->0,0->1,1->0,1->1,1->2,2->1,2->2'
     forget_dimensions: False
     positional_encoding_type: 'BSPe'
     attention_mask_types: 'sum'

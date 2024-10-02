@@ -133,7 +133,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellT
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_Slim_6 --num_processes_per_gpu 1  --gpus 0 1 2 3
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_Slim_6_Add_0 --num_processes_per_gpu 1  --gpus 0 1 2 3
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_Slim_6_Add_0 --num_processes_per_gpu 1  --gpus 4 5
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_Slim_6_Mean_0 --num_processes_per_gpu 1  --gpus 0 1 2 3
 
@@ -229,7 +229,7 @@ pgrep -af "PCQM4Mv2CellTransformer_GPS"
 
 pgrep -f "PCQM4Mv2CellTransformer_GPS" | xargs kill -9
 pgrep -f "MolhivCellTransformer_M_6" | xargs kill -9
-pgrep -f "ZINC" | xargs kill -9
+pgrep -f "ZINCCellTransformer_Slim_6_Add_0" | xargs kill -9
 
 # Folder with data (datasets and results)
 
