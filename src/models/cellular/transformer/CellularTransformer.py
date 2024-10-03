@@ -293,8 +293,8 @@ class CellularTransformer(BaseModel):
             self.readout_layer = get_readout_layer(readout, input_dim=hidden_size)
         else:
             self.readout_layer = get_readout_layer(readout)
-            # Final MLP block and readout layer
-            self.predictor_head = self.get_prediction_head()
+        # Final MLP block and readout layer
+        self.predictor_head = self.get_prediction_head()
 
     def get_prediction_head(self) -> Optional[nn.ModuleDict | nn.Module]:
         in_features = self.hidden_size if self.readout != Readout.SET2SET_POOLING else self.readout_layer.output_dim
