@@ -289,19 +289,20 @@ class CellularTransformer(BaseModel):
         )
         # Attention layers
         self.attention_layers = self.get_attention_layers()
-        # Final MLP block and readout layer
-        self.predictor_head = self.get_prediction_head()
         if self.readout == Readout.SET2SET_POOLING:
             self.readout_layer = get_readout_layer(readout, input_dim=hidden_size)
         else:
             self.readout_layer = get_readout_layer(readout)
+            # Final MLP block and readout layer
+            self.predictor_head = self.get_prediction_head()
 
     def get_prediction_head(self) -> Optional[nn.ModuleDict | nn.Module]:
+        in_features = self.hidden_size if self.readout != Readout.SET2SET_POOLING else self.readout_layer.output_dim
         if self.readout == Readout.ALL_GLOBAL_ADD_POOLING:
             return nn.ModuleDict(
                 {
                     str(i): BottleneckMLP(
-                        in_features=self.hidden_size,
+                        in_features=in_features,
                         out_features=self.out_size,
                         num_hidden_layers=self.num_hidden_layers_last_mlp,
                         dropout=self.dropout_final_mlp,
@@ -313,7 +314,7 @@ class CellularTransformer(BaseModel):
             return None
         else:
             return BottleneckMLP(
-                in_features=self.hidden_size,
+                in_features=in_features,
                 out_features=self.out_size,
                 num_hidden_layers=self.num_hidden_layers_last_mlp,
                 dropout=self.dropout_final_mlp,

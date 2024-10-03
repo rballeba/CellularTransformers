@@ -8,8 +8,14 @@ from models.cellular.transformer.layers.readouts.BaseReadout import BaseReadout
 class Set2SetPooling(BaseReadout):
     def __init__(self, input_dim: int, num_iterations: int = 2):
         super().__init__()
+        self.num_iterations = num_iterations
+        self.input_dim = input_dim
         self.set2set = pyg_nn.Set2Set(in_channels=input_dim,
                                       processing_steps=num_iterations)
+
+    @property
+    def output_dim(self):
+        return self.num_iterations * self.input_dim
 
     def forward(
             self,
