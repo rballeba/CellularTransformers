@@ -72,11 +72,11 @@ def _get_batch_mask_improved(s: Float[torch.Tensor, "1 source_simplices"],
     return mask_n
 
 
-def _get_batch_mask(x: CellComplexData, interaction: Interaction, improved: bool = False):
+def _get_batch_mask(x: CellComplexData, interaction: Interaction, improved: bool = True):
     target_belongings = x.other_features["signals_belonging"][interaction.out_dim]
     source_belongings = x.other_features["signals_belonging"][interaction.in_dim]
     if improved:
-        batch_mask_dense = _get_batch_mask_improved(s=source_belongings, t=target_belongings)
+        batch_mask_dense = _get_batch_mask_improved(s=source_belongings, t=target_belongings).to_sparse()
     else:
         batch_mask_dense = (target_belongings.unsqueeze(1) == source_belongings).to_sparse()
     batch_mask = dglsp.spmatrix(
