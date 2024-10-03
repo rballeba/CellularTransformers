@@ -446,6 +446,11 @@ class CellularTransformer(BaseModel):
                 out = self.readout_layer(x={0: h}, x_belongings={0: h_belongings[0]})
                 out = out[0]
                 # We do not normalize in this case as the max pooling only selects the value of one vertex.
+            case Readout.GLOBAL_BASIC_COMBINATION_POOLING:
+                out = self.readout_layer(x={0: h}, x_belongings={0: h_belongings[0]})
+                out = out[0]
+                # We do not normalize in this case as we are learning a weight for the sum and combining with the other
+                # two simple readouts mean and max.
             case _:
                 raise NotImplementedError(f"Readout {self.readout} is not implemented.")
         return out
