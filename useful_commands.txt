@@ -95,10 +95,10 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2C
 Train cellular transformer on ZINC (from src folder and after generating configurations and dataset)
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_Add_0 --num_processes_per_gpu 1  --gpus 1 2
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_Set2Set --num_processes_per_gpu 1  --gpus 3 4
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_Set2Set --num_processes_per_gpu 1  --gpus 1 2
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_BasicCombine_0 --num_processes_per_gpu 1  --gpus 3 4
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_Max_0 --num_processes_per_gpu 1  --gpus 0 5
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_Mean_0 --num_processes_per_gpu 1  --gpus 0 1 2 3 4 5 6 7
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_Mean_0 --num_processes_per_gpu 1  --gpus 0 5
 
 
 Train cellular transformer on ogb molhiv (from src folder and after generating configurations and dataset)

@@ -424,7 +424,6 @@ class CellularTransformer(BaseModel):
             out = out / self.num_heads
             return out
         if self.readout == Readout.SET2SET_POOLING:
-            h = {i: self.predictor_head(h[i]) for i in h}
             h = self.readout_layer(x=h, x_belongings=h_belongings)
             out = self.predictor_head(h)
             return out
