@@ -72,7 +72,7 @@ def _get_batch_mask_improved(s: Float[torch.Tensor, "1 source_simplices"],
     return mask_n
 
 
-def _get_batch_mask(x: CellComplexData, interaction: Interaction, improved: bool = True):
+def _get_batch_mask(x: CellComplexData, interaction: Interaction, improved: bool = False):
     target_belongings = x.other_features["signals_belonging"][interaction.out_dim]
     source_belongings = x.other_features["signals_belonging"][interaction.in_dim]
     if improved:
