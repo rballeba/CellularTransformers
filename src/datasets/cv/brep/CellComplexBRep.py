@@ -165,7 +165,7 @@ class CellComplexBRep:
         return mat
 
 
-def generate_enumerated_oriented_cell_complex(processed_extractor: BRepNetExtractor) -> CellComplexBRep:
+def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> CellComplexBRep:
     body = processed_extractor.body
     top_exp = TopologyUtils.TopologyExplorer(body, ignore_orientation=True)
     # Let's create a combinatorial complex with this:
@@ -212,7 +212,6 @@ def generate_enumerated_oriented_cell_complex(processed_extractor: BRepNetExtrac
             raise ValueError("Edge not found")
         cells[2][face] = (f, edge_indices)
     # Now let's create a BRep Cell Complex.
-    orientations_processed = [dict(), dict()]
     # Vertices
     vert_brep_and_topo = {v: VertexBRep(i) for v, i in cells[0].items()}
     vertices = [vert_brep_and_topo[v] for v in cells[0]]
@@ -222,15 +221,10 @@ def generate_enumerated_oriented_cell_complex(processed_extractor: BRepNetExtrac
                            cells[1].items()}
     edges = [edges_brep_and_topo[e] for e in cells[1]]
     edge_index_to_brep = {eid: edges_brep_and_topo[e] for e, (eid, i, j) in cells[1].items()}
-    for pair, orientation in orientations_indices[0].items():
-        orientations_processed[0][edge_index_to_brep[pair[0]], vertex_index_to_brep[pair[1]]] = orientation
     # Faces
     faces_brep_and_topo = {f: FaceBRep(fid, [edge_index_to_brep[e] for e in edge_indices]) for f, (fid, edge_indices) in
                            cells[2].items()}
     faces = [faces_brep_and_topo[f] for f in cells[2]]
-    face_index_to_brep = {fid: faces_brep_and_topo[f] for f, (fid, edge_indices) in cells[2].items()}
-    for pair, orientation in orientations_indices[1].items():
-        orientations_processed[1][face_index_to_brep[pair[0]], edge_index_to_brep[pair[1]]] = orientation
     # Get the signals
     # Vertex signals
     vertex_signals = dict()
@@ -265,6 +259,5 @@ def generate_enumerated_oriented_cell_complex(processed_extractor: BRepNetExtrac
     brep_cell_complex = CellComplexBRep(vertices=vertices, edges=edges, faces=faces,
                                         vertex_signals=vertex_signals,
                                         edge_signals=edge_signals,
-                                        face_signals=face_signals,
-                                        orientations=orientations_processed)
+                                        face_signals=face_signals)
     return brep_cell_complex
