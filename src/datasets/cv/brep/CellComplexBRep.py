@@ -1,5 +1,5 @@
 from functools import total_ordering
-from typing import Optional
+from typing import Optional, Any
 
 import torch
 from OCC.Extend import TopologyUtils
@@ -65,7 +65,7 @@ class FaceBRep:
         return self.id == other.id
 
     def __lt__(self, other: "FaceBRep"):
-        if not isinstance(other, EdgeBRep):
+        if not isinstance(other, FaceBRep):
             return NotImplemented
         return self.id < other.id
 
@@ -80,11 +80,13 @@ class CellComplexBRep:
     def __init__(self, vertices: list[VertexBRep], edges: list[EdgeBRep], faces: list[FaceBRep],
                  vertex_signals: dict[VertexBRep, Float[torch.Tensor, "1 num_features_vertices"]],
                  edge_signals: Optional[dict[EdgeBRep, Float[torch.Tensor, "1 num_features_edges"]]],
-                 face_signals: Optional[dict[FaceBRep, Float[torch.Tensor, "1 num_features_faces"]]]):
+                 face_signals: Optional[dict[FaceBRep, Float[torch.Tensor, "1 num_features_faces"]]],
+                 orientations: Optional[dict[int, tuple[Any, Any]]] = None):
         assert edge_signals is None or len(edge_signals) == len(
             edges), "Number of edge signals must match number of edges"
         assert face_signals is None or len(face_signals) == len(
             faces), "Number of face signals must match number of faces"
+        self.orientations = orientations
         self.vertices = sorted(vertices)
         self.edges = sorted(edges)
         self.faces = sorted(faces)
@@ -98,7 +100,15 @@ class CellComplexBRep:
         self.edge_signals_block = None
         self.face_signals_block = None
         self.process_signals(vertex_signals, edge_signals, face_signals)
-        self.incidence_matrices = {self.get_incidence_matrix(dim) for dim in range(1, 3)}
+        if self.orientations is not None:
+            self.boundary_matrices = {dim: self.get_boundary_matrix(dim)
+                                      for dim in range(1, 3)}
+            self.incidence_matrices = {dim: torch.abs(self.boundary_matrices[dim])
+                                       for dim in range(1, 3)}
+        else:
+            self.boundary_matrices = None
+            self.incidence_matrices = {dim: self.get_incidence_matrix(dim)
+                                       for dim in range(1, 3)}
 
     def __repr__(self):
         return f"Cell complex with {len(self.vertices)} vertices, {len(self.edges)} edges and {len(self.faces)} faces"
@@ -121,6 +131,23 @@ class CellComplexBRep:
             return 1
         return 0
 
+    def get_boundary_matrix(self, dim: int) -> torch.Tensor:
+        assert 0 < dim < 3, "Invalid dimension, must be between 1 and 2, both included."
+        assert self.dim >= dim, "The cell complex has a dimension lower than the requested boundary matrix dimension."
+        if dim == 1:
+            mat = torch.zeros((len(self.vertices), len(self.edges)))
+            for orientation in self.orientations[0]:
+                edge, vertex = orientation
+                i, j = self.vertex_to_index[vertex], self.edge_to_index[edge]
+                mat[i, j] = (-1)**(self.orientations[0][orientation])
+        else:
+            mat = torch.zeros((len(self.edges), len(self.faces)))
+            for orientation in self.orientations[1]:
+                face, edge = orientation
+                i, j = self.edge_to_index[edge], self.face_to_index[face]
+                mat[i, j] = self.orientations[1][orientation]
+        return mat
+
     def get_incidence_matrix(self, dim: int) -> torch.Tensor:
         assert 0 < dim < 3, "Invalid dimension, must be between 1 and 2, both included."
         assert self.dim >= dim, "The cell complex has a dimension lower than the requested incidence matrix dimension."
@@ -138,13 +165,13 @@ class CellComplexBRep:
         return mat
 
 
-def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> CellComplexBRep:
+def generate_enumerated_oriented_cell_complex(processed_extractor: BRepNetExtractor) -> CellComplexBRep:
     body = processed_extractor.body
     top_exp = TopologyUtils.TopologyExplorer(body, ignore_orientation=True)
     # Let's create a combinatorial complex with this:
-    cells = []
+    cells = [dict()]
+    orientations_indices = [dict(), dict()]
     # First, we add vertices
-    cells.append(dict())
     for i, vertex in enumerate(top_exp.vertices()):
         cells[0][vertex] = i
     # Now, we add edges
@@ -156,6 +183,7 @@ def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> C
         for vertex in vertices:
             for v in top_exp.vertices():
                 if v.IsSame(vertex):
+                    orientations_indices[0][(e, cells[0][v])] = v.Orientation()
                     vertices_indices.append(cells[0][v])
                     found = True
                     break
@@ -176,6 +204,7 @@ def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> C
         for edge in edges:
             for e in top_exp.edges():
                 if e.IsSame(edge):
+                    orientations_indices[1][(f, cells[1][e][0])] = e.Orientation()
                     edge_indices.append(cells[1][e][0])
                     found = True
                     break
@@ -183,6 +212,7 @@ def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> C
             raise ValueError("Edge not found")
         cells[2][face] = (f, edge_indices)
     # Now let's create a BRep Cell Complex.
+    orientations_processed = [dict(), dict()]
     # Vertices
     vert_brep_and_topo = {v: VertexBRep(i) for v, i in cells[0].items()}
     vertices = [vert_brep_and_topo[v] for v in cells[0]]
@@ -192,10 +222,15 @@ def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> C
                            cells[1].items()}
     edges = [edges_brep_and_topo[e] for e in cells[1]]
     edge_index_to_brep = {eid: edges_brep_and_topo[e] for e, (eid, i, j) in cells[1].items()}
+    for pair, orientation in orientations_indices[0].items():
+        orientations_processed[0][edge_index_to_brep[pair[0]], vertex_index_to_brep[pair[1]]] = orientation
     # Faces
     faces_brep_and_topo = {f: FaceBRep(fid, [edge_index_to_brep[e] for e in edge_indices]) for f, (fid, edge_indices) in
                            cells[2].items()}
     faces = [faces_brep_and_topo[f] for f in cells[2]]
+    face_index_to_brep = {fid: faces_brep_and_topo[f] for f, (fid, edge_indices) in cells[2].items()}
+    for pair, orientation in orientations_indices[1].items():
+        orientations_processed[1][face_index_to_brep[pair[0]], edge_index_to_brep[pair[1]]] = orientation
     # Get the signals
     # Vertex signals
     vertex_signals = dict()
@@ -230,5 +265,6 @@ def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> C
     brep_cell_complex = CellComplexBRep(vertices=vertices, edges=edges, faces=faces,
                                         vertex_signals=vertex_signals,
                                         edge_signals=edge_signals,
-                                        face_signals=face_signals)
+                                        face_signals=face_signals,
+                                        orientations=orientations_processed)
     return brep_cell_complex
