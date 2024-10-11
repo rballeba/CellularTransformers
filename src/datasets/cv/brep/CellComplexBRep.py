@@ -80,13 +80,11 @@ class CellComplexBRep:
     def __init__(self, vertices: list[VertexBRep], edges: list[EdgeBRep], faces: list[FaceBRep],
                  vertex_signals: dict[VertexBRep, Float[torch.Tensor, "1 num_features_vertices"]],
                  edge_signals: Optional[dict[EdgeBRep, Float[torch.Tensor, "1 num_features_edges"]]],
-                 face_signals: Optional[dict[FaceBRep, Float[torch.Tensor, "1 num_features_faces"]]],
-                 orientations: Optional[dict[int, tuple[Any, Any]]] = None):
+                 face_signals: Optional[dict[FaceBRep, Float[torch.Tensor, "1 num_features_faces"]]]):
         assert edge_signals is None or len(edge_signals) == len(
             edges), "Number of edge signals must match number of edges"
         assert face_signals is None or len(face_signals) == len(
             faces), "Number of face signals must match number of faces"
-        self.orientations = orientations
         self.vertices = sorted(vertices)
         self.edges = sorted(edges)
         self.faces = sorted(faces)
@@ -100,15 +98,11 @@ class CellComplexBRep:
         self.edge_signals_block = None
         self.face_signals_block = None
         self.process_signals(vertex_signals, edge_signals, face_signals)
-        if self.orientations is not None:
-            self.boundary_matrices = {dim: self.get_boundary_matrix(dim)
-                                      for dim in range(1, 3)}
-            self.incidence_matrices = {dim: torch.abs(self.boundary_matrices[dim])
-                                       for dim in range(1, 3)}
-        else:
-            self.boundary_matrices = None
-            self.incidence_matrices = {dim: self.get_incidence_matrix(dim)
-                                       for dim in range(1, 3)}
+        self.orientations = self.get_orientations()
+        self.boundary_matrices = {dim: self.get_boundary_matrix(dim)
+                                  for dim in range(1, 3)}
+        self.incidence_matrices = {dim: self.get_incidence_matrix(dim)
+                                   for dim in range(1, 3)}
 
     def __repr__(self):
         return f"Cell complex with {len(self.vertices)} vertices, {len(self.edges)} edges and {len(self.faces)} faces"
@@ -139,7 +133,7 @@ class CellComplexBRep:
             for orientation in self.orientations[0]:
                 edge, vertex = orientation
                 i, j = self.vertex_to_index[vertex], self.edge_to_index[edge]
-                mat[i, j] = (-1)**(self.orientations[0][orientation])
+                mat[i, j] = self.orientations[0][orientation]
         else:
             mat = torch.zeros((len(self.edges), len(self.faces)))
             for orientation in self.orientations[1]:
@@ -163,6 +157,39 @@ class CellComplexBRep:
                 for edge in face.edges:
                     mat[self.edge_to_index[edge], self.face_to_index[face]] = 1
         return mat
+
+    def get_orientations(self):
+        orientations = [dict(), dict()]
+        # First, we get the orientations for vertex_edges
+        for edge in self.edges:
+            orientations[0][(edge, edge.vertex1)] = 1
+            orientations[0][(edge, edge.vertex2)] = -1
+        # Now, we get the orientations for edge_faces
+        for face in self.faces:
+            # Edge case if we have only one or two edges.
+            if len(face.edges) == 1:
+                orientations[1][(face, face.edges[0])] = 1
+            elif len(face.edges) == 2:
+                cycle = [face.edges[0].vertex1, face.edges[0].vertex2]
+                orientations[1][(face, face.edges[0])] = 1
+                if face.edges[1].vertex1 == cycle[0]:
+                    orientations[1][(face, face.edges[1])] = -1
+                else:
+                    orientations[1][(face, face.edges[1])] = 1
+            else:
+                # length > 3, no self-loops
+                cycle = [face.edges[0].vertex1, face.edges[0].vertex2]
+                for i in range(1, len(face.edges)):
+                    if face.edges[i].vertex1 == cycle[-1]:
+                        cycle.append(face.edges[i].vertex2)
+                    else:
+                        cycle.append(face.edges[i].vertex1)
+                for i, edge in enumerate(face.edges):
+                    if edge.vertex1 == cycle[i]:
+                        orientations[1][(face, edge)] = 1
+                    else:
+                        orientations[1][(face, edge)] = -1
+        return orientations
 
 
 def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> CellComplexBRep:
