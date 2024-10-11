@@ -56,6 +56,14 @@ class Fusion360Segmentation(BaseDataset):
     def length_file(self) -> str:
         return os.path.join(self.processed_save_dir, "length.pt")
 
+    @property
+    def raw_mesh_path(self) -> str:
+        return os.path.join(self.raw_save_dir_unzipped, "meshes")
+
+    @property
+    def raw_brep_step_path(self) -> str:
+        return os.path.join(self.raw_save_dir_unzipped, "breps", "step")
+
     def __len__(self):
         if self.length is None:
             self.length = int(torch.load(self.length_file))
@@ -104,7 +112,7 @@ class Fusion360Segmentation(BaseDataset):
 
     @property
     def raw_save_dir_unzipped(self) -> str:
-        return os.path.join(self.raw_save_dir, "s2.0.1")
+        return os.path.join(self.raw_save_dir, "s2.0.1", "s2.0.1")
 
     def download_and_extract_raw_datasets(self):
         file_url = 'https://fusion-360-gallery-dataset.s3.us-west-2.amazonaws.com/segmentation/s2.0.1/s2.0.1.zip'
