@@ -163,7 +163,8 @@ class CellComplexBRep:
         # First, we get the orientations for vertex_edges
         for edge in self.edges:
             orientations[0][(edge, edge.vertex1)] = 1
-            orientations[0][(edge, edge.vertex2)] = -1
+            if edge.vertex1 != edge.vertex2:
+                orientations[0][(edge, edge.vertex2)] = -1
         # Now, we get the orientations for edge_faces
         for face in self.faces:
             # Edge case if we have only one or two edges.
