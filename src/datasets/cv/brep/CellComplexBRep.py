@@ -159,6 +159,7 @@ class CellComplexBRep:
         return mat
 
     def get_orientations(self):
+        # todo does not work
         orientations = [dict(), dict()]
         # First, we get the orientations for vertex_edges
         for edge in self.edges:
@@ -167,29 +168,17 @@ class CellComplexBRep:
                 orientations[0][(edge, edge.vertex2)] = -1
         # Now, we get the orientations for edge_faces
         for face in self.faces:
-            # Edge case if we have only one or two edges.
-            if len(face.edges) == 1:
-                orientations[1][(face, face.edges[0])] = 1
-            elif len(face.edges) == 2:
-                cycle = [face.edges[0].vertex1, face.edges[0].vertex2]
-                orientations[1][(face, face.edges[0])] = 1
-                if face.edges[1].vertex1 == cycle[0]:
-                    orientations[1][(face, face.edges[1])] = -1
+            cycle = [face.edges[0].vertex1, face.edges[0].vertex2]
+            for i in range(1, len(face.edges)):
+                if face.edges[i].vertex1 == cycle[-1]:
+                    cycle.append(face.edges[i].vertex2)
                 else:
-                    orientations[1][(face, face.edges[1])] = 1
-            else:
-                # length > 3, no self-loops
-                cycle = [face.edges[0].vertex1, face.edges[0].vertex2]
-                for i in range(1, len(face.edges)):
-                    if face.edges[i].vertex1 == cycle[-1]:
-                        cycle.append(face.edges[i].vertex2)
-                    else:
-                        cycle.append(face.edges[i].vertex1)
-                for i, edge in enumerate(face.edges):
-                    if edge.vertex1 == cycle[i]:
-                        orientations[1][(face, edge)] = 1
-                    else:
-                        orientations[1][(face, edge)] = -1
+                    cycle.append(face.edges[i].vertex1)
+            for i, edge in enumerate(face.edges):
+                if edge.vertex1 == cycle[i]:
+                    orientations[1][(face, edge)] = 1
+                else:
+                    orientations[1][(face, edge)] = -1
         return orientations
 
 
