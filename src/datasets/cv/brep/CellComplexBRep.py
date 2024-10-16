@@ -229,27 +229,30 @@ def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> C
     boundary_coefficients = (dict(), dict())
     # Incidences for dim 1 -> dim 0
     for edge, edge_brep in edges_brep_and_topo.items():
+        if edge_brep.vertex1 == edge_brep.vertex2:
+            # Loop edge
+            boundary_coefficients[0][(edge_brep, edge_brep.vertex1)] = 0
+            continue
         vertex_explorer = TopExp_Explorer(edge, TopAbs_VERTEX)
         different_vertices = set()
         while vertex_explorer.More():
             vertex = topods_Vertex(vertex_explorer.Current())
-            # Get the orientation of the vertex relative to the edge
-            orientation = vertex_explorer.Current().Orientation()
             # Look for the correct vertex
+            found = False
             for v, vid in cells[0].items():
                 if v.IsSame(vertex):
-                    different_vertices.add(vid)
-                    if orientation == TopAbs_FORWARD:
+                    if edge_brep.vertex1 == vertex_index_to_brep[vid]:
                         boundary_coefficients[0][(edge_brep, vertex_index_to_brep[vid])] = 1
-                    elif orientation == TopAbs_REVERSED:
+                    elif edge_brep.vertex2 == vertex_index_to_brep[vid]:
                         boundary_coefficients[0][(edge_brep, vertex_index_to_brep[vid])] = -1
                     else:
-                        raise ValueError("Invalid orientation")
+                        raise ValueError("Invalid vertex")
+                    found = True
                     break
+                    # Same vertex
+            if not found:
+                raise ValueError("Vertex not found")
             vertex_explorer.Next()
-        if len(different_vertices) != 2:
-            # Only one vertex, the coefficient is zero
-            boundary_coefficients[0][(edge_brep, vertex_index_to_brep[list(different_vertices)[0]])] = 0
     # Incidences for dim 2 -> dim 1
     for face, face_brep in faces_brep_and_topo.items():
         # The first step is to build the fundamental polygon of the face. For this, we will store the edges in the wire
@@ -259,18 +262,20 @@ def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> C
         wire_explorer = TopExp_Explorer(face, TopAbs_EDGE)
         while wire_explorer.More():
             # Find the correct edge and add it to the all_edges_id and wire
+            found = False
             for e, (eid, i, j) in cells[1].items():
                 if e.IsSame(wire_explorer.Current()):
                     all_edges_ids.add(eid)
                     wire.append((eid, wire_explorer.Current().Orientation()))
+                    found = True
                     break
+            if not found:
+                raise ValueError("Edge not found")
             wire_explorer.Next()
         # Now we process properly the wire
         for eid in all_edges_ids:
             # First, we collapse the wire removing all the tuples that do not contain eid
             collapsed_wire = [t for t in wire if t[0] == eid]
-            print(f"Collapsed wire for eid {eid} and fid {face_brep.id}:")
-            print(collapsed_wire)
             # Now, we simply sum the orientations
             orientation = 0
             for _, o in collapsed_wire:
