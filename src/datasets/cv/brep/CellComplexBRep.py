@@ -5,10 +5,10 @@ import torch
 from OCC.Core.TopAbs import (
     TopAbs_FACE,
     TopAbs_EDGE,
-    TopAbs_VERTEX, TopAbs_FORWARD, TopAbs_REVERSED,
+    TopAbs_VERTEX, TopAbs_FORWARD, TopAbs_REVERSED
 )
 from OCC.Core.TopExp import TopExp_Explorer
-from OCC.Core.TopoDS import topods
+from OCC.Core.TopoDS import topods, topods_Vertex
 from OCC.Extend import TopologyUtils
 from jaxtyping import Float
 
@@ -31,7 +31,7 @@ class VertexBRep:
         return self.id < other.id
 
     def __repr__(self):
-        return f"Vertex with id: {self.id}"
+        return f"{self.id}"
 
     def __hash__(self):
         return hash(f'vertexBrep' + str(self.id))
@@ -55,7 +55,7 @@ class EdgeBRep:
         return self.id < other.id
 
     def __repr__(self):
-        return f"Edge with id: {self.id} and vertices: {self.vertex1}, {self.vertex2}"
+        return f"({self.vertex1}, {self.vertex2})"
 
     def __hash__(self):
         return hash(f'edgeBrep' + str(self.id) + str(self.vertex1.id) + str(self.vertex2.id))
@@ -80,14 +80,16 @@ class FaceBRep:
         return hash(f'faceBrep' + str(self.id) + ''.join([str(edge.id) for edge in self.edges]))
 
     def __repr__(self):
-        return f"Face with id: {self.id} and edges: {self.edges}"
+        return f"{self.edges}"
 
 
 class CellComplexBRep:
     def __init__(self, vertices: list[VertexBRep], edges: list[EdgeBRep], faces: list[FaceBRep],
                  vertex_signals: dict[VertexBRep, Float[torch.Tensor, "1 num_features_vertices"]],
                  edge_signals: Optional[dict[EdgeBRep, Float[torch.Tensor, "1 num_features_edges"]]],
-                 face_signals: Optional[dict[FaceBRep, Float[torch.Tensor, "1 num_features_faces"]]]):
+                 face_signals: Optional[dict[FaceBRep, Float[torch.Tensor, "1 num_features_faces"]]],
+                 boundary_coefficients: tuple[dict[tuple[FaceBRep, EdgeBRep], int],
+                 dict[tuple[EdgeBRep, VertexBRep], int]]):
         assert edge_signals is None or len(edge_signals) == len(
             edges), "Number of edge signals must match number of edges"
         assert face_signals is None or len(face_signals) == len(
@@ -105,7 +107,7 @@ class CellComplexBRep:
         self.edge_signals_block = None
         self.face_signals_block = None
         self.process_signals(vertex_signals, edge_signals, face_signals)
-        self.orientations = self.get_orientations()
+        self.boundary_coefficients = boundary_coefficients
         self.boundary_matrices = {dim: self.get_boundary_matrix(dim)
                                   for dim in range(1, 3)}
         self.incidence_matrices = {dim: self.get_incidence_matrix(dim)
@@ -137,16 +139,16 @@ class CellComplexBRep:
         assert self.dim >= dim, "The cell complex has a dimension lower than the requested boundary matrix dimension."
         if dim == 1:
             mat = torch.zeros((len(self.vertices), len(self.edges)))
-            for orientation in self.orientations[0]:
+            for orientation in self.boundary_coefficients[0]:
                 edge, vertex = orientation
                 i, j = self.vertex_to_index[vertex], self.edge_to_index[edge]
-                mat[i, j] = self.orientations[0][orientation]
+                mat[i, j] = self.boundary_coefficients[0][orientation]
         else:
             mat = torch.zeros((len(self.edges), len(self.faces)))
-            for orientation in self.orientations[1]:
+            for orientation in self.boundary_coefficients[1]:
                 face, edge = orientation
                 i, j = self.edge_to_index[edge], self.face_to_index[face]
-                mat[i, j] = self.orientations[1][orientation]
+                mat[i, j] = self.boundary_coefficients[1][orientation]
         return mat
 
     def get_incidence_matrix(self, dim: int) -> torch.Tensor:
@@ -165,36 +167,12 @@ class CellComplexBRep:
                     mat[self.edge_to_index[edge], self.face_to_index[face]] = 1
         return mat
 
-    def get_orientations(self):
-        # todo does not work
-        orientations = [dict(), dict()]
-        # First, we get the orientations for vertex_edges
-        for edge in self.edges:
-            orientations[0][(edge, edge.vertex1)] = 1
-            if edge.vertex1 != edge.vertex2:
-                orientations[0][(edge, edge.vertex2)] = -1
-        # Now, we get the orientations for edge_faces
-        for face in self.faces:
-            cycle = [face.edges[0].vertex1, face.edges[0].vertex2]
-            for i in range(1, len(face.edges)):
-                if face.edges[i].vertex1 == cycle[-1]:
-                    cycle.append(face.edges[i].vertex2)
-                else:
-                    cycle.append(face.edges[i].vertex1)
-            for i, edge in enumerate(face.edges):
-                if edge.vertex1 == cycle[i]:
-                    orientations[1][(face, edge)] = 1
-                else:
-                    orientations[1][(face, edge)] = -1
-        return orientations
-
 
 def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> CellComplexBRep:
     body = processed_extractor.body
     top_exp = TopologyUtils.TopologyExplorer(body, ignore_orientation=True)
     # Let's create a combinatorial complex with this:
     cells = [dict()]
-    orientations_indices = [dict(), dict()]
     # First, we add vertices
     for i, vertex in enumerate(top_exp.vertices()):
         cells[0][vertex] = i
@@ -207,7 +185,6 @@ def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> C
         for vertex in vertices:
             for v in top_exp.vertices():
                 if v.IsSame(vertex):
-                    orientations_indices[0][(e, cells[0][v])] = v.Orientation()
                     vertices_indices.append(cells[0][v])
                     found = True
                     break
@@ -228,7 +205,6 @@ def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> C
         for edge in edges:
             for e in top_exp.edges():
                 if e.IsSame(edge):
-                    orientations_indices[1][(f, cells[1][e][0])] = e.Orientation()
                     edge_indices.append(cells[1][e][0])
                     found = True
                     break
@@ -249,6 +225,63 @@ def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> C
     faces_brep_and_topo = {f: FaceBRep(fid, [edge_index_to_brep[e] for e in edge_indices]) for f, (fid, edge_indices) in
                            cells[2].items()}
     faces = [faces_brep_and_topo[f] for f in cells[2]]
+    # Get the boundary coefficients
+    boundary_coefficients = (dict(), dict())
+    # Incidences for dim 1 -> dim 0
+    for edge, edge_brep in edges_brep_and_topo.items():
+        vertex_explorer = TopExp_Explorer(edge, TopAbs_VERTEX)
+        different_vertices = set()
+        while vertex_explorer.More():
+            vertex = topods_Vertex(vertex_explorer.Current())
+            # Get the orientation of the vertex relative to the edge
+            orientation = vertex_explorer.Current().Orientation()
+            # Look for the correct vertex
+            for v, vid in cells[0].items():
+                if v.IsSame(vertex):
+                    different_vertices.add(vid)
+                    if orientation == TopAbs_FORWARD:
+                        boundary_coefficients[0][(edge_brep, vertex_index_to_brep[vid])] = 1
+                    elif orientation == TopAbs_REVERSED:
+                        boundary_coefficients[0][(edge_brep, vertex_index_to_brep[vid])] = -1
+                    else:
+                        raise ValueError("Invalid orientation")
+                    break
+            vertex_explorer.Next()
+        if len(different_vertices) != 2:
+            # Only one vertex, the coefficient is zero
+            boundary_coefficients[0][(edge_brep, vertex_index_to_brep[list(different_vertices)[0]])] = 0
+    # Incidences for dim 2 -> dim 1
+    for face, face_brep in faces_brep_and_topo.items():
+        # The first step is to build the fundamental polygon of the face. For this, we will store the edges in the wire
+        # order as a tuple with the edge index and the orientation of the edge relative to the face.
+        all_edges_ids = set()
+        wire = []
+        wire_explorer = TopExp_Explorer(face, TopAbs_EDGE)
+        while wire_explorer.More():
+            # Find the correct edge and add it to the all_edges_id and wire
+            for e, (eid, i, j) in cells[1].items():
+                if e.IsSame(wire_explorer.Current()):
+                    all_edges_ids.add(eid)
+                    wire.append((eid, wire_explorer.Current().Orientation()))
+                    break
+            wire_explorer.Next()
+        # Now we process properly the wire
+        for eid in all_edges_ids:
+            # First, we collapse the wire removing all the tuples that do not contain eid
+            collapsed_wire = [t for t in wire if t[0] == eid]
+            print(f"Collapsed wire for eid {eid} and fid {face_brep.id}:")
+            print(collapsed_wire)
+            # Now, we simply sum the orientations
+            orientation = 0
+            for _, o in collapsed_wire:
+                if o == TopAbs_FORWARD:
+                    orientation += 1
+                elif o == TopAbs_REVERSED:
+                    orientation -= 1
+                else:
+                    raise ValueError("Invalid orientation")
+            # Now we add the boundary coefficient
+            boundary_coefficients[1][(face_brep, edge_index_to_brep[eid])] = orientation
     # Get the signals
     # Vertex signals
     vertex_signals = dict()
@@ -283,117 +316,6 @@ def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> C
     brep_cell_complex = CellComplexBRep(vertices=vertices, edges=edges, faces=faces,
                                         vertex_signals=vertex_signals,
                                         edge_signals=edge_signals,
-                                        face_signals=face_signals)
-    return brep_cell_complex
-
-
-def generate_enumerated_cell_complex_full(processed_extractor: BRepNetExtractor) -> CellComplexBRep:
-    shape = processed_extractor.body
-    # Initialize indices
-    face_indices = {}
-    edge_indices = {}
-    vertex_indices = {}
-    # Initialize counters
-    face_counter = 1
-    edge_counter = 1
-    vertex_counter = 1
-    # Collect all vertices to assign indices
-    vertex_explorer = TopExp_Explorer(shape, TopAbs_VERTEX)
-    while vertex_explorer.More():
-        vertex = topods.Vertex(vertex_explorer.Current())
-        vertex_indices[vertex] = vertex_counter
-        vertex_counter += 1
-        vertex_explorer.Next()
-    # Collect all edges to assign indices
-    edge_explorer = TopExp_Explorer(shape, TopAbs_EDGE)
-    while edge_explorer.More():
-        edge = topods.Edge(edge_explorer.Current())
-        edge_indices[edge] = edge_counter
-        edge_counter += 1
-        edge_explorer.Next()
-    # Collect all faces to assign indices
-    face_explorer = TopExp_Explorer(shape, TopAbs_FACE)
-    while face_explorer.More():
-        face = topods.Face(face_explorer.Current())
-        face_indices[face] = face_counter
-        face_counter += 1
-        face_explorer.Next()
-    # Now, let's create the cell representation for the brep creation
-    cells = [dict(), dict(), dict()]
-    orientations = [dict(), dict()]
-    # Vertices
-    for vertex, index in vertex_indices.items():
-        cells[0][vertex] = VertexBRep(index)
-    # Edges
-    for edge, index in edge_indices.items():
-        # Collect all vertices of the edge and their orientations
-        vertex_explorer = TopExp_Explorer(edge, TopAbs_VERTEX)
-        connected_vertices = []
-        orientations_to_add = []
-        while vertex_explorer.More():
-            vertex = topods.Vertex(vertex_explorer.Current())
-            connected_vertices.append(vertex)
-            orientation = vertex_explorer.Current().Orientation()
-            if orientation == TopAbs_FORWARD:
-                sign = 1
-            elif orientation == TopAbs_REVERSED:
-                sign = -1
-            else:
-                raise ValueError("Invalid orientation")
-            orientations_to_add.append((vertex, sign))
-            vertex_explorer.Next()
-        cells[1][edge] = EdgeBRep(index, cells[0][connected_vertices[0]],
-                                  cells[0][connected_vertices[1]])
-        for vertex, sign in orientations_to_add:
-            orientations[0][(cells[1][edge], cells[0][vertex])] = sign
-    # Faces
-    for face, index in face_indices.items():
-        # Collect all edges of the face and their orientations
-        wire_explorer = TopExp_Explorer(face, TopAbs_EDGE)
-        connected_edges = []
-        orientations_to_add = []
-        while wire_explorer.More():
-            edge = topods.Edge(wire_explorer.Current())
-            connected_edges.append(edge)
-            orientation = wire_explorer.Current().Orientation()
-            if orientation == TopAbs_FORWARD:
-                sign = -1
-            elif orientation == TopAbs_REVERSED:
-                sign = 1
-            else:
-                raise ValueError("Invalid orientation")
-            orientations_to_add.append((edge, sign))
-            wire_explorer.Next()
-        cells[2][face] = FaceBRep(index, [cells[1][edge] for edge in connected_edges])
-        for edge, sign in orientations_to_add:
-            orientations[1][(cells[2][face], cells[1][edge])] = sign
-    # Now, we obtain the signals
-    # Get the signals
-    vertex_signals = dict()
-    edge_signals = dict()
-    face_signals = dict()
-    for vertex in vertex_indices:
-        for vertex_f in processed_extractor.vertex_features:
-            if vertex.IsSame(vertex_f):
-                vertex_signals[cells[0][vertex]] = torch.from_numpy(processed_extractor.vertex_features[vertex_f])
-                break
-    for edge in edge_indices:
-        for edge_f in processed_extractor.edge_features:
-            if edge.IsSame(edge_f):
-                edge_signals[cells[1][edge]] = torch.from_numpy(processed_extractor.edge_features[edge_f])
-                break
-    for face in face_indices:
-        for face_f in processed_extractor.face_features:
-            if face.IsSame(face_f):
-                face_signals[cells[2][face]] = torch.from_numpy(processed_extractor.face_features[face_f])
-                break
-    # Create the cell complex
-    vertices = list(cells[0].values())
-    edges = list(cells[1].values())
-    faces = list(cells[2].values())
-    brep_cell_complex = CellComplexBRep(vertices=vertices, edges=edges, faces=faces,
-                                        vertex_signals=vertex_signals,
-                                        edge_signals=edge_signals,
                                         face_signals=face_signals,
-                                        orientations=orientations)
+                                        boundary_coefficients=boundary_coefficients)
     return brep_cell_complex
