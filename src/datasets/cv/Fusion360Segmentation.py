@@ -187,7 +187,6 @@ class Fusion360Segmentation(BaseDataset):
 
     def process_single_mesh(self, args: tuple[int, str]) -> None:
         i, stp_mesh_path = args
-        mesh_name = stp_mesh_path.split(".")[0]
         step_file = os.path.join(self.raw_brep_step_path, stp_mesh_path)
         assert os.path.exists(step_file), f"Steps file not found: {step_file}"
         # Now we compute features
