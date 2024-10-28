@@ -8,11 +8,12 @@ from MathUtils import (
     normalize_laplacian,
     eigenvectors_smallest_k_eigenvalues,
 )
+from datasets.cv.brep.CellComplexBRep import CellComplexBRep
 from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 
 
 def _hodge_laplacian_positional_encoding_precomputed(
-    t_complex: SimplicialComplex | CellComplex,
+    t_complex: SimplicialComplex | CellComplex | CellComplexBRep,
     dim_positional_encodings: int,
     length_pos_enc: int,
     padding=False,
@@ -33,7 +34,7 @@ def _hodge_laplacian_positional_encoding_precomputed(
 class HodgeLaplacianEigenvectorsPE(BasePositionalEncodings):
     def generate_positional_encodings(
         self,
-        t_complex: CellComplex | SimplicialComplex,
+        t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
         length_positional_encodings: int,
     ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
         pe = dict()

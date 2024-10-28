@@ -112,6 +112,7 @@ class CellComplexBRep:
                                   for dim in range(1, 3)}
         self.incidence_matrices = {dim: self.get_incidence_matrix(dim)
                                    for dim in range(1, 3)}
+        self.shape = (len(self.vertices), len(self.edges), len(self.faces))
 
     def __repr__(self):
         return f"Cell complex with {len(self.vertices)} vertices, {len(self.edges)} edges and {len(self.faces)} faces"

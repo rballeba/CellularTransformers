@@ -4,12 +4,14 @@ import torch
 from jaxtyping import Float
 from toponetx import SimplicialComplex, CellComplex
 
+from datasets.cv.brep.CellComplexBRep import CellComplexBRep
+
 
 class BasePositionalEncodings(ABC):
     @abstractmethod
     def generate_positional_encodings(
         self,
-        t_complex: CellComplex | SimplicialComplex,
+        t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
         length_positional_encodings: int,
     ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
         """

@@ -10,6 +10,7 @@ from toponetx.classes import CellComplex
 from toponetx.classes import SimplicialComplex
 
 from CellComplexCombinatorics import cc_incidence_matrix
+from datasets.cv.brep.CellComplexBRep import CellComplexBRep
 from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 from positional_encodings.SignalProcessing import pad_atoms_if_needed
 
@@ -309,13 +310,15 @@ def get_topological_slepians(
 
 
 def topological_slepians_positional_encoding(
-    t_complex: CellComplex | SimplicialComplex,
+    t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
     dim_positional_encodings: int,
     length_pos_enc: int,
     padding=True,
 ):
     if isinstance(t_complex, SimplicialComplex):
         raise NotImplementedError("SimplicialComplex not supported yet.")
+    elif isinstance(t_complex, CellComplexBRep):
+        raise NotImplementedError("CellComplexBRep not supported yet.")
     slepians = get_topological_slepians(t_complex, dim_positional_encodings)
     return pad_atoms_if_needed(slepians, length_pos_enc, padding)
 
@@ -323,7 +326,7 @@ def topological_slepians_positional_encoding(
 class TopologicalSlepiansPE(BasePositionalEncodings):
     def generate_positional_encodings(
         self,
-        t_complex: CellComplex | SimplicialComplex,
+        t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
         length_positional_encodings: int,
     ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
         pe = dict()

@@ -8,6 +8,7 @@ from jaxtyping import Float
 from toponetx.classes import SimplicialComplex, CellComplex
 
 from MathUtils import eigenvectors_smallest_k_eigenvalues
+from datasets.cv.brep.CellComplexBRep import CellComplexBRep
 from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 from positional_encodings.RandomWalks import generate_pe_from_transition_matrix
 
@@ -36,7 +37,7 @@ def barycentric_subdivision_positional_encoding(
 
 
 def barycentric_subdivision_random_walk_positional_encoding(
-    t_complex: SimplicialComplex | CellComplex, length_pos_enc: int
+    t_complex: SimplicialComplex | CellComplex | CellComplexBRep, length_pos_enc: int
 ):
     if isinstance(t_complex, CellComplex):
         G, map_cells_graph_vertices = barycentric_subdivision_1_skeleton_cell_complex(
@@ -163,9 +164,11 @@ def get_barycentric_subdivision_graph_laplacian(
 class BarycentricSubdivisionRandomWalkPE(BasePositionalEncodings):
     def generate_positional_encodings(
         self,
-        t_complex: CellComplex | SimplicialComplex,
+        t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
         length_positional_encodings: int,
     ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
+        if isinstance(t_complex, CellComplexBRep):
+            raise NotImplementedError("CellComplexBRep not supported yet.")
         pes = barycentric_subdivision_random_walk_positional_encoding(
             t_complex=t_complex, length_pos_enc=length_positional_encodings
         )
@@ -179,6 +182,8 @@ class BarycentricSubdivisionEigenvectorsPE(BasePositionalEncodings):
         t_complex: CellComplex | SimplicialComplex,
         length_positional_encodings: int,
     ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
+        if isinstance(t_complex, CellComplexBRep):
+            raise NotImplementedError("CellComplexBRep not supported yet.")
         pes = barycentric_subdivision_positional_encoding(
             t_complex=t_complex, length_pos_enc=length_positional_encodings
         )

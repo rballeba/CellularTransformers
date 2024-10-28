@@ -10,6 +10,7 @@ from sklearn.linear_model import (
 from toponetx.classes import CellComplex, SimplicialComplex
 
 from MathUtils import IHT, gram_matrix
+from datasets.cv.brep.CellComplexBRep import CellComplexBRep
 from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 from positional_encodings.SignalProcessing import pad_atoms_if_needed
 from positional_encodings.TopologicalSlepians import (
@@ -294,7 +295,7 @@ def get_hodgelets(
 class HodgeletsPE(BasePositionalEncodings):
     def generate_positional_encodings(
         self,
-        t_complex: CellComplex | SimplicialComplex,
+        t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
         length_positional_encodings: int,
     ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
         pe = dict()
@@ -309,13 +310,15 @@ class HodgeletsPE(BasePositionalEncodings):
 
 
 def hodgelets_positional_encoding(
-    t_complex: CellComplex | SimplicialComplex,
+    t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
     dim_positional_encodings: int,
     length_pos_enc: int,
     padding=True,
 ):
     if isinstance(t_complex, SimplicialComplex):
         raise NotImplementedError("SimplicialComplex not supported yet.")
+    elif isinstance(t_complex, CellComplexBRep):
+        raise NotImplementedError("CellComplexBRep not supported yet.")
     if t_complex.dim == 0 and dim_positional_encodings == 0:
         return np.zeros(shape=(t_complex.shape[0], length_pos_enc))
     hodgelets = get_hodgelets(t_complex, dim_positional_encodings)

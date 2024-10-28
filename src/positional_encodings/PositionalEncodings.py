@@ -4,6 +4,7 @@ import torch
 from jaxtyping import Float
 from toponetx import SimplicialComplex, CellComplex
 
+from datasets.cv.brep import CellComplexBRep
 from positional_encodings.BarycentricSubdivision import (
     BarycentricSubdivisionRandomWalkPE,
     BarycentricSubdivisionEigenvectorsPE,
@@ -26,7 +27,7 @@ class PositionalEncodingsType(Enum):
 
 
 def get_positional_encodings(
-    t_complex: CellComplex | SimplicialComplex,
+    t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
     pe_type: PositionalEncodingsType,
     length_positional_encodings: int,
 ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:

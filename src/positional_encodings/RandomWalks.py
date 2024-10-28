@@ -4,11 +4,14 @@ from jaxtyping import Float
 from toponetx.classes import CellComplex, SimplicialComplex
 
 from CellComplexCombinatorics import lower_adjacency, upper_adjacency
+from datasets.cv.brep.Neighborhoods import lower_adjacency as lower_adjacency_brep
+from datasets.cv.brep.Neighborhoods import upper_adjacency as upper_adjacency_brep
+from datasets.cv.brep.CellComplexBRep import CellComplexBRep
 from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 
 
 def random_walk_positional_encoding(
-    t_complex: CellComplex | SimplicialComplex,
+    t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
     dim_positional_encodings: int,
     length_pos_enc: int,
 ):
@@ -18,9 +21,13 @@ def random_walk_positional_encoding(
     return generate_pe_from_transition_matrix(RW, length_pos_enc)
 
 
-def compute_adjacency_matrices(cell_complex: CellComplex, dim: int):
-    adjacency_lower = lower_adjacency(cell_complex, dim, s=1)
-    adjacency_upper = upper_adjacency(cell_complex, dim, s=1)
+def compute_adjacency_matrices(cell_complex: CellComplex | CellComplexBRep, dim: int):
+    if isinstance(cell_complex, CellComplexBRep):
+        adjacency_lower = lower_adjacency_brep(cell_complex, dim, s=1)
+        adjacency_upper = upper_adjacency_brep(cell_complex, dim, s=1)
+    else:
+        adjacency_lower = lower_adjacency(cell_complex, dim, s=1)
+        adjacency_upper = upper_adjacency(cell_complex, dim, s=1)
     return adjacency_lower, adjacency_upper
 
 
@@ -30,7 +37,7 @@ def compute_lower_and_upper_degrees(adjacency_lower, adjacency_upper):
     return lower_degrees, upper_degrees
 
 
-def compute_rw_cell_complex(cell_complex: CellComplex, dim: int):
+def compute_rw_cell_complex(cell_complex: CellComplex | CellComplexBRep, dim: int):
     adjacency_lower, adjacency_upper = compute_adjacency_matrices(cell_complex, dim)
     lower_degrees, upper_degrees = compute_lower_and_upper_degrees(
         adjacency_lower, adjacency_upper
@@ -77,7 +84,7 @@ def generate_pe_from_transition_matrix(RW, length_pos_enc: int):
 class RandomWalkPE(BasePositionalEncodings):
     def generate_positional_encodings(
         self,
-        t_complex: CellComplex | SimplicialComplex,
+        t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
         length_positional_encodings: int,
     ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
         pe = dict()
