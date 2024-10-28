@@ -248,7 +248,7 @@ class SeparateHodgelet(Hodgelet):
 
 
 def get_hodgelets(
-    c_complex: CellComplex | SimplicialComplex,
+    c_complex: CellComplex | SimplicialComplex | CellComplexBRep,
     dim_to_compute_slepians: int,
     R=3,
     M=4,
@@ -317,8 +317,6 @@ def hodgelets_positional_encoding(
 ):
     if isinstance(t_complex, SimplicialComplex):
         raise NotImplementedError("SimplicialComplex not supported yet.")
-    elif isinstance(t_complex, CellComplexBRep):
-        raise NotImplementedError("CellComplexBRep not supported yet.")
     if t_complex.dim == 0 and dim_positional_encodings == 0:
         return np.zeros(shape=(t_complex.shape[0], length_pos_enc))
     hodgelets = get_hodgelets(t_complex, dim_positional_encodings)
