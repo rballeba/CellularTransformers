@@ -11,14 +11,18 @@ from toponetx.classes import SimplicialComplex
 
 from CellComplexCombinatorics import cc_incidence_matrix
 from datasets.cv.brep.CellComplexBRep import CellComplexBRep
+from datasets.cv.brep.Neighborhoods import get_boundary_matrix as get_boundary_matrix_brep
 from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 from positional_encodings.SignalProcessing import pad_atoms_if_needed
 
 
-def compute_b1b2_boundary_matrices(c_complex: CellComplex | SimplicialComplex):
+def compute_b1b2_boundary_matrices(c_complex: CellComplex | SimplicialComplex | CellComplexBRep):
     if isinstance(c_complex, SimplicialComplex):
         B2 = c_complex.incidence_matrix(rank=2, signed=True).todense()
         B1 = c_complex.incidence_matrix(rank=1, signed=True).todense()
+    elif isinstance(c_complex, CellComplexBRep):
+        B2 = get_boundary_matrix_brep(cell_complex=c_complex, dim=2).todense()
+        B1 = get_boundary_matrix_brep(cell_complex=c_complex, dim=1).todense()
     else:
         B2 = cc_incidence_matrix(c_complex, rank=2, signed=True).todense()
         B1 = cc_incidence_matrix(c_complex, rank=1, signed=True).todense()
@@ -279,7 +283,7 @@ def cluster_on_neigh(
 
 
 def get_topological_slepians(
-    c_complex: CellComplex | SimplicialComplex,
+    c_complex: CellComplex | SimplicialComplex | CellComplexBRep,
     dim_to_compute_slepians: int,
     option="One-shot-diffusion",
     diff_order_sol=1,
@@ -317,8 +321,6 @@ def topological_slepians_positional_encoding(
 ):
     if isinstance(t_complex, SimplicialComplex):
         raise NotImplementedError("SimplicialComplex not supported yet.")
-    elif isinstance(t_complex, CellComplexBRep):
-        raise NotImplementedError("CellComplexBRep not supported yet.")
     slepians = get_topological_slepians(t_complex, dim_positional_encodings)
     return pad_atoms_if_needed(slepians, length_pos_enc, padding)
 

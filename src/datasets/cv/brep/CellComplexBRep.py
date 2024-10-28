@@ -118,12 +118,12 @@ class CellComplexBRep:
         self.create_shape()
 
     def create_shape(self):
-        self.shape = [len(self.vertices)]
+        shape = [len(self.vertices)]
         if len(self.edges) > 0:
-            self.shape.append(len(self.edges))
+            shape.append(len(self.edges))
         if len(self.faces) > 0:
-            self.shape.append(len(self.faces))
-        self.shape = tuple(self.shape)
+            shape.append(len(self.faces))
+        self.shape = tuple(shape)
 
     def __repr__(self):
         return f"Cell complex with {len(self.vertices)} vertices, {len(self.edges)} edges and {len(self.faces)} faces"
