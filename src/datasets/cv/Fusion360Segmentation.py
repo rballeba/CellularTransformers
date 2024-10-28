@@ -1,6 +1,7 @@
 import os
 import zipfile
-from typing import Optional, Any
+from typing import Optional
+import json
 
 import torch
 from jaxtyping import Int
@@ -9,8 +10,13 @@ from torch_geometric.data import download_url
 
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import CellComplexData, SimplicialComplexData
+from datasets.cv.brep.BRepNetExtractor import BRepNetExtractor
+from datasets.cv.brep.CellComplexBRep import generate_enumerated_cell_complex
+from datasets.cv.brep.Neighborhoods import get_all_neighborhood_matrices
 from positional_encodings.PositionalEncodings import PositionalEncodingsType, get_positional_encodings
 from utils import execute_multithread_with_block
+from sklearn.model_selection import train_test_split
+import numpy as np
 
 
 class Fusion360Segmentation(BaseDataset):
@@ -30,6 +36,36 @@ class Fusion360Segmentation(BaseDataset):
             task_modality=TaskModality.SIMPLEX_SEGMENTATION,
             dataset_modality=dataset_modality,
         )
+
+        # Feature schema: It defines which features we want to extract from each example. Currently, we add all possible
+        # features that were extracted in the brepnet paper.
+        self.feature_schema = {
+            "face_features": [
+                "Plane",
+                "Cylinder",
+                "Cone",
+                "SphereFaceFeature",
+                "TorusFaceFeature",
+                "FaceAreaFeature",
+                "RationalNurbsFaceFeature"
+            ],
+            "edge_features": [
+                "Concave edge",
+                "Convex edge",
+                "Smooth",
+                "EdgeLengthFeature",
+                "CircularEdgeFeature",
+                "ClosedEdgeFeature",
+                "EllipticalEdgeFeature",
+                "NonRationalBSplineEdgeFeature",
+                "RationalBSplineEdgeFeature",
+                "StraightEdgeFeature"
+            ],
+            "coedge_features": [
+                "ReversedCoEdgeFeature"
+            ]
+        }
+        # Parameters
         self.force_reload = force_reload
         self.save_dir_root = save_dir_root
         self.length_positional_encodings = length_positional_encodings
@@ -68,6 +104,10 @@ class Fusion360Segmentation(BaseDataset):
     def raw_brep_seg_path(self) -> str:
         return os.path.join(self.raw_save_dir_unzipped, "breps", "seg")
 
+    @property
+    def train_test_official_split_path(self) -> str:
+        return os.path.join(self.raw_save_dir_unzipped, "train_test.json")
+
     def __len__(self):
         if self.length is None:
             self.length = int(torch.load(self.length_file))
@@ -88,7 +128,7 @@ class Fusion360Segmentation(BaseDataset):
     def split_path(self, mode: Optional[str] = None) -> str:
         base_path = os.path.join(self.processed_save_dir, "splits")
         if mode is not None:
-            assert mode in ["train", "valid", "test-dev", "test-challenge"]
+            assert mode in ["train", "val", "test"]
             base_path = os.path.join(base_path, f"{mode}.pt")
         return base_path
 
@@ -135,15 +175,49 @@ class Fusion360Segmentation(BaseDataset):
                 zip_ref.extractall(self.raw_save_dir_unzipped)
             print("Fusion360 segmentation dataset extracted.")
 
-    def process_single_mesh(self, args: Any):
-        # TODO: Change args for multiprocessing
-        pass
+    def process_single_mesh(self, args: tuple[int, str]) -> None:
+        i, stp_mesh_path = args
+        mesh_name = stp_mesh_path.split(".")[0]
+        step_file = os.path.join(self.raw_brep_step_path, stp_mesh_path)
+        assert os.path.exists(step_file), f"Steps file not found: {step_file}"
+        # Now we compute features
+        extractor = BRepNetExtractor(step_file=step_file,
+                                     feature_schema=self.feature_schema)
+        extractor.process()
+        # Now we generate the cell complex
+        cell_complex, face_labels = generate_enumerated_cell_complex(extractor)
+        torch.save((cell_complex, face_labels), self.meshes_path(i))
+        # Generate and save neighborhood matrices
+        neighborhood_matrices = get_all_neighborhood_matrices(cell_complex)
+        torch.save(neighborhood_matrices, self.neighborhood_matrices_path(i))
+
+    def obtain_step_filenames(self) -> list[str]:
+        stp_files = [filepath for filepath in os.listdir(self.raw_brep_step_path) if filepath.endswith(".stp")]
+        return stp_files
+
+    def obtain_length_from_raw_data(self) -> int:
+        stp_files = self.obtain_step_filenames()
+        return len(stp_files)
+
+    def obtain_indices_splits(self, args_list: list[tuple[int, str]]) \
+            -> dict[str, Int[torch.Tensor, "number_of_samples"]]:
+        with open(self.train_test_official_split_path, "r") as f:
+            splits = json.load(f)
+        index_for_mesh = {stp_mesh: i for i, stp_mesh in args_list}
+        train_indices = np.array([index_for_mesh[f"{stp_mesh}.stp"] for stp_mesh in splits["train"]])
+        test_indices = np.array([index_for_mesh[f"{stp_mesh}.stp"] for stp_mesh in splits["test"]])
+        # Now we split the train into 0.8 train and 0.2 validation
+        train_indices, val_indices = train_test_split(train_indices, test_size=0.2, random_state=42)
+        return {
+            "train": torch.from_numpy(train_indices),
+            "test": torch.from_numpy(test_indices),
+            "val": torch.from_numpy(val_indices)
+        }
 
     def generate_and_save_meshes(self, max_workers: int = 8) -> None:
         print("Loading raw Fusion360 segmentation dataset...")
         self.download_and_extract_raw_datasets()
         print("Raw Fusion360 segmentation dataset loaded. Generating cell complex dataset...")
-        """
         os.makedirs(self.processed_save_dir, exist_ok=True)
         # Create folders were the data will be saved.
         os.makedirs(self.meshes_path(), exist_ok=True)  # Create molecules folder.
@@ -151,22 +225,26 @@ class Fusion360Segmentation(BaseDataset):
             self.neighborhood_matrices_path(), exist_ok=True
         )  # Create neighborhood matrices.
         # Save the length of the dataset
-        pass  # TODO
+        len_ds = self.obtain_length_from_raw_data()
+        torch.save(len_ds, self.length_file)
         # Process all the meshes and generate cellular_data complexes from it.
         # Prepare arguments for parallel processing.
         max_workers = min(
             max_workers, os.cpu_count()
         )  # Number of workers used during preprocessing.
         print("Preparing meshes for parallel processing...")
-        args_list = []  # TODO: Prepare list for process single mesh
+        args_list = list(enumerate(self.obtain_step_filenames()))
         print("Processing meshes...")
         execute_multithread_with_block(self.process_single_mesh, args_list, max_workers)
         # Finally, save splits
-        pass  # TODO
+        splits = self.obtain_indices_splits(args_list)
+        torch.save(splits["train"], self.split_path("train"))
+        torch.save(splits["test"], self.split_path("test"))
+        torch.save(splits["val"], self.split_path("val"))
         print("Fusion360 segmentation cell dataset generated.")
-        """
 
     def process_single_positional_encoding(self, i: int) -> None:
+        # TODO: Do properly
         cell_complex = torch.load(self.meshes_path(i))
         positional_encodings = get_positional_encodings(
             t_complex=cell_complex,
@@ -212,7 +290,7 @@ class Fusion360Segmentation(BaseDataset):
 
     @property
     def label_length(self) -> int:
-        pass  # TODO: We need to implement this properly
+        return 1
 
     @property
     def train_indices(self) -> Int[torch.Tensor, "number_of_training_samples"]:

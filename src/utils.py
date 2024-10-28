@@ -91,3 +91,7 @@ def execute_multithread_with_block(function: Callable, args: list[Any], max_work
             executor.shutdown(wait=False)
             print(f"Executor shut down.")
             raise e
+
+
+def dense_tensor_to_scipy_sparse(dense_tensor: torch.Tensor) -> scipy.sparse.spmatrix:
+    return scipy.sparse.csr_matrix(dense_tensor.numpy())
