@@ -90,6 +90,7 @@ class CellComplexBRep:
                  face_signals: Optional[dict[FaceBRep, Float[torch.Tensor, "1 num_features_faces"]]],
                  boundary_coefficients: tuple[dict[tuple[FaceBRep, EdgeBRep], int],
                  dict[tuple[EdgeBRep, VertexBRep], int]]):
+
         assert edge_signals is None or len(edge_signals) == len(
             edges), "Number of edge signals must match number of edges"
         assert face_signals is None or len(face_signals) == len(
@@ -112,7 +113,17 @@ class CellComplexBRep:
                                   for dim in range(1, 3)}
         self.incidence_matrices = {dim: self.get_incidence_matrix(dim)
                                    for dim in range(1, 3)}
-        self.shape = (len(self.vertices), len(self.edges), len(self.faces))
+        # Create the shape
+        self.shape = None
+        self.create_shape()
+
+    def create_shape(self):
+        self.shape = [len(self.vertices)]
+        if len(self.edges) > 0:
+            self.shape.append(len(self.edges))
+        if len(self.faces) > 0:
+            self.shape.append(len(self.faces))
+        self.shape = tuple(self.shape)
 
     def __repr__(self):
         return f"Cell complex with {len(self.vertices)} vertices, {len(self.edges)} edges and {len(self.faces)} faces"
@@ -325,8 +336,6 @@ def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) \
     for face in faces_brep_and_topo:
         found = False
         for f in processed_extractor.face_labels:
-            print(f"Face: {face}")
-            print(f"Proposed face {f}")
             if face.IsEqual(f):
                 face_labels[faces_brep_and_topo[face]] = processed_extractor.face_labels[f]
                 found = True

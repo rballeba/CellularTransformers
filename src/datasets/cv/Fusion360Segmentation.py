@@ -4,19 +4,29 @@ from typing import Optional
 import json
 
 import torch
-from jaxtyping import Int
+from jaxtyping import Int, Float
 from torch_geometric.data import Data
 from torch_geometric.data import download_url
 
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import CellComplexData, SimplicialComplexData
 from datasets.cv.brep.BRepNetExtractor import BRepNetExtractor
-from datasets.cv.brep.CellComplexBRep import generate_enumerated_cell_complex
+from datasets.cv.brep.CellComplexBRep import generate_enumerated_cell_complex, CellComplexBRep
 from datasets.cv.brep.Neighborhoods import get_all_neighborhood_matrices
 from positional_encodings.PositionalEncodings import PositionalEncodingsType, get_positional_encodings
 from utils import execute_multithread_with_block
 from sklearn.model_selection import train_test_split
 import numpy as np
+
+
+def extract_signals(cell_complex: CellComplexBRep) -> dict[int, Float[torch.Tensor, "..."]]:
+    signals = dict()
+    signals[0] = cell_complex.vertex_signals
+    if cell_complex.dim >= 1:
+        signals[1] = cell_complex.edge_signals
+    if cell_complex.dim >= 2:
+        signals[2] = cell_complex.face_signals
+    return signals
 
 
 class Fusion360Segmentation(BaseDataset):
@@ -244,7 +254,7 @@ class Fusion360Segmentation(BaseDataset):
         print("Fusion360 segmentation cell dataset generated.")
 
     def process_single_positional_encoding(self, i: int) -> None:
-        # TODO: Do properly
+        # TODO: Adapt the whole set of positional encodings to the new format.
         cell_complex = torch.load(self.meshes_path(i))
         positional_encodings = get_positional_encodings(
             t_complex=cell_complex,
@@ -281,7 +291,19 @@ class Fusion360Segmentation(BaseDataset):
         )
 
     def to_cell_complex(self, index) -> CellComplexData:
-        pass  # TODO We need to implement this properly
+        cell_complex, face_labels = torch.load(self.meshes_path(index))
+        neighborhood_matrices = torch.load(self.neighborhood_matrices_path(index))
+        pe = torch.load(self.positional_encodings_path(index))
+        signals = extract_signals(cell_complex)
+        # Set data
+        other_features = dict()
+        other_features["positional_encodings"] = pe
+        other_features["y"] = face_labels
+        return CellComplexData(
+            signals=signals,
+            neighborhood_matrices=neighborhood_matrices,
+            other_features=other_features,
+        )
 
     def to_simplicial_complex(self, index) -> SimplicialComplexData:
         raise NotImplementedError(

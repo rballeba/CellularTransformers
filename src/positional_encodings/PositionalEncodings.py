@@ -4,7 +4,7 @@ import torch
 from jaxtyping import Float
 from toponetx import SimplicialComplex, CellComplex
 
-from datasets.cv.brep import CellComplexBRep
+from datasets.cv.brep.CellComplexBRep import CellComplexBRep
 from positional_encodings.BarycentricSubdivision import (
     BarycentricSubdivisionRandomWalkPE,
     BarycentricSubdivisionEigenvectorsPE,
