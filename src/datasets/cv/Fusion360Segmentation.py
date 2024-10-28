@@ -64,6 +64,10 @@ class Fusion360Segmentation(BaseDataset):
     def raw_brep_step_path(self) -> str:
         return os.path.join(self.raw_save_dir_unzipped, "breps", "step")
 
+    @property
+    def raw_brep_seg_path(self) -> str:
+        return os.path.join(self.raw_save_dir_unzipped, "breps", "seg")
+
     def __len__(self):
         if self.length is None:
             self.length = int(torch.load(self.length_file))

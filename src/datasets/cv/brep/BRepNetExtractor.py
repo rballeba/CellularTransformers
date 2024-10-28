@@ -3,6 +3,7 @@ Extract feature data from a step file using Open Cascade. Originally from
 https://github.com/AutodeskAILab/BRepNet/blob/master/pipeline/extract_brepnet_data_from_step.py
 """
 import json
+import os
 
 import numpy as np
 import torch
@@ -26,14 +27,15 @@ from occwl.edge import Edge
 # occwl
 from occwl.edge_data_extractor import EdgeDataExtractor, EdgeConvexity
 from occwl.face import Face
+from occwl.io import load_step
 from occwl.uvgrid import uvgrid
 
 # BRepNet
 import datasets.cv.brep.ScaleUtils as scale_utils
 from datasets.cv.brep.CreateOccwlFromOcc import create_occwl
+from datasets.cv.brep.DataUtils import load_labels
 from datasets.cv.brep.EntityMapper import EntityMapper
 from datasets.cv.brep.FaceIndexValidator import FaceIndexValidator
-from datasets.cv.brep.SegmentationFileCrosschecker import SegmentationFileCrosschecker
 
 
 class BRepNetExtractor:
@@ -74,6 +76,8 @@ class BRepNetExtractor:
             return
 
         entity_mapper = EntityMapper(body)
+
+        self.face_labels = self.extract_face_labels_from_seg_file()
 
         self.vertex_features = self.extract_vertex_features_from_body(body, entity_mapper)
         self.face_features = self.extract_face_features_from_body(body, entity_mapper)
@@ -745,7 +749,7 @@ class BRepNetExtractor:
         next = np.zeros(num_coedges, dtype=np.uint32)
         mate = np.zeros(num_coedges, dtype=np.uint32)
 
-        # Create the next, pervious and mate permutations
+        # Create the next, previous and mate permutations
         for loop in oriented_top_exp.wires():
             wire_exp = TopologyUtils.WireExplorer(loop)
             first_coedge_index = None
@@ -854,6 +858,19 @@ class BRepNetExtractor:
                 faces.add(face)
         return True
 
+    def extract_face_labels_from_seg_file(self):
+        # Apparently, face labels are given in the same order as faces given in
+        # TopologyUtils.TopologyExplorer(extractor.body, ignore_orientation=True)
+        top_exp = TopologyUtils.TopologyExplorer(self.body, ignore_orientation=True)
+        # Labels
+        # Get the folder where the step file is located
+        step_folder = '/'.join(self.step_file.split("/")[:-2])
+        mesh_name = self.step_file.split("/")[-1].split(".")[0]
+        seg_path = os.path.join(step_folder, "seg", f'{mesh_name}.seg')
+        face_labels = load_labels(seg_path)
+        return {f: torch.tensor(face_labels[i]).to(torch.int64)
+                for i, f in enumerate(top_exp.faces())}
+
 
 def load_json(pathname):
     with open(pathname, "r") as fp:
@@ -867,31 +884,3 @@ def check_face_indices(step_file, mesh_dir):
     # Check against the given meshes and Fusion labels
     validator = FaceIndexValidator(step_file, mesh_dir)
     return validator.validate()
-
-
-def crosscheck_faces_and_seg_file(file, seg_dir):
-    seg_pathname = None
-    if seg_dir is None:
-        # Look to see if the seg file is in the step dir
-        step_dir = file.parent
-        trial_seg_pathname = step_dir / (file.stem + ".seg")
-        if trial_seg_pathname.exists():
-            seg_pathname = trial_seg_pathname
-    else:
-        # We expect to find the segmentation file in the
-        # seg dir
-        seg_pathname = seg_dir / (file.stem + ".seg")
-        if not seg_pathname.exists():
-            print(f"Warning!! Segmentation file {seg_pathname} is missing")
-            return False
-
-    if seg_pathname is not None:
-        checker = SegmentationFileCrosschecker(file, seg_pathname)
-        data_ok = checker.check_data()
-        if not data_ok:
-            print(f"Warning!! Segmentation file {seg_pathname} and step file {file} have different numbers of faces")
-        return data_ok
-
-    # In the case where we don't know the seg pathname we don't do
-    # any extra checking
-    return True

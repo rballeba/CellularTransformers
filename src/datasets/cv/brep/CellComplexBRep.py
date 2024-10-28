@@ -168,7 +168,8 @@ class CellComplexBRep:
         return mat
 
 
-def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> CellComplexBRep:
+def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) \
+        -> tuple[CellComplexBRep, dict[FaceBRep, int]]:
     body = processed_extractor.body
     top_exp = TopologyUtils.TopologyExplorer(body, ignore_orientation=True)
     # Let's create a combinatorial complex with this:
@@ -318,9 +319,22 @@ def generate_enumerated_cell_complex(processed_extractor: BRepNetExtractor) -> C
                     break
     else:
         face_signals = None
+    # Now get the labels for the faces
+    face_labels = dict()
+    for face in faces_brep_and_topo:
+        found = False
+        for f in processed_extractor.face_labels:
+            print(f"Face: {face}")
+            print(f"Proposed face {f}")
+            if face.IsEqual(f):
+                face_labels[faces_brep_and_topo[face]] = processed_extractor.face_labels[f]
+                found = True
+                break
+        if not found:
+            raise ValueError("Face not found")
     brep_cell_complex = CellComplexBRep(vertices=vertices, edges=edges, faces=faces,
                                         vertex_signals=vertex_signals,
                                         edge_signals=edge_signals,
                                         face_signals=face_signals,
                                         boundary_coefficients=boundary_coefficients)
-    return brep_cell_complex
+    return brep_cell_complex, face_labels
