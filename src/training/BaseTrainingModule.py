@@ -13,12 +13,11 @@ from torchmetrics.classification import BinaryAccuracy
 
 from datasets.BaseDataset import TaskModality
 from datasets.DataTypes import CellComplexData, SimplicialComplexData
-from datasets.molecules.Molhiv import Molhiv
 from models.BaseModel import BaseModel
 from training.Configs import OptimizerConfig, SchedulerConfig
+from training.losses.FocalLoss import binary_focal_loss
 from training.losses.LossType import LossType
 from training.losses.MolhivLosses import binary_cross_entropy_with_logits_molhiv
-from training.losses.FocalLoss import binary_focal_loss
 from training.metrics.MetricType import MetricType
 from training.metrics.OGBMetric import OGBMetric
 from utils import partial_class_initialization
