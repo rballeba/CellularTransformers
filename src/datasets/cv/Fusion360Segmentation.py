@@ -334,7 +334,7 @@ class Fusion360Segmentation(BaseDataset):
     @property
     def test_indices(self) -> Int[torch.Tensor, "number_of_test_samples"]:
         if self._test_indices is None:
-            self._test_indices = torch.load(self.split_path("test-dev"))
+            self._test_indices = torch.load(self.split_path("test"))
         return self._test_indices
 
     @property
@@ -342,5 +342,5 @@ class Fusion360Segmentation(BaseDataset):
             self,
     ) -> Optional[Int[torch.Tensor, "number_of_validation_samples"]]:
         if self._val_indices is None:
-            self._val_indices = torch.load(self.split_path("valid"))
+            self._val_indices = torch.load(self.split_path("val"))
         return self._val_indices
