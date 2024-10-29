@@ -20,7 +20,7 @@ class TaskModality(Enum):
     WHOLE_INPUT_REGRESSION = "regression"
     WHOLE_INPUT_MULTICLASS_CLASSIFICATION = "classification"
     WHOLE_INPUT_BINARY_CLASSIFICATION = "regression"
-    SIMPLEX_SEGMENTATION = "simplex_segmentation"
+    FACE_SEGMENTATION = "simplex_segmentation"
 
 
 class BaseDataset(Dataset, ABC):

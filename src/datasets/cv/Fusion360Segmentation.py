@@ -41,9 +41,10 @@ class Fusion360Segmentation(BaseDataset):
                  length_positional_encodings: int = 8,
                  save_dir_root: str = "./data",
                  positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
-                 force_reload: bool = False):
+                 force_reload: bool = False,
+                 processing_workers: int = 16):
         super().__init__(
-            task_modality=TaskModality.SIMPLEX_SEGMENTATION,
+            task_modality=TaskModality.FACE_SEGMENTATION,
             dataset_modality=dataset_modality,
         )
 
@@ -80,6 +81,7 @@ class Fusion360Segmentation(BaseDataset):
         self.save_dir_root = save_dir_root
         self.length_positional_encodings = length_positional_encodings
         self.positional_encoding_type = positional_encoding_type
+        self.processing_workers = processing_workers
         # Parameters that will be filled while processing the dataset
         (self.length, self._train_indices, self._val_indices, self._test_indices) = (
             None,
@@ -278,7 +280,7 @@ class Fusion360Segmentation(BaseDataset):
 
     def process(self) -> None:
         if not self.meshes_are_generated or self.force_reload:
-            self.generate_and_save_meshes()
+            self.generate_and_save_meshes(max_workers=self.processing_workers)
         # Most important thing is the length of the dataset. If the molecules have been already generated,
         # we can safely load the length
         if not self.positional_encodings_are_generated or self.force_reload:
