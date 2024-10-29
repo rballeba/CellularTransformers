@@ -323,7 +323,7 @@ class Fusion360Segmentation(BaseDataset):
 
     @property
     def label_length(self) -> int:
-        return 1
+        return 8
 
     @property
     def train_indices(self) -> Int[torch.Tensor, "number_of_training_samples"]:
