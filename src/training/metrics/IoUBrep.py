@@ -36,9 +36,9 @@ class IoUBrep(Metric):
 
     def compute(self) -> torch.Tensor:
         if self.iou_type == IoUType.MEAN:
-            mean_iou = torch.tensor(0.0)
+            mean_iou = torch.tensor(0.0, device=self.device)
         elif self.iou_type == IoUType.PER_CLASS:
-            per_class_iou = torch.zeros(self.num_classes)
+            per_class_iou = torch.zeros(self.num_classes, device=self.device)
         else:
             raise ValueError(f"Unsupported IoU type: {self.iou_type}")
         for i in range(self.num_classes):
@@ -46,7 +46,7 @@ class IoUBrep(Metric):
                 iou = self.per_class_intersections[i]/self.per_class_unions[i]
             else:
                 # Should never come here with the full dataset
-                iou = torch.tensor(1.0)
+                iou = torch.tensor(1.0, device=self.device)
             if self.iou_type == IoUType.MEAN:
                 mean_iou += iou
             elif self.iou_type == IoUType.PER_CLASS:

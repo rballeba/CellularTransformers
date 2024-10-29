@@ -181,14 +181,15 @@ class BaseTrainingModule(L.LightningModule):
             if mode == StepMode.TRAIN or mode == StepMode.VALID:
                 self.log_dict(
                     {
-                        f"{mode.value}_accuracy": self.train_metric['accuracy'],
-                        f"{mode.value}_mean_iou": self.train_metric['mean_iou'],
+                        f"{mode.value}_accuracy": metric['accuracy'],
+                        f"{mode.value}_mean_iou": metric['mean_iou'],
                     },
                     on_step=False,
                     on_epoch=True,
                     prog_bar=True,
                     sync_dist=True,
                 )
+        return loss
 
     def on_test_epoch_end(self):
         # We only perform manual logging for face segmentation on test because per class IoU returns a tensor.
@@ -196,8 +197,8 @@ class BaseTrainingModule(L.LightningModule):
             # Log everything
             self.log_dict(
                 {
-                    "test_accuracy": self.train_metric['accuracy'],
-                    "test_mean_iou": self.train_metric['mean_iou'],
+                    "test_accuracy": self.test_metric['accuracy'],
+                    "test_mean_iou": self.test_metric['mean_iou'],
                 }
             )
             # Now we log each class
