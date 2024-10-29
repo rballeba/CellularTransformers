@@ -109,19 +109,19 @@ class BaseTrainingModule(L.LightningModule):
         # Metrics for the different Module modalities
         if self.task_modality == TaskModality.FACE_SEGMENTATION:
             # Metrics are accuracy and iou, so we need to have a set of metrics
-            self.train_metric = MetricCollection([
-                get_metric(MetricType.MULTICLASS_ACCURACY, model.label_length),
-                IoUBrep(model.label_length, IoUType.MEAN)
-            ])
-            self.val_metric = MetricCollection([
-                get_metric(MetricType.MULTICLASS_ACCURACY, model.label_length),
-                IoUBrep(model.label_length, IoUType.MEAN)
-            ])
-            self.test_metric = MetricCollection([
-                get_metric(MetricType.MULTICLASS_ACCURACY, model.label_length),
-                IoUBrep(model.label_length, IoUType.MEAN),
-                IoUBrep(model.label_length, IoUType.PER_CLASS)
-            ])
+            self.train_metric = MetricCollection({
+                    'accuracy': get_metric(MetricType.MULTICLASS_ACCURACY, model.label_length),
+                    'mean_iou': IoUBrep(model.label_length, IoUType.MEAN)
+                })
+            self.val_metric = MetricCollection({
+                    'accuracy': get_metric(MetricType.MULTICLASS_ACCURACY, model.label_length),
+                    'mean_iou': IoUBrep(model.label_length, IoUType.MEAN)
+                })
+            self.test_metric = MetricCollection({
+                'accuracy': get_metric(MetricType.MULTICLASS_ACCURACY, model.label_length),
+                'mean_iou': IoUBrep(model.label_length, IoUType.MEAN),
+                'per_class_iou': IoUBrep(model.label_length, IoUType.PER_CLASS)
+            })
         else:
             self.train_metric = get_metric(metric_type, model.label_length)
             self.val_metric = get_metric(metric_type, model.label_length)
@@ -181,8 +181,8 @@ class BaseTrainingModule(L.LightningModule):
             if mode == StepMode.TRAIN or mode == StepMode.VALID:
                 self.log_dict(
                     {
-                        f"{mode.value}_accuracy": self.train_metrics[0],
-                        f"{mode.value}_mean_iou": self.train_metrics[1],
+                        f"{mode.value}_accuracy": self.train_metric['accuracy'],
+                        f"{mode.value}_mean_iou": self.train_metric['mean_iou'],
                     },
                     on_step=False,
                     on_epoch=True,
@@ -196,12 +196,12 @@ class BaseTrainingModule(L.LightningModule):
             # Log everything
             self.log_dict(
                 {
-                    "test_accuracy": self.test_metric[0],
-                    "test_mean_iou": self.test_metric[1]
+                    "test_accuracy": self.train_metric['accuracy'],
+                    "test_mean_iou": self.train_metric['mean_iou'],
                 }
             )
             # Now we log each class
-            per_class_iou = self.test_metric[2].compute()
+            per_class_iou = self.test_metric['per_class_iou'].compute()
             for i in range(len(per_class_iou)):
                 self.log(f"test_iou_class_{i}", per_class_iou[i])
             self.test_metric.reset()
