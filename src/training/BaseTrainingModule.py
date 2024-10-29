@@ -110,15 +110,15 @@ class BaseTrainingModule(L.LightningModule):
         if self.task_modality == TaskModality.FACE_SEGMENTATION:
             # Metrics are accuracy and iou, so we need to have a set of metrics
             self.train_metric = MetricCollection([
-                self.get_metric(MetricType.MULTICLASS_ACCURACY, model.label_length),
+                get_metric(MetricType.MULTICLASS_ACCURACY, model.label_length),
                 IoUBrep(model.label_length, IoUType.MEAN)
             ])
             self.val_metric = MetricCollection([
-                self.get_metric(MetricType.MULTICLASS_ACCURACY, model.label_length),
+                get_metric(MetricType.MULTICLASS_ACCURACY, model.label_length),
                 IoUBrep(model.label_length, IoUType.MEAN)
             ])
             self.test_metric = MetricCollection([
-                self.get_metric(MetricType.MULTICLASS_ACCURACY, model.label_length),
+                get_metric(MetricType.MULTICLASS_ACCURACY, model.label_length),
                 IoUBrep(model.label_length, IoUType.MEAN),
                 IoUBrep(model.label_length, IoUType.PER_CLASS)
             ])
