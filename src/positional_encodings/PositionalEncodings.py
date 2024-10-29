@@ -42,9 +42,9 @@ def get_positional_encodings(
             pe_builder = RandomWalkPE()
         case PositionalEncodingsType.HODGELETS:
             pe_builder = HodgeletsPE()
-        case PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS:
-            pe_builder = BarycentricSubdivisionRandomWalkPE()
         case PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_RANDOM_WALKS_GRAPH:
+            pe_builder = BarycentricSubdivisionRandomWalkPE()
+        case PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS:
             pe_builder = BarycentricSubdivisionEigenvectorsPE()
         case _:
             raise ValueError("Non-recognized positional encoding type")

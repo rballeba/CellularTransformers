@@ -11,7 +11,7 @@ from torch_geometric.data import download_url
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import CellComplexData, SimplicialComplexData
 from datasets.cv.brep.BRepNetExtractor import BRepNetExtractor
-from datasets.cv.brep.CellComplexBRep import generate_enumerated_cell_complex, CellComplexBRep
+from datasets.cv.brep.CellComplexBRep import generate_enumerated_cell_complex, CellComplexBRep, FaceBRep
 from datasets.cv.brep.Neighborhoods import get_all_neighborhood_matrices
 from positional_encodings.PositionalEncodings import PositionalEncodingsType, get_positional_encodings
 from utils import execute_multithread_with_block
@@ -19,14 +19,24 @@ from sklearn.model_selection import train_test_split
 import numpy as np
 
 
-def extract_signals(cell_complex: CellComplexBRep) -> dict[int, Float[torch.Tensor, "..."]]:
+def extract_signals(cell_complex: CellComplexBRep) \
+        -> dict[int, Float[torch.Tensor, "..."]]:
     signals = dict()
-    signals[0] = cell_complex.vertex_signals
+    signals[0] = cell_complex.vertex_signals_block
     if cell_complex.dim >= 1:
-        signals[1] = cell_complex.edge_signals
+        signals[1] = cell_complex.edge_signals_block
     if cell_complex.dim >= 2:
-        signals[2] = cell_complex.face_signals
+        signals[2] = cell_complex.face_signals_block
     return signals
+
+
+def process_face_labels_for_cell_representation(cell_complex: CellComplexBRep,
+                                                face_labels: dict[FaceBRep, Float[torch.Tensor, "..."]]) \
+        -> dict[int, int]:
+    face_labels_ordered = [None] * len(face_labels)
+    for face, label in face_labels.items():
+        face_labels_ordered[cell_complex.face_to_index[face]] = label
+    return torch.stack(face_labels_ordered)
 
 
 class Fusion360Segmentation(BaseDataset):
@@ -231,7 +241,7 @@ class Fusion360Segmentation(BaseDataset):
         print("Raw Fusion360 segmentation dataset loaded. Generating cell complex dataset...")
         os.makedirs(self.processed_save_dir, exist_ok=True)
         # Create folders were the data will be saved.
-        os.makedirs(self.meshes_path(), exist_ok=True)  # Create molecules folder.
+        os.makedirs(self.meshes_path(), exist_ok=True)  # Create meshes folder.
         os.makedirs(
             self.neighborhood_matrices_path(), exist_ok=True
         )  # Create neighborhood matrices.
@@ -248,6 +258,7 @@ class Fusion360Segmentation(BaseDataset):
         print("Processing meshes...")
         execute_multithread_with_block(self.process_single_mesh, args_list, max_workers)
         # Finally, save splits
+        os.makedirs(self.split_path(), exist_ok=True)
         splits = self.obtain_indices_splits(args_list)
         torch.save(splits["train"], self.split_path("train"))
         torch.save(splits["test"], self.split_path("test"))
@@ -255,8 +266,7 @@ class Fusion360Segmentation(BaseDataset):
         print("Fusion360 segmentation cell dataset generated.")
 
     def process_single_positional_encoding(self, i: int) -> None:
-        # TODO: Adapt the whole set of positional encodings to the new format.
-        cell_complex = torch.load(self.meshes_path(i))
+        cell_complex, face_labels = torch.load(self.meshes_path(i))
         positional_encodings = get_positional_encodings(
             t_complex=cell_complex,
             pe_type=self.positional_encoding_type,
@@ -271,12 +281,11 @@ class Fusion360Segmentation(BaseDataset):
         max_workers = min(
             max_workers, os.cpu_count()
         )  # Number of workers used during preprocessing.
-        execute_multithread_with_block(self.process_single_positional_encoding, range(len(self)), max_workers)
+        execute_multithread_with_block(self.process_single_positional_encoding, list(range(len(self))), max_workers)
 
     @property
     def features_length(self) -> dict[int, int]:
-        # pass # TODO We need to implement this properly
-        return {0: 3, 1: 3, 2: 3}
+        return {0: 9, 1: 10, 2: 7}
 
     def process(self) -> None:
         if not self.meshes_are_generated or self.force_reload:
@@ -284,7 +293,7 @@ class Fusion360Segmentation(BaseDataset):
         # Most important thing is the length of the dataset. If the molecules have been already generated,
         # we can safely load the length
         if not self.positional_encodings_are_generated or self.force_reload:
-            self.generate_and_save_positional_encodings()
+            self.generate_and_save_positional_encodings(self.processing_workers)
 
     def to_data(self, index) -> Data:
         raise NotImplementedError(
@@ -296,6 +305,7 @@ class Fusion360Segmentation(BaseDataset):
         neighborhood_matrices = torch.load(self.neighborhood_matrices_path(index))
         pe = torch.load(self.positional_encodings_path(index))
         signals = extract_signals(cell_complex)
+        face_labels = process_face_labels_for_cell_representation(cell_complex, face_labels)
         # Set data
         other_features = dict()
         other_features["positional_encodings"] = pe

@@ -17,6 +17,7 @@ class Readout(Enum):
     GLOBAL_MEAN_POOLING = "global_mean_pool"
     GLOBAL_MAX_POOLING = "global_max_pool"
     NO_READOUT = "no_readout"
+    NO_READOUT_FACES = "no_readout_faces"
     SET2SET_POOLING = "set2set_pool"
     GLOBAL_BASIC_COMBINATION_POOLING = "global_basic_combination_pool"
 
@@ -30,6 +31,8 @@ def get_readout_layer(readout_type: Readout, **kwargs):
         case Readout.GLOBAL_MAX_POOLING:
             return GlobalMaxPooling()
         case Readout.NO_READOUT:
+            return NoReadout()
+        case Readout.NO_READOUT_FACES:
             return NoReadout()
         case Readout.ALL_GLOBAL_ADD_POOLING:
             return AllGlobalAddPooling()

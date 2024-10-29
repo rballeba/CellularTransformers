@@ -419,6 +419,10 @@ class CellularTransformer(BaseModel):
         # h_belongings as input.
         if self.readout == Readout.NO_READOUT:
             return self.readout_layer(x=h, x_belongings=h_belongings)
+        if self.readout == Readout.NO_READOUT_FACES:
+            h = self.readout_layer(x=h, x_belongings=h_belongings)
+            out = self.predictor_head(h[2])
+            return out
         if self.readout == Readout.ALL_GLOBAL_ADD_POOLING:
             h = {i: self.predictor_head[str(i)](h[i]) for i in h}
             out = self.readout_layer(x=h, x_belongings=h_belongings)
