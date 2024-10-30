@@ -88,7 +88,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellT
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_R_2_Set2Set --num_processes_per_gpu 1  --gpus 3 4
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_R_2_GlobalAdd --num_processes_per_gpu 1  --gpus 2 5
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_NR_Add_0 --num_processes_per_gpu 1  --gpus 0 1
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_NR_Set2Set --num_processes_per_gpu 1  --gpus 3 4
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_NR_Set2Set --num_processes_per_gpu 1  --gpus 0 1 2 3 4
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_NR_GlobalAdd --num_processes_per_gpu 1  --gpus 2 5
 
 Train cellular transformer on ogb molhiv (from src folder and after generating configurations and dataset)
@@ -161,7 +161,7 @@ pgrep -af "PCQM4Mv2CellTransformer_GPS"
 
 pgrep -f "PCQM4Mv2CellTransformer_GPS" | xargs kill -9
 pgrep -f "MolhivCellTransformer_M_6" | xargs kill -9
-pgrep -f "ZINCCellTransformer_GPS_Max" | xargs kill -9
+pgrep -f "ZINCCellTransformer_GPS_NR_Set2Set" | xargs kill -9
 
 # Folder with data (datasets and results)
 
