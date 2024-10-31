@@ -9,19 +9,19 @@ model_config:
       2: 7 # Face features
     positional_encodings_lengths:
       # Right now, we have fixed sizes
-      0: 8
-      1: 8
-      2: 8
+      0: 12
+      1: 12
+      2: 12
     out_size: 8 # Multiclass segmentation task.
     num_layers: 10
     hidden_size: 64
     num_heads: 4
-    dropout_attention: 0.0
+    dropout_attention: 0.1
     drop_path_probability: 0.0
-    dropout_activations: 0.0
+    dropout_activations: 0.1
     dropout_final_mlp: 0.0
     dropout_input_projections: 0.0
-    num_hidden_layers_last_mlp: 0
+    num_hidden_layers_last_mlp: 1
     use_bias: True
     input_preprocessing_type: "concatenation_positional_encodings"
     layer_tensor_diagrams: '0->0,0->1,1->0,1->1,1->2,2->1,2->2'

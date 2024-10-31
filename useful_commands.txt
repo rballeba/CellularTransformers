@@ -121,7 +121,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCel
 
 # Train Fusion360Segmentation (from src folder and after generating configurations and dataset)
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer --num_processes_per_gpu 1 --gpus 0 1 2 3 4 5
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer --num_processes_per_gpu 1 --gpus 5 6 7
 
 # Test specific experiments
 
@@ -162,6 +162,7 @@ pgrep -af "PCQM4Mv2CellTransformer_GPS"
 pgrep -f "PCQM4Mv2CellTransformer_GPS" | xargs kill -9
 pgrep -f "MolhivCellTransformer_M_6" | xargs kill -9
 pgrep -f "ZINCCellTransformer_GPS_NR_Set2Set" | xargs kill -9
+pgrep -f "Fusion360SegmentationTransformer" | xargs kill -9
 
 # Folder with data (datasets and results)
 
