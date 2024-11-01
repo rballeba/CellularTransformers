@@ -6,8 +6,11 @@ from training.Configs import DatasetConfig
 
 
 def generate_dataset(dataset_config: DatasetConfig) -> None:
-    dataset_config.build_dataset()
+    return dataset_config.build_dataset()
 
+def regenerate_fusion360_val_percentage(dataset_config_example: DatasetConfig, val_percentage: float) -> None:
+    dataset = generate_dataset(dataset_config_example)
+    dataset.regenerate_splits(val_percentage)
 
 def generate_dataset_all_positional_encodings(
     dataset_config_example: DatasetConfig,
@@ -41,12 +44,29 @@ def main():
         help="Generate datasets for all positional encodings",
     )
 
+    parser.add_argument(
+        "--regenerate_fusion360_val_percentage",
+        action="store_true",
+        help="Regenerate the Fusion360 validation percentage"
+    )
+
+    parser.add_argument(
+        "--val_percentage",
+        type=float,
+        help="The validation percentage to use for the Fusion360 dataset"
+    )
+
+
+
     args = parser.parse_args()
 
     dataset_config = load_dataset_config(args.config_path)
 
     if args.all_encodings:
         generate_dataset_all_positional_encodings(dataset_config)
+    elif args.regenerate_fusion360_val_percentage:
+        val_percentage = args.val_percentage
+        regenerate_fusion360_val_percentage(dataset_config, val_percentage)
     else:
         generate_dataset(dataset_config)
 

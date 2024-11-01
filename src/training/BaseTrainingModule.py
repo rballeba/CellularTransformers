@@ -176,6 +176,27 @@ class BaseTrainingModule(L.LightningModule):
                 prog_bar=True,
                 sync_dist=True,
             )
+        else:
+            # We log the accuracy and mean IoU only when it is not testing. In testing, we do it manually.
+            if mode != StepMode.TEST:
+                self.log(
+                    f"{mode.value}_accuracy",
+                    metric['accuracy'],
+                    on_step=False,
+                    on_epoch=True,
+                    batch_size=batch.batch_size,
+                    prog_bar=True,
+                    sync_dist=True,
+                )
+                self.log(
+                    f"{mode.value}_mean_iou",
+                    metric['mean_iou'],
+                    on_step=False,
+                    on_epoch=True,
+                    batch_size=batch.batch_size,
+                    prog_bar=True,
+                    sync_dist=True,
+                )
         return loss
 
     def on_test_epoch_end(self):

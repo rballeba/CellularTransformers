@@ -220,20 +220,29 @@ class Fusion360Segmentation(BaseDataset):
         stp_files = self.obtain_step_filenames()
         return len(stp_files)
 
-    def obtain_indices_splits(self, args_list: list[tuple[int, str]]) \
+    def obtain_indices_splits(self, args_list: list[tuple[int, str]], val_percentage:float=0.2) \
             -> dict[str, Int[torch.Tensor, "number_of_samples"]]:
         with open(self.train_test_official_split_path, "r") as f:
             splits = json.load(f)
         index_for_mesh = {stp_mesh: i for i, stp_mesh in args_list}
         train_indices = np.array([index_for_mesh[f"{stp_mesh}.stp"] for stp_mesh in splits["train"]])
         test_indices = np.array([index_for_mesh[f"{stp_mesh}.stp"] for stp_mesh in splits["test"]])
-        # Now we split the train into 0.8 train and 0.2 validation
-        train_indices, val_indices = train_test_split(train_indices, test_size=0.2, random_state=42)
+        # Now we split the train into 1-val_percentage and val_percentage percentage examples for train and val, respectively.
+        train_indices, val_indices = train_test_split(train_indices, test_size=val_percentage, random_state=42)
         return {
             "train": torch.from_numpy(train_indices),
             "test": torch.from_numpy(test_indices),
             "val": torch.from_numpy(val_indices)
         }
+    
+    def regenerate_splits(self, val_percentage:float) -> None:
+        args_list = list(enumerate(self.obtain_step_filenames()))
+        splits = self.obtain_indices_splits(args_list, val_percentage)
+        torch.save(splits["train"], self.split_path("train"))
+        torch.save(splits["test"], self.split_path("test"))
+        torch.save(splits["val"], self.split_path("val"))
+
+
 
     def generate_and_save_meshes(self, max_workers: int = 8) -> None:
         print("Loading raw Fusion360 segmentation dataset...")

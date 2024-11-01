@@ -14,14 +14,14 @@ model_config:
       2: 12
     out_size: 8 # Multiclass segmentation task.
     num_layers: 12
-    hidden_size: 256
+    hidden_size: 64
     num_heads: 4
-    dropout_attention: 0.1
-    drop_path_probability: 0.05
-    dropout_activations: 0.1
+    dropout_attention: 0.0
+    drop_path_probability: 0.0
+    dropout_activations: 0.0
     dropout_final_mlp: 0.0
     dropout_input_projections: 0.0
-    num_hidden_layers_last_mlp: 3
+    num_hidden_layers_last_mlp: 0
     use_bias: True
     input_preprocessing_type: "concatenation_positional_encodings"
     layer_tensor_diagrams: '0->0,0->1,1->0,1->1,1->2,2->1,2->2'
@@ -43,7 +43,7 @@ dataset_config:
 optimizer_config:
   class_path: torch.optim.AdamW
   init_args:
-    lr: 0.001
+    lr: 0.0002
     weight_decay: 1.0e-5
     eps: 1.0e-8
     betas: [ 0.9, 0.999 ]
@@ -58,11 +58,11 @@ scheduler_config:
 
 # Training configurations
 save_path: '/data-fast/127-data2/rballester/CellularTransformers/results/Fusion360SegmentationTransformer'
-batch_size: 64
+batch_size: 32
 max_epochs: 100
 random_seed: 8
 num_workers_per_dataloader: 8
-gradient_clip: 5.0
+gradient_clip: 0.0
 accumulate_grad_batches: 1 # No gradient accumulation
 number_of_trials: 1
 metric_type: 'segmentation'

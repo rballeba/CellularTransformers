@@ -68,6 +68,8 @@ Generate Fusion360Segmentation dataset
 
 python3 ./DatasetGeneration.py ../configs/datasets/Fusion360Segmentation.yaml --all_encodings
 
+python3 ./DatasetGeneration.py ../configs/datasets/Fusion360Segmentation.yaml --regenerate_fusion360_val_percentage --val_percentage 0.1
+
 ---------------------------------------
 
 Train cellular transformer on PCQM4Mv2 (from src folder and after generating configurations and dataset):
