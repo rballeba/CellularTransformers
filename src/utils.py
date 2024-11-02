@@ -5,10 +5,12 @@ from typing import Any
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import numpy as np
+import pandas as pd
 import scipy
 import torch
 from dgl import sparse as dglsp
 from dgl.sparse import SparseMatrix
+from matplotlib import pyplot as plt
 from tqdm import tqdm
 
 
@@ -95,3 +97,49 @@ def execute_multithread_with_block(function: Callable, args: list[Any], max_work
 
 def dense_tensor_to_scipy_sparse(dense_tensor: torch.Tensor) -> scipy.sparse.spmatrix:
     return scipy.sparse.csr_matrix(dense_tensor.numpy())
+
+
+def visualize_loss_metrics_csv(metrics_csv_file: str, plot_loss: bool = True) -> None:
+    # Load the CSV file
+    data = pd.read_csv(metrics_csv_file)
+
+    # Drop rows where both losses or IoUs are NaN
+    if plot_loss:
+        filtered_data = data.dropna(subset=['train_loss', 'valid_loss'], how='all')
+    else:
+        filtered_data = data.dropna(subset=['train_mean_iou', 'valid_mean_iou'], how='all')
+
+    # Group by epoch and calculate the mean for each metric
+    epoch_metrics = filtered_data.groupby('epoch').mean()
+
+    # Determine the labels and title based on the plot type
+    if plot_loss:
+        train_metric = epoch_metrics['train_loss']
+        valid_metric = epoch_metrics['valid_loss']
+        title = 'Training and Validation Loss per Epoch'
+        ylabel = 'Loss'
+    else:
+        train_metric = epoch_metrics['train_mean_iou']
+        valid_metric = epoch_metrics['valid_mean_iou']
+        title = 'Training and Validation Mean IoU per Epoch'
+        ylabel = 'Mean IoU'
+
+    # Plot based on the selected metric
+    plt.figure(figsize=(10, 6))
+    plt.plot(epoch_metrics.index, train_metric, label='Training', marker='o', color='blue' if plot_loss else 'green')
+    plt.plot(epoch_metrics.index, valid_metric, label='Validation', marker='o', color='orange' if plot_loss else 'red')
+    plt.title(title)
+    plt.xlabel('Epoch')
+    plt.ylabel(ylabel)
+    plt.legend()
+    plt.grid(True)
+
+    # Adding a text box with min and max values
+    min_train, max_train = train_metric.min(), train_metric.max()
+    min_valid, max_valid = valid_metric.min(), valid_metric.max()
+    textstr = (f'Train Min: {min_train:.4f}\nTrain Max: {max_train:.4f}\n'
+               f'Val Min: {min_valid:.4f}\nVal Max: {max_valid:.4f}')
+    plt.gca().text(0.02, 0.95, textstr, transform=plt.gca().transAxes,
+                   fontsize=10, verticalalignment='top', bbox=dict(facecolor='white', alpha=0.5))
+
+    plt.show()

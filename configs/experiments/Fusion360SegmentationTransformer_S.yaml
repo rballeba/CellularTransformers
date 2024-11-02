@@ -3,7 +3,7 @@ model_config:
   class_path: builders.CellularTransformerBuilder.CellularTransformerBuilder
   init_args:
     input_sizes:
-      # These input sizes can be found in the file datasets/molecules/Smiles2Cell.py
+      # These input sizes can be found in the file datasets/cv/brep/Fusion360Segmentation.py
       0: 9 # Vertex features
       1: 10 # Edge features
       2: 7 # Face features
