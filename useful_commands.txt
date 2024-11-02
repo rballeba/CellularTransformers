@@ -21,6 +21,7 @@ python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTrans
 Generate Fusion360Segmentation configs (from src folder):
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer -p HodgeLapEig -m product -m sum -f
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_S.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_S -p HodgeLapEig -p BSPe -p RWBSPe -p HodgeletsPE -m product -m sum -f
 
 Generate Molhiv configs (from src folder):
 
@@ -68,7 +69,7 @@ Generate Fusion360Segmentation dataset
 
 python3 ./DatasetGeneration.py ../configs/datasets/Fusion360Segmentation.yaml --all_encodings
 
-python3 ./DatasetGeneration.py ../configs/datasets/Fusion360Segmentation.yaml --regenerate_fusion360_val_percentage --val_percentage 0.1
+python3 ./DatasetGeneration.py ../configs/datasets/Fusion360Segmentation.yaml --regenerate_fusion360_val_percentage --val_percentage 0.1875 # 15 validation of the total ds
 
 ---------------------------------------
 
@@ -124,6 +125,8 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCel
 # Train Fusion360Segmentation (from src folder and after generating configurations and dataset)
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer --num_processes_per_gpu 1 --gpus 5 6 7
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_S --num_processes_per_gpu 1 --gpus 0 5 6 7
+
 
 # Test specific experiments
 
