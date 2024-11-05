@@ -23,6 +23,7 @@ Generate Fusion360Segmentation configs (from src folder):
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer -p HodgeLapEig -m product -m sum -f
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_S.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_S -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_S_2.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_S_2 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_S_3.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_S_3 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_XS.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_XS -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
 
 Generate Molhiv configs (from src folder):
@@ -129,6 +130,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCel
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer --num_processes_per_gpu 1 --gpus 5 6 7
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_S --num_processes_per_gpu 1 --gpus 0 5 6 7
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_S_2 --num_processes_per_gpu 1 --gpus 0 5 6 7
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_S_3 --num_processes_per_gpu 1 --gpus 0 5 6 7
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_XS --num_processes_per_gpu 1 --gpus 0 5 6 7
 
 # Test specific experiments
