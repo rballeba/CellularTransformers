@@ -99,47 +99,69 @@ def dense_tensor_to_scipy_sparse(dense_tensor: torch.Tensor) -> scipy.sparse.spm
     return scipy.sparse.csr_matrix(dense_tensor.numpy())
 
 
-def visualize_loss_metrics_csv(metrics_csv_file: str, plot_loss: bool = True) -> None:
+import pandas as pd
+import matplotlib.pyplot as plt
+
+
+def visualize_loss_metrics_csv(metrics_csv_file: str, plot_type: str = 'loss') -> None:
+    """
+    Visualize training and validation loss or IoU from a CSV file.
+
+    Parameters:
+    - metrics_csv_file (str): Path to the CSV file containing metrics.
+    - plot_type (str): 'loss' for plotting loss metrics, 'iou' for IoU metrics, or 'both' for both.
+    """
     # Load the CSV file
     data = pd.read_csv(metrics_csv_file)
 
-    # Drop rows where both losses or IoUs are NaN
-    if plot_loss:
-        filtered_data = data.dropna(subset=['train_loss', 'valid_loss'], how='all')
+    # Set up the figure
+    if plot_type == 'both':
+        fig, axs = plt.subplots(1, 2, figsize=(16, 6))
     else:
-        filtered_data = data.dropna(subset=['train_mean_iou', 'valid_mean_iou'], how='all')
+        fig, axs = plt.subplots(1, 1, figsize=(10, 6))
+        axs = [axs]  # make axs a list for consistent indexing
 
-    # Group by epoch and calculate the mean for each metric
-    epoch_metrics = filtered_data.groupby('epoch').mean()
+    # Define the metrics to plot
+    metrics = {
+        'loss': {'train': 'train_loss', 'valid': 'valid_loss', 'title': 'Training and Validation Loss per Epoch',
+                 'ylabel': 'Loss'},
+        'iou': {'train': 'train_mean_iou', 'valid': 'valid_mean_iou',
+                'title': 'Training and Validation Mean IoU per Epoch', 'ylabel': 'Mean IoU'}
+    }
 
-    # Determine the labels and title based on the plot type
-    if plot_loss:
-        train_metric = epoch_metrics['train_loss']
-        valid_metric = epoch_metrics['valid_loss']
-        title = 'Training and Validation Loss per Epoch'
-        ylabel = 'Loss'
-    else:
-        train_metric = epoch_metrics['train_mean_iou']
-        valid_metric = epoch_metrics['valid_mean_iou']
-        title = 'Training and Validation Mean IoU per Epoch'
-        ylabel = 'Mean IoU'
+    # Iterate through metrics based on plot_type
+    for i, metric_key in enumerate(['loss', 'iou'] if plot_type == 'both' else [plot_type]):
+        metric = metrics[metric_key]
 
-    # Plot based on the selected metric
-    plt.figure(figsize=(10, 6))
-    plt.plot(epoch_metrics.index, train_metric, label='Training', marker='o', color='blue' if plot_loss else 'green')
-    plt.plot(epoch_metrics.index, valid_metric, label='Validation', marker='o', color='orange' if plot_loss else 'red')
-    plt.title(title)
-    plt.xlabel('Epoch')
-    plt.ylabel(ylabel)
-    plt.legend()
-    plt.grid(True)
+        # Filter data for valid values in the current metric
+        filtered_data = data.dropna(subset=[metric['train'], metric['valid']], how='all')
 
-    # Adding a text box with min and max values
-    min_train, max_train = train_metric.min(), train_metric.max()
-    min_valid, max_valid = valid_metric.min(), valid_metric.max()
-    textstr = (f'Train Min: {min_train:.4f}\nTrain Max: {max_train:.4f}\n'
-               f'Val Min: {min_valid:.4f}\nVal Max: {max_valid:.4f}')
-    plt.gca().text(0.02, 0.95, textstr, transform=plt.gca().transAxes,
-                   fontsize=10, verticalalignment='top', bbox=dict(facecolor='white', alpha=0.5))
+        # Group by epoch and calculate mean
+        epoch_metrics = filtered_data.groupby('epoch').mean()
 
+        # Extract training and validation data for the current metric
+        train_metric = epoch_metrics[metric['train']]
+        valid_metric = epoch_metrics[metric['valid']]
+
+        # Plot training and validation metrics
+        axs[i].plot(epoch_metrics.index, train_metric, label='Training', marker='o',
+                    color='blue' if metric_key == 'loss' else 'green')
+        axs[i].plot(epoch_metrics.index, valid_metric, label='Validation', marker='o',
+                    color='orange' if metric_key == 'loss' else 'red')
+        axs[i].set_title(metric['title'])
+        axs[i].set_xlabel('Epoch')
+        axs[i].set_ylabel(metric['ylabel'])
+        axs[i].legend()
+        axs[i].grid(True)
+
+        # Adding a text box with min and max values
+        min_train, max_train = train_metric.min(), train_metric.max()
+        min_valid, max_valid = valid_metric.min(), valid_metric.max()
+        textstr = (f'Train Min: {min_train:.4f}\nTrain Max: {max_train:.4f}\n'
+                   f'Val Min: {min_valid:.4f}\nVal Max: {max_valid:.4f}')
+        axs[i].text(0.02, 0.95, textstr, transform=axs[i].transAxes,
+                    fontsize=10, verticalalignment='top', bbox=dict(facecolor='white', alpha=0.5))
+
+    plt.tight_layout()
     plt.show()
+
