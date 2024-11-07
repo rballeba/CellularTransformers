@@ -57,7 +57,7 @@ scheduler_config:
     max_iterations: 100
 
 # Training configurations
-save_path: '/data-fast/127-data2/rballester/CellularTransformers/results/Fusion360SegmentationTransformer_L'
+save_path: '/data-fast/127-data2/rballester/CellularTransformers/results/Fusion360SegmentationTransformer_L_2'
 batch_size: 32
 max_epochs: 100
 random_seed: 8
