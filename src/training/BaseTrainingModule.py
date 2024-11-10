@@ -16,6 +16,7 @@ from datasets.DataTypes import CellComplexData, SimplicialComplexData
 from models.BaseModel import BaseModel
 from training.Configs import OptimizerConfig, SchedulerConfig
 from training.losses.FocalLoss import binary_focal_loss
+from training.losses.Fusion360Losses import weighted_cross_entropy_fusion360
 from training.losses.LossType import LossType
 from training.losses.MolhivLosses import binary_cross_entropy_with_logits_molhiv
 from training.metrics.IoUBrep import IoUBrep, IoUType
@@ -49,6 +50,8 @@ def get_loss(loss_type: LossType) -> Callable:
             return binary_focal_loss
         case LossType.BINARY_FOCAL_LOSS_SMALL_IMPACT:
             return partial(binary_focal_loss, gamma=1.0)
+        case LossType.FUSION_360_WEIGHTED_CROSS_ENTROPY:
+            return weighted_cross_entropy_fusion360
         case _:
             raise ValueError(f"Unsupported loss type: {loss_type}")
 

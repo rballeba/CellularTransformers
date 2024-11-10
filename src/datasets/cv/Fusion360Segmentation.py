@@ -46,6 +46,11 @@ class Fusion360Segmentation(BaseDataset):
     the segmentation subdataset of the Fusion 360 Gallery Dataset, used originally in https://arxiv.org/abs/2104.00706.
     """
 
+    labels_per_class = [266947, 82937, 67554, 12315, 52749, 15478, 27654, 435]
+
+    class_weights = torch.tensor([0.24633588315283558, 0.7928744106972763, 0.9734231133611629, 5.339717823792124,
+                                  1.2466326375855465, 4.2485220958780205, 2.377906451146308, 151.1692528735632])
+
     def __init__(self,
                  dataset_modality: DataModality,
                  length_positional_encodings: int = 8,
