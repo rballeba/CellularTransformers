@@ -30,6 +30,7 @@ python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360Segm
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_L_3.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_3 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_L_4.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_4 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_L_5.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_5 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_L_6.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_6 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
 
 
 Generate Molhiv configs (from src folder):
@@ -100,7 +101,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellT
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_R_2_Set2Set --num_processes_per_gpu 1  --gpus 3 4
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_R_2_GlobalAdd --num_processes_per_gpu 1  --gpus 2 5
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_NR_Add_0 --num_processes_per_gpu 1  --gpus 0 1
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_NR_Set2Set --num_processes_per_gpu 1  --gpus 0 1 2 3 4
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_NR_Set2Set --num_processes_per_gpu 1  --gpus 1 2 3
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_NR_GlobalAdd --num_processes_per_gpu 1  --gpus 2 5
 
 Train cellular transformer on ogb molhiv (from src folder and after generating configurations and dataset)
@@ -143,6 +144,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_3 --num_processes_per_gpu 1 --gpus 0 4 5 6 7
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_4 --num_processes_per_gpu 1 --gpus 0 4 5 6 7
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_5 --num_processes_per_gpu 1 --gpus 0 4 5 6 7
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_6 --num_processes_per_gpu 1 --gpus 0 4 5 6 7
 
 # Test specific experiments
 
