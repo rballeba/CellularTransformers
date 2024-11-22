@@ -9,7 +9,7 @@ from torch.utils.data import DataLoader
 
 from datasets.BaseDataset import BaseDataset
 from datasets.DataTypes import CellComplexData, NeighborhoodMatrixType, NeighborhoodType
-from utils import concat_tensors
+from utils import concat_tensors, dense_tensor_to_scipy_sparse
 
 
 class CellularDataLoader(DataLoader):
@@ -135,7 +135,9 @@ def collate_neighborhood_matrices(
                     )
                     for example in batch
                 ]
-            neighborhood_matrices[key] = torch.block_diag(distance_matrices)
+            dense_block_diag = torch.block_diag(distance_matrices)
+            sparse_block_diag = dense_tensor_to_scipy_sparse(dense_block_diag)
+            neighborhood_matrices[key] = sparse_block_diag
     return neighborhood_matrices
 
 
