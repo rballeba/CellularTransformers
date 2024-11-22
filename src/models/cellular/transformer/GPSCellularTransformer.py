@@ -83,23 +83,31 @@ def _get_batch_mask(x: CellComplexData, interaction: Interaction, improved: bool
     return batch_mask
 
 
-def _get_attention_mask(x: CellComplexData, interaction: Interaction):
-    # Let i, j be the input and output dimensions of the interaction. Five possibilities possibilities:
-    # 1. i = j: The attention mask is given by adjacency if i=j=0, and by coadjacency if i=j>0.
+def _get_attention_mask(x: CellComplexData, interaction: Interaction, mask_type: MaskType):
+    # Let i, j be the input and output dimensions of the interaction. Five possibilities:
+    # 1. i = j: The attention mask is given by adjacency if i=j=0, and by coadjacency if i=j>0 if mask_type is
+    # MaskType.NO_MASK or MaskType.PRODUCT. If mask_type is MaskType.SUM, the attention mask is given by the barycentric
+    # subdivision distance matrix.
     # 2. i = j-1: The attention mask is given by the transpose of the incidence matrix from j to i.
     # 3. i = j+1: The attention mask is given by the incidence matrix from i to j.
     # 4. |i-j| > 1: The attention matrix is the zero matrix.
     if interaction.in_dim == interaction.out_dim:
-        if interaction.in_dim == 0:
+        if mask_type.SUM:
             neighborhood_type = NeighborhoodMatrixType(
-                type=NeighborhoodType.UPPER_ADJACENCY, dimension=0
+                type=NeighborhoodType.BARYCENTRIC_DISTANCE, dimension=interaction.out_dim
             )
             attention_masks = x.neighborhood_matrices[neighborhood_type]
         else:
-            neighborhood_type = NeighborhoodMatrixType(
-                type=NeighborhoodType.LOWER_ADJACENCY, dimension=interaction.in_dim
-            )
-            attention_masks = x.neighborhood_matrices[neighborhood_type]
+            if interaction.in_dim == 0:
+                neighborhood_type = NeighborhoodMatrixType(
+                    type=NeighborhoodType.UPPER_ADJACENCY, dimension=0
+                )
+                attention_masks = x.neighborhood_matrices[neighborhood_type]
+            else:
+                neighborhood_type = NeighborhoodMatrixType(
+                    type=NeighborhoodType.LOWER_ADJACENCY, dimension=interaction.in_dim
+                )
+                attention_masks = x.neighborhood_matrices[neighborhood_type]
     elif interaction.in_dim == interaction.out_dim - 1:
         neighborhood_type = NeighborhoodMatrixType(
             type=NeighborhoodType.BOUNDARY, dimension=interaction.out_dim
@@ -124,22 +132,12 @@ def _get_attention_mask(x: CellComplexData, interaction: Interaction):
     return attention_masks
 
 
-def _get_layer_mask_types(
-        attention_mask_types: Optional[list[MaskType, ...] | MaskType],
-        number_of_layers: int,
-) -> list[MaskType, ...]:
-    if attention_mask_types is None:
-        attention_mask_types = [MaskType.NO_MASK for _ in range(number_of_layers)]
-    else:
-        if not isinstance(attention_mask_types, list):
-            # If only one mask type is provided, we repeat it for all layers.
-            attention_mask_types = [
-                attention_mask_types for _ in range(number_of_layers)
-            ]
-    assert len(attention_mask_types) == number_of_layers, (
-        "The number of attention mask types must be equal " "to the number of layers."
-    )
-    return attention_mask_types
+def _get_layer_mask_type(
+        attention_mask_type: Optional[MaskType]
+) -> MaskType:
+    if attention_mask_type is None:
+        attention_mask_type = MaskType.NO_MASK
+    return attention_mask_type
 
 
 def _get_layer_tensor_diagrams(
@@ -226,7 +224,7 @@ class GPSCellularTransformer(BaseModel):
             layer_tensor_diagrams: Optional[
                 list[TensorDiagram, ...] | TensorDiagram
                 ] = None,
-            attention_mask_types: Optional[list[MaskType, ...] | MaskType] = None,
+            attention_mask_type: Optional[MaskType] = None,
             forget_dimensions: bool = False,  # If True, layer_tensor_diagrams must be None and attention
             # is performed with cells as points in a point cloud, forgetting the dimensions.
             positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
@@ -262,8 +260,8 @@ class GPSCellularTransformer(BaseModel):
         self.layer_tensor_diagrams = _get_layer_tensor_diagrams(
             layer_tensor_diagrams, input_sizes, num_layers
         )
-        self.attention_mask_types = _get_layer_mask_types(
-            attention_mask_types, num_layers
+        self.attention_mask_type = _get_layer_mask_type(
+            attention_mask_type
         )
         # Input preprocessing layers
         self.preproc_layers = _get_input_preprocessing_layers(
@@ -349,7 +347,7 @@ class GPSCellularTransformer(BaseModel):
                         attention_dropout=self.dropout_attention,
                         activation_dropout=self.dropout_activations,
                         initialization=self.initialization,
-                        attention_mask_type=self.attention_mask_types[layer_idx],
+                        attention_mask_type=self.attention_mask_type,
                     )
                     for layer_idx in range(self.num_layers)
                 ]
@@ -365,7 +363,7 @@ class GPSCellularTransformer(BaseModel):
                         activation_dropout=self.dropout_activations,
                         initialization=self.initialization,
                         tensor_diagram=self.layer_tensor_diagrams[layer_idx],
-                        attention_mask_type=self.attention_mask_types[layer_idx],
+                        attention_mask_type=self.attention_mask_type,
                     )
                     for layer_idx in range(self.num_layers)
                 ]
@@ -395,7 +393,7 @@ class GPSCellularTransformer(BaseModel):
                 return positional_encodings
 
     def get_attention_matrices(
-            self, x: CellComplexData
+            self, x: CellComplexData, mask_type: MaskType
     ) -> dict[Interaction, SparseMatrix]:
         attention_masks = dict()
         # We iterate over all possible interactions through the whole set of layers.
@@ -403,7 +401,7 @@ class GPSCellularTransformer(BaseModel):
             for interaction in tensor_diagram.interactions:
                 # We avoid recomputing the attention mask if it has already been computed.
                 if interaction not in attention_masks:
-                    attention_masks[interaction] = _get_attention_mask(x, interaction)
+                    attention_masks[interaction] = _get_attention_mask(x, interaction, mask_type)
         return attention_masks
 
     def get_batch_matrices(self, x: CellComplexData) -> dict[Interaction, SparseMatrix]:
@@ -515,7 +513,7 @@ class GPSCellularTransformer(BaseModel):
                 positional_encodings
             )
         # Get attention matrices
-        attention_matrices = self.get_attention_matrices(x)
+        attention_matrices = self.get_attention_matrices(x, self.attention_mask_type)
         # Get batch matrices
         batch_matrices = self.get_batch_matrices(x)
         # Apply input preprocessing
