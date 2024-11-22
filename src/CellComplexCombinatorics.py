@@ -2,13 +2,21 @@ import numpy as np
 import scipy
 from toponetx import CellComplex
 from toponetx.utils import incidence_to_adjacency
+import networkx as nx
+import torch
+from jaxtyping import Float
+from toponetx import CellComplex
+
+from datasets.cv.brep.CellComplexBRep import CellComplexBRep
+from positional_encodings.BarycentricSubdivision import barycentric_subdivision_1_skeleton_cell_complex, \
+    barycentric_subdivision_1_skeleton_cell_complex_brep
 
 
 def cc_incidence_matrix(
-    cell_complex: CellComplex,
-    rank: int,
-    signed: bool = True,
-    index: bool = False,
+        cell_complex: CellComplex,
+        rank: int,
+        signed: bool = True,
+        index: bool = False,
 ) -> scipy.sparse.csr_matrix | tuple[dict, dict, scipy.sparse.csr_matrix]:
     """
     Same function as toponet but returns the boundary matrix of the cell complex in the correct order.
@@ -36,8 +44,8 @@ def cc_incidence_matrix(
         A = scipy.sparse.lil_matrix((len(nodelist), len(edgelist)))
         for ei, e in enumerate(edgelist):
             (ui, vi) = e[
-                :2
-            ]  # Note that the indices are sorted, so we are orienting the edges
+                       :2
+                       ]  # Note that the indices are sorted, so we are orienting the edges
             # by the order of the nodes in the cell complex given by their indices
             A[ui, ei] = -1
             A[vi, ei] = 1
@@ -92,9 +100,9 @@ def cc_incidence_matrix(
 
 
 def hodge_laplacian_matrix(
-    cell_complex: CellComplex,
-    rank: int,
-    signed: bool = True,
+        cell_complex: CellComplex,
+        rank: int,
+        signed: bool = True,
 ) -> scipy.sparse.csr_matrix:
     assert cell_complex.dim >= rank >= 0  # No negative dimensional Hodge Laplacian
     if cell_complex.dim > rank >= 0:
@@ -125,9 +133,9 @@ def hodge_laplacian_matrix(
 
 
 def up_laplacian_matrix(
-    cell_complex: CellComplex,
-    rank: int,
-    signed: bool = True,
+        cell_complex: CellComplex,
+        rank: int,
+        signed: bool = True,
 ) -> scipy.sparse.csr_matrix:
     """
     Same function as toponet but returns the upper laplacian of the cell complex in the correct order.
@@ -146,7 +154,7 @@ def up_laplacian_matrix(
 
 
 def down_laplacian_matrix(
-    cell_complex: CellComplex, rank: int, signed: bool = True, weight=None
+        cell_complex: CellComplex, rank: int, signed: bool = True, weight=None
 ) -> scipy.sparse.csr_matrix:
     """
     Same function as toponet but returns the lower laplacian of the cell complex in the correct order.
@@ -167,7 +175,7 @@ def down_laplacian_matrix(
 
 
 def lower_adjacency(
-    cell_complex: CellComplex, dim: int, s: int = 1
+        cell_complex: CellComplex, dim: int, s: int = 1
 ) -> scipy.sparse.spmatrix:
     # A cell is neighbor of itself and all the other cells appearing in the lower hodge laplacian.
     if dim == 0:
@@ -181,7 +189,7 @@ def lower_adjacency(
 
 
 def upper_adjacency(
-    cell_complex: CellComplex, dim: int, s: int = 1
+        cell_complex: CellComplex, dim: int, s: int = 1
 ) -> scipy.sparse.spmatrix:
     if cell_complex.dim == dim:
         match dim:
@@ -202,3 +210,63 @@ def upper_adjacency(
         B_T = cc_incidence_matrix(cell_complex, dim + 1, signed=False).transpose()
         A = incidence_to_adjacency(B_T, s=s)
         return A.tocoo()
+
+
+def cellular_distance_cell_complex(t_complex: CellComplex) -> dict[int, Float[torch.Tensor, '...']]:
+    G, map_cells_graph_vertices = (
+        barycentric_subdivision_1_skeleton_cell_complex(t_complex)
+    )
+    barycentric_shortest_path_distances = dict(nx.all_pairs_shortest_path_length(G))
+    distances = {}
+    # First we build distance matrices for vertices, then for edges, and finally for faces
+    for dim, simplices in enumerate([t_complex.nodes, t_complex.edges, t_complex.cells]):
+        distances[dim] = torch.zeros((len(simplices), len(simplices)))
+        for i, v1 in enumerate(simplices):
+            for j, v2 in enumerate(simplices):
+                if i == j:
+                    continue
+                if i < j:
+                    distances[dim][i, j] = barycentric_shortest_path_distances[map_cells_graph_vertices[v1]][
+                        map_cells_graph_vertices[v2]]
+                else:
+                    distances[dim][i, j] = distances[dim][j, i]
+    return distances
+
+
+def cellular_distance_cell_complex_brep(t_complex: CellComplexBRep) -> dict[int, Float[torch.Tensor, '...']]:
+    G, map_cells_graph_vertices = (
+        barycentric_subdivision_1_skeleton_cell_complex_brep(t_complex)
+    )
+    barycentric_shortest_path_distances = dict(nx.all_pairs_shortest_path_length(G))
+    distances = {}
+    for dim, cells in enumerate([t_complex.vertices, t_complex.edges, t_complex.faces]):
+        distances[dim] = torch.zeros((len(cells), len(cells)))
+        match dim:
+            case 0:
+                cells_to_index = t_complex.vertex_to_index
+            case 1:
+                cells_to_index = t_complex.edge_to_index
+            case 2:
+                cells_to_index = t_complex.face_to_index
+            case _:
+                raise ValueError(f"Invalid dimension {dim}")
+        for c1 in cells:
+            for c2 in cells:
+                i, j = cells_to_index[c1], cells_to_index[c2]
+                if i == j:
+                    continue
+                if i < j:
+                    distances[dim][i, j] = barycentric_shortest_path_distances[map_cells_graph_vertices[c1]][
+                        map_cells_graph_vertices[c2]]
+                else:
+                    distances[dim][i, j] = distances[dim][j, i]
+    return distances
+
+
+def cellular_distance(t_complex: CellComplex | CellComplexBRep) -> dict[int, Float[torch.Tensor, '...']]:
+    if isinstance(t_complex, CellComplex):
+        return cellular_distance_cell_complex(t_complex)
+    elif isinstance(t_complex, CellComplexBRep):
+        return cellular_distance_cell_complex_brep(t_complex)
+    else:
+        raise ValueError(f"Invalid type {type(t_complex)}")

@@ -21,6 +21,7 @@ class NeighborhoodType(Enum):
     UPPER_HODGE_LAPLACIAN = 3
     LOWER_HODGE_LAPLACIAN = 4
     HODGE_LAPLACIAN = 5
+    BARYCENTRIC_DISTANCE = 6
 
 
 @dataclass
@@ -81,7 +82,7 @@ class CellComplexData:
             neighborhood_matrices = {
                 key: (
                     value.to(device)
-                    if isinstance(value, SparseMatrix)
+                    if isinstance(value, SparseMatrix) or isinstance(value, torch.Tensor)
                     else scipy_sparse_matrix_to_dgl_sparse(value).to(device)
                 )
                 for key, value in self.neighborhood_matrices.items()

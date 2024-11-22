@@ -111,19 +111,31 @@ def collate_neighborhood_matrices(
     )
     neighborhood_matrices = dict()
     for key in all_neighborhood_matrices_keys:
-        neighborhood_matrices[key] = convert_sparse_matrices_to_sparse_block_matrix(
-            key,
-            [
-                #  Get the neighborhood matrix if it exists, otherwise None
-                (
-                    example.neighborhood_matrices[key]
-                    if key in example.neighborhood_matrices
-                    else None
-                )
-                for example in batch
-            ],
-            batch,
-        )
+        if key.type != NeighborhoodType.BARYCENTRIC_DISTANCE:
+            neighborhood_matrices[key] = convert_sparse_matrices_to_sparse_block_matrix(
+                key,
+                [
+                    #  Get the neighborhood matrix if it exists, otherwise None
+                    (
+                        example.neighborhood_matrices[key]
+                        if key in example.neighborhood_matrices
+                        else None
+                    )
+                    for example in batch
+                ],
+                batch,
+            )
+        else:
+            distance_matrices = [
+                    #  Get the neighborhood matrix if it exists, otherwise None
+                    (
+                        example.neighborhood_matrices[key]
+                        if key in example.neighborhood_matrices
+                        else None
+                    )
+                    for example in batch
+                ]
+            neighborhood_matrices[key] = torch.block_diag(distance_matrices)
     return neighborhood_matrices
 
 
