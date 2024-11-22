@@ -32,6 +32,7 @@ python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360Segm
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_L_5.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_5 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_L_6.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_6 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_L_7.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_7 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationGPSTransformer_M.yaml ../configs/auto_generated/experiments/Fusion360SegmentationGPSTransformer_M -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
 
 
 Generate Molhiv configs (from src folder):
@@ -148,6 +149,8 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_5 --num_processes_per_gpu 1 --gpus 0 4 5 6 7
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_6 --num_processes_per_gpu 1 --gpus 0 4 5 6 7
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_7 --num_processes_per_gpu 1 --gpus 0 4 5 6 7
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationGPSTransformer_M --num_processes_per_gpu 1 --gpus 0 4 5 6 7
+
 
 # Test specific experiments
 
