@@ -48,6 +48,7 @@ def get_all_neighborhood_matrices(
     cell_complex: CellComplex,
 ) -> dict[NeighborhoodMatrixType, scipy.sparse.spmatrix]:
     neighborhood_matrices = dict()
+    barycentric_distance_matrices = cellular_distance(cell_complex)
     # we iterate over all possible neighborhood types
     for neigh_type in NeighborhoodType:
         for dim in range(cell_complex.dim + 1):
@@ -87,5 +88,8 @@ def get_all_neighborhood_matrices(
                     neighborhood_matrices[n_type] = get_laplacian_matrix(
                         cell_complex=cell_complex, dim=dim
                     )
+                case NeighborhoodType.BARYCENTRIC_DISTANCE:
+                    neighborhood_matrices[n_type] = barycentric_distance_matrices[dim]
+
     # After we generate all the neighborhood matrices, we return them.
     return neighborhood_matrices
