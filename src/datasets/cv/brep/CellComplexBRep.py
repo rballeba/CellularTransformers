@@ -3,12 +3,11 @@ from typing import Optional
 
 import torch
 from OCC.Core.TopAbs import (
-    TopAbs_FACE,
     TopAbs_EDGE,
     TopAbs_VERTEX, TopAbs_FORWARD, TopAbs_REVERSED
 )
 from OCC.Core.TopExp import TopExp_Explorer
-from OCC.Core.TopoDS import topods, topods_Vertex
+from OCC.Core.TopoDS import topods_Vertex
 from OCC.Extend import TopologyUtils
 from jaxtyping import Float
 

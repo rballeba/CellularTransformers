@@ -109,7 +109,7 @@ class BaseDataset(Dataset, ABC):
     @property
     @abstractmethod
     def valid_indices(
-        self,
+            self,
     ) -> Optional[Int[torch.Tensor, "number_of_validation_samples"]]:
         """
         Returns the indices of the validation samples, if existing.

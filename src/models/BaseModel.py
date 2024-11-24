@@ -42,7 +42,7 @@ class BaseModel(nn.Module, ABC):
 
     @abstractmethod
     def forward_simplicial_complex(
-        self, x: SimplicialComplexData
+            self, x: SimplicialComplexData
     ) -> Float[torch.Tensor, "..."]:
         """
         Forward pass for simplicial complexes.
@@ -62,7 +62,7 @@ class BaseModel(nn.Module, ABC):
 
     @final
     def forward(
-        self, x: CellComplexData | SimplicialComplexData | Data
+            self, x: CellComplexData | SimplicialComplexData | Data
     ) -> Float[torch.Tensor, "..."]:
         match self.dataset_modality:
             case DataModality.CELL_COMPLEX:

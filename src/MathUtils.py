@@ -8,8 +8,8 @@ from dgl.sparse import SparseMatrix
 from toponetx import SimplicialComplex, CellComplex
 
 from CellComplexCombinatorics import hodge_laplacian_matrix
-from datasets.cv.brep.Neighborhoods import hodge_laplacian_matrix as hodge_lap_brep
 from datasets.cv.brep.CellComplexBRep import CellComplexBRep
+from datasets.cv.brep.Neighborhoods import hodge_laplacian_matrix as hodge_lap_brep
 
 
 def eigenvectors_smallest_k_eigenvalues(L, k):
@@ -262,7 +262,7 @@ def compute_hodge_laplacian_matrix(
     elif isinstance(t_complex, CellComplex):
         return hodge_laplacian_matrix(t_complex, dim, signed=signed)
     else:
-        #CellComplexBRep
+        # CellComplexBRep
         return hodge_lap_brep(t_complex, dim, signed=signed)
 
 

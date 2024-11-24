@@ -7,9 +7,9 @@ from models.cellular.transformer.layers.readouts.BaseReadout import BaseReadout
 
 class GlobalAddPooling(BaseReadout):
     def forward(
-        self,
-        x: dict[int, Float[torch.Tensor, "..."], ...],
-        x_belongings: dict[int, list[int]],
+            self,
+            x: dict[int, Float[torch.Tensor, "..."], ...],
+            x_belongings: dict[int, list[int]],
     ) -> dict[int, Float[torch.Tensor, "..."], ...] | Float[torch.Tensor, "..."]:
         readout_result = dict()
         for key in x.keys():

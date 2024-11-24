@@ -2,10 +2,10 @@ from itertools import product
 
 import dgl.sparse as dglsp
 import torch
+import torch_geometric.nn as pygnn
 from dgl.sparse import SparseMatrix
 from jaxtyping import Float
 from torch import nn
-import torch_geometric.nn as pygnn
 
 from models.WeightInitialization import WeightInitialization
 from models.cellular.transformer.TensorDiagram import Interaction
@@ -15,15 +15,15 @@ from models.cellular.transformer.layers.attention.MaskType import MaskType
 
 class GPSPointCloudAttentionLayer(nn.Module):
     def __init__(
-        self,
-        hidden_size: int,
-        num_heads: int,
-        use_bias: bool = True,
-        attention_dropout: float = 0.0,
-        activation_dropout: float = 0.0,
-        initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
-        transformer_mlp_embedding_dim_multiplier: int = 2,
-        attention_mask_type: MaskType = MaskType.NO_MASK,
+            self,
+            hidden_size: int,
+            num_heads: int,
+            use_bias: bool = True,
+            attention_dropout: float = 0.0,
+            activation_dropout: float = 0.0,
+            initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
+            transformer_mlp_embedding_dim_multiplier: int = 2,
+            attention_mask_type: MaskType = MaskType.NO_MASK,
     ):
         super().__init__()
         # Parameters of the layer
@@ -45,11 +45,11 @@ class GPSPointCloudAttentionLayer(nn.Module):
         )
 
     def forward(
-        self,
-        x: Float[torch.Tensor, "..."],
-        batch_mask: SparseMatrix,
-        attention_mask: SparseMatrix,
-        signal_belongings: Float[torch.Tensor, "..."],
+            self,
+            x: Float[torch.Tensor, "..."],
+            batch_mask: SparseMatrix,
+            attention_mask: SparseMatrix,
+            signal_belongings: Float[torch.Tensor, "..."],
     ):
         # First, we get normalized signals for the concatenation of signals x.
         normalized_x = self.layer_norm(x, signal_belongings)
@@ -65,9 +65,9 @@ class GPSPointCloudAttentionLayer(nn.Module):
 
     @staticmethod
     def _get_joint_mask(
-        masks: dict[Interaction, SparseMatrix],
-        dims: list[int],
-        n_samples: dict[int, int],
+            masks: dict[Interaction, SparseMatrix],
+            dims: list[int],
+            n_samples: dict[int, int],
     ) -> SparseMatrix:
         # We iterate over all the pairs of dimensions to get the joint batch mask.
         indices_to_concat = []
@@ -98,9 +98,9 @@ class GPSPointCloudAttentionLayer(nn.Module):
 
     @staticmethod
     def get_joint_signals_and_batch_and_attention_matrices(
-        x: dict[int, Float[torch.Tensor, "..."]],
-        batch_masks: dict[Interaction, SparseMatrix],
-        attention_masks: dict[Interaction, SparseMatrix],
+            x: dict[int, Float[torch.Tensor, "..."]],
+            batch_masks: dict[Interaction, SparseMatrix],
+            attention_masks: dict[Interaction, SparseMatrix],
     ) -> tuple[Float[torch.Tensor, "..."], SparseMatrix, SparseMatrix]:
         # First, we get dimensions that we will concatenate from x
         dims = list(x.keys())
@@ -129,8 +129,8 @@ class GPSPointCloudAttentionLayer(nn.Module):
 
     @staticmethod
     def disentangle_signals(
-        reference_disentangled_x: dict[int, Float[torch.Tensor, "..."]],
-        x: Float[torch.Tensor, "..."],
+            reference_disentangled_x: dict[int, Float[torch.Tensor, "..."]],
+            x: Float[torch.Tensor, "..."],
     ) -> dict[int, Float[torch.Tensor, "..."]]:
         """
         Disentangles the signals of the concatenated tensor x into signals arranged as reference_disentangled_x.
@@ -151,6 +151,6 @@ class GPSPointCloudAttentionLayer(nn.Module):
         start = 0
         for dim in dims:
             n_samples_dim = n_samples[dim]
-            disentangled_x[dim] = x[start : start + n_samples_dim]
+            disentangled_x[dim] = x[start: start + n_samples_dim]
             start += n_samples_dim
         return disentangled_x

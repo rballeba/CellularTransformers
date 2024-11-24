@@ -14,7 +14,7 @@ class BaseDataModule(LightningDataModule):
     """
 
     def __init__(
-        self, dataset: BaseDataset, batch_size: int, num_workers_per_dataloader: int = 4
+            self, dataset: BaseDataset, batch_size: int, num_workers_per_dataloader: int = 4
     ):
         super().__init__()
         self.dataset = dataset

@@ -23,31 +23,25 @@ The algorithm performs the following checks.
     guaranteed to correspond to the correct face.
 """
 
-import igl
-import numpy as np
 import math
 
-from OCC.Core.Bnd import Bnd_Box
-from OCC.Core.BRepBndLib import brepbndlib_Add
-from OCC.Core.BRepMesh import BRepMesh_IncrementalMesh
+import igl
+import numpy as np
 from OCC.Core.BRep import BRep_Tool
-from OCC.Core.gp import gp_Pnt, gp_Trsf
-from OCC.Extend.TopologyUtils import TopologyExplorer
-from OCC.Core.TopLoc import TopLoc_Location
-from OCC.Core.TopAbs import (TopAbs_FORWARD, TopAbs_REVERSED, TopAbs_INTERNAL, TopAbs_EXTERNAL)
-
-from OCC.Core.STEPCAFControl import STEPCAFControl_Reader, STEPCAFControl_Writer
-from OCC.Core.IFSelect import IFSelect_RetDone, IFSelect_ItemsByEntity
-from OCC.Core.TDocStd import TDocStd_Document
+from OCC.Core.BRepMesh import BRepMesh_IncrementalMesh
+from OCC.Core.Bnd import Bnd_Box
+from OCC.Core.IFSelect import IFSelect_RetDone
+from OCC.Core.Quantity import Quantity_Color, Quantity_TOC_RGB
+from OCC.Core.STEPCAFControl import STEPCAFControl_Reader
 from OCC.Core.TCollection import TCollection_ExtendedString
 from OCC.Core.TDF import TDF_LabelSequence
-
-from OCC.Core.Quantity import Quantity_Color, Quantity_TOC_RGB
-from OCC.Core.XCAFDoc import (XCAFDoc_DocumentTool, XCAFDoc_ColorGen)
-
-from OCC.Core.TopAbs import (TopAbs_VERTEX, TopAbs_EDGE, TopAbs_FACE, TopAbs_WIRE,
-                             TopAbs_SHELL, TopAbs_SOLID, TopAbs_COMPOUND,
-                             TopAbs_COMPSOLID)
+from OCC.Core.TDocStd import TDocStd_Document
+from OCC.Core.TopAbs import (TopAbs_FACE, TopAbs_SOLID)
+from OCC.Core.TopAbs import (TopAbs_FORWARD)
+from OCC.Core.TopLoc import TopLoc_Location
+from OCC.Core.XCAFDoc import (XCAFDoc_DocumentTool)
+from OCC.Core.gp import gp_Pnt, gp_Trsf
+from OCC.Extend.TopologyUtils import TopologyExplorer
 
 
 class FaceIndexValidator:

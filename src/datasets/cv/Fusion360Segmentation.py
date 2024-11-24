@@ -1,10 +1,12 @@
+import json
 import os
 import zipfile
 from typing import Optional
-import json
 
+import numpy as np
 import torch
 from jaxtyping import Int, Float
+from sklearn.model_selection import train_test_split
 from torch_geometric.data import Data
 from torch_geometric.data import download_url
 
@@ -15,8 +17,6 @@ from datasets.cv.brep.CellComplexBRep import generate_enumerated_cell_complex, C
 from datasets.cv.brep.Neighborhoods import get_all_neighborhood_matrices
 from positional_encodings.PositionalEncodings import PositionalEncodingsType, get_positional_encodings
 from utils import execute_multithread_with_block
-from sklearn.model_selection import train_test_split
-import numpy as np
 
 
 def extract_signals(cell_complex: CellComplexBRep) \
@@ -225,7 +225,7 @@ class Fusion360Segmentation(BaseDataset):
         stp_files = self.obtain_step_filenames()
         return len(stp_files)
 
-    def obtain_indices_splits(self, args_list: list[tuple[int, str]], val_percentage:float=0.2) \
+    def obtain_indices_splits(self, args_list: list[tuple[int, str]], val_percentage: float = 0.2) \
             -> dict[str, Int[torch.Tensor, "number_of_samples"]]:
         with open(self.train_test_official_split_path, "r") as f:
             splits = json.load(f)
@@ -239,15 +239,13 @@ class Fusion360Segmentation(BaseDataset):
             "test": torch.from_numpy(test_indices),
             "val": torch.from_numpy(val_indices)
         }
-    
-    def regenerate_splits(self, val_percentage:float) -> None:
+
+    def regenerate_splits(self, val_percentage: float) -> None:
         args_list = list(enumerate(self.obtain_step_filenames()))
         splits = self.obtain_indices_splits(args_list, val_percentage)
         torch.save(splits["train"], self.split_path("train"))
         torch.save(splits["test"], self.split_path("test"))
         torch.save(splits["val"], self.split_path("val"))
-
-
 
     def generate_and_save_meshes(self, max_workers: int = 8) -> None:
         print("Loading raw Fusion360 segmentation dataset...")

@@ -1,12 +1,12 @@
 import os.path
 from typing import Optional
 
-import torch
-from jaxtyping import Int, Float
-from toponetx import CellComplex
-from torch_geometric.data import Data
 import networkx as nx
 import toponetx as tnx
+import torch
+from jaxtyping import Int
+from toponetx import CellComplex
+from torch_geometric.data import Data
 from tqdm import tqdm
 
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality

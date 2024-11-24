@@ -20,7 +20,7 @@ class CellularDataLoader(DataLoader):
 
 
 def collate_signals(
-    batch: Sequence[CellComplexData],
+        batch: Sequence[CellComplexData],
 ) -> tuple[dict[int, Float[torch.Tensor, "..."]], dict[int, Int[torch.Tensor, "..."]]]:
     all_signals_keys = set([key for example in batch for key in example.signals])
     signals = dict()
@@ -40,15 +40,15 @@ def collate_signals(
 
 
 def collate_other_features_type_dependent(
-    feature_list: list[
+        feature_list: list[
+            Float[torch.Tensor, "..."]
+            | dict[Any, Float[torch.Tensor, "..."]]
+            | list[Float[torch.Tensor, "..."]]
+            ]
+) -> (
         Float[torch.Tensor, "..."]
         | dict[Any, Float[torch.Tensor, "..."]]
         | list[Float[torch.Tensor, "..."]]
-    ]
-) -> (
-    Float[torch.Tensor, "..."]
-    | dict[Any, Float[torch.Tensor, "..."]]
-    | list[Float[torch.Tensor, "..."]]
 ):
     data_example = feature_list[0]
     collated_subfeatures = None
@@ -73,7 +73,7 @@ def collate_other_features_type_dependent(
 
 
 def collate_other_features(
-    batch: Sequence[CellComplexData],
+        batch: Sequence[CellComplexData],
 ) -> dict[Any, Float[torch.Tensor, "..."]]:
     feature_names = set(
         [
@@ -99,7 +99,7 @@ def collate_other_features(
 
 
 def collate_neighborhood_matrices(
-    batch: Sequence[CellComplexData],
+        batch: Sequence[CellComplexData],
 ) -> dict[NeighborhoodMatrixType, scipy.sparse.spmatrix | SparseMatrix]:
     all_neighborhood_matrices_keys = set(
         [
@@ -127,14 +127,14 @@ def collate_neighborhood_matrices(
             )
         else:
             distance_matrices = [
-                    #  Get the neighborhood matrix if it exists, otherwise None
-                    (
-                        example.neighborhood_matrices[key]
-                        if key in example.neighborhood_matrices
-                        else None
-                    )
-                    for example in batch
-                ]
+                #  Get the neighborhood matrix if it exists, otherwise None
+                (
+                    example.neighborhood_matrices[key]
+                    if key in example.neighborhood_matrices
+                    else None
+                )
+                for example in batch
+            ]
             dense_block_diag = torch.block_diag(distance_matrices)
             sparse_block_diag = dense_tensor_to_scipy_sparse(dense_block_diag)
             neighborhood_matrices[key] = sparse_block_diag
@@ -142,9 +142,9 @@ def collate_neighborhood_matrices(
 
 
 def convert_sparse_matrices_to_sparse_block_matrix(
-    key: NeighborhoodMatrixType,
-    sparse_matrices: list[Optional[scipy.sparse.spmatrix | SparseMatrix]],
-    batch: list[CellComplexData],
+        key: NeighborhoodMatrixType,
+        sparse_matrices: list[Optional[scipy.sparse.spmatrix | SparseMatrix]],
+        batch: list[CellComplexData],
 ) -> scipy.sparse.spmatrix:
     rows, columns, values = [], [], []
     idx_rows, idx_cols = 0, 0
@@ -162,11 +162,11 @@ def convert_sparse_matrices_to_sparse_block_matrix(
             # Depending on the neighborhood matrix, we need to perform different operations
             match key.type:
                 case (
-                    NeighborhoodType.UPPER_ADJACENCY
-                    | NeighborhoodType.LOWER_ADJACENCY
-                    | NeighborhoodType.LOWER_HODGE_LAPLACIAN
-                    | NeighborhoodType.UPPER_HODGE_LAPLACIAN
-                    | NeighborhoodType.HODGE_LAPLACIAN
+                NeighborhoodType.UPPER_ADJACENCY
+                | NeighborhoodType.LOWER_ADJACENCY
+                | NeighborhoodType.LOWER_HODGE_LAPLACIAN
+                | NeighborhoodType.UPPER_HODGE_LAPLACIAN
+                | NeighborhoodType.HODGE_LAPLACIAN
                 ):
                     # In this case we have two possibilities.
                     # (1) There are no cells of that dimension in the cell complex, so we do not need to add any
@@ -211,11 +211,11 @@ def convert_sparse_matrices_to_sparse_block_matrix(
     columns_cat = np.concatenate(columns, axis=0)
     values_cat = np.concatenate(values, axis=0)
     if idx_rows != sum(
-        [
-            example.signals[key.dimension - 1].shape[0]
-            for example in batch
-            if (key.dimension - 1) in example.signals
-        ]
+            [
+                example.signals[key.dimension - 1].shape[0]
+                for example in batch
+                if (key.dimension - 1) in example.signals
+            ]
     ) and idx_rows != sum(
         [
             example.signals[key.dimension].shape[0]

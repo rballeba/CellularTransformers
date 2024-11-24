@@ -1,4 +1,5 @@
 import os
+import pickle
 
 import torch
 from lightning.fabric.utilities.seed import seed_everything
@@ -8,7 +9,6 @@ from datasets.BaseDataModule import BaseDataModule
 from datasets.BaseDataset import DataModality
 from datasets.graph_expressivity.SR import sr_available_families, SR
 from expressivity.Configs import SRExperimentConfig
-import pickle
 
 
 def sr_individual_experiment(config: SRExperimentConfig, seed: int, family: str,

@@ -1,7 +1,7 @@
 # PythonOCC
-from OCC.Extend.TopologyUtils import TopologyExplorer, WireExplorer
+from OCC.Core.TopAbs import (TopAbs_FORWARD, TopAbs_REVERSED)
 from OCC.Core.TopoDS import TopoDS_Shape
-from OCC.Core.TopAbs import (TopAbs_FORWARD, TopAbs_REVERSED, TopAbs_INTERNAL, TopAbs_EXTERNAL)
+from OCC.Extend.TopologyUtils import TopologyExplorer, WireExplorer
 
 
 def orientation_to_sense(orientation):

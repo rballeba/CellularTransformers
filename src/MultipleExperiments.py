@@ -65,7 +65,7 @@ def main():
         for gpu in args.gpus:
             gpu_queue.put(gpu)
 
-    with Pool(processes=args.num_processes_per_gpu*len(args.gpus)) as pool:
+    with Pool(processes=args.num_processes_per_gpu * len(args.gpus)) as pool:
         pool.map(execute_script, experiment_files)
 
 

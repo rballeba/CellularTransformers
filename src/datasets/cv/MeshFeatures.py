@@ -1,7 +1,6 @@
-from toponetx.classes import SimplicialComplex
-
 import numpy as np
 import torch
+from toponetx.classes import SimplicialComplex
 
 
 def compute_edge_length_squared(x_a, x_b):

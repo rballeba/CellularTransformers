@@ -27,7 +27,6 @@ from occwl.edge import Edge
 # occwl
 from occwl.edge_data_extractor import EdgeDataExtractor, EdgeConvexity
 from occwl.face import Face
-from occwl.io import load_step
 from occwl.uvgrid import uvgrid
 
 # BRepNet
@@ -284,7 +283,6 @@ class BRepNetExtractor:
             if bspline.IsURational() or bspline.IsVRational():
                 return 1.0
         return 0.0
-
 
     def extract_features_from_edge(self, edge, faces):
         feature_list = self.feature_schema["edge_features"]

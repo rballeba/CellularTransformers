@@ -17,25 +17,25 @@ def get_boundary_matrix(cell_complex: CellComplex, dim: int) -> scipy.sparse.spm
 
 
 def get_lower_adjacency_matrix(
-    cell_complex: CellComplex, dim: int
+        cell_complex: CellComplex, dim: int
 ) -> scipy.sparse.spmatrix:
     return lower_adjacency(cell_complex=cell_complex, dim=dim)
 
 
 def get_upper_adjacency_matrix(
-    cell_complex: CellComplex, dim: int
+        cell_complex: CellComplex, dim: int
 ) -> scipy.sparse.spmatrix:
     return upper_adjacency(cell_complex=cell_complex, dim=dim)
 
 
 def get_lower_hodge_laplacian_matrix(
-    cell_complex: CellComplex, dim: int
+        cell_complex: CellComplex, dim: int
 ) -> scipy.sparse.spmatrix:
     return down_laplacian_matrix(cell_complex=cell_complex, rank=dim)
 
 
 def get_upper_hodge_laplacian_matrix(
-    cell_complex: CellComplex, dim: int
+        cell_complex: CellComplex, dim: int
 ) -> scipy.sparse.spmatrix:
     return up_laplacian_matrix(cell_complex=cell_complex, rank=dim)
 
@@ -45,7 +45,7 @@ def get_laplacian_matrix(cell_complex: CellComplex, dim: int) -> scipy.sparse.sp
 
 
 def get_all_neighborhood_matrices(
-    cell_complex: CellComplex,
+        cell_complex: CellComplex,
 ) -> dict[NeighborhoodMatrixType, scipy.sparse.spmatrix]:
     neighborhood_matrices = dict()
     barycentric_distance_matrices = cellular_distance(cell_complex)

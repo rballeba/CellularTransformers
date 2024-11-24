@@ -33,11 +33,11 @@ def get_input_preprocessing_layer(input_preprocessing_type: InputPreprocessing):
 
 
 def generate_input_preprocessing_layer(
-    input_preprocessing_type: InputPreprocessing,
-    dim_features: int,
-    dim_positional_encoding: int,
-    hidden_dim: int,
-    initialization: WeightInitialization,
+        input_preprocessing_type: InputPreprocessing,
+        dim_features: int,
+        dim_positional_encoding: int,
+        hidden_dim: int,
+        initialization: WeightInitialization,
 ):
     input_preproccesing_layer_class = get_input_preprocessing_layer(
         input_preprocessing_type

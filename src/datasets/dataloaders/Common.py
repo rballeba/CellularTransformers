@@ -7,7 +7,7 @@ from datasets.dataloaders.SimplicialDataLoader import SimplicialDataLoader
 
 
 def get_dataloader(
-    dataset: Dataset, dataset_modality: DataModality, **kwargs
+        dataset: Dataset, dataset_modality: DataModality, **kwargs
 ) -> DataLoader:
     """
     Returns a DataLoader instance of dataset. This DataLoader instance is

@@ -1,8 +1,8 @@
 import scipy
 from toponetx import incidence_to_adjacency
 
-from positional_encodings.BarycentricSubdivision import cellular_distance
 from datasets.DataTypes import NeighborhoodMatrixType, NeighborhoodType
+from datasets.cellular_data.CellularDistance import cellular_distance
 from datasets.cv.brep.CellComplexBRep import CellComplexBRep
 from utils import dense_tensor_to_scipy_sparse
 

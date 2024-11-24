@@ -128,7 +128,7 @@ class Hodgelet:
 
     def babel(self, ks):
         G = sort_rows(gram_matrix(self.atoms_flat))
-        return [np.max(np.sum(G[:, 1 : k + 1], axis=1)) for k in ks]
+        return [np.max(np.sum(G[:, 1: k + 1], axis=1)) for k in ks]
 
     def omp(self, x, cv=False, k=None, err=None):
         if cv:
@@ -248,10 +248,10 @@ class SeparateHodgelet(Hodgelet):
 
 
 def get_hodgelets(
-    c_complex: CellComplex | SimplicialComplex | CellComplexBRep,
-    dim_to_compute_slepians: int,
-    R=3,
-    M=4,
+        c_complex: CellComplex | SimplicialComplex | CellComplexBRep,
+        dim_to_compute_slepians: int,
+        R=3,
+        M=4,
 ):
     B1, B2 = compute_b1b2_boundary_matrices(c_complex)
     L, L_upper, L_lower = compute_hodge_laplacian(B1, B2, dim_to_compute_slepians)
@@ -294,9 +294,9 @@ def get_hodgelets(
 
 class HodgeletsPE(BasePositionalEncodings):
     def generate_positional_encodings(
-        self,
-        t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
-        length_positional_encodings: int,
+            self,
+            t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
+            length_positional_encodings: int,
     ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
         pe = dict()
         for dim in range(t_complex.dim + 1):
@@ -310,10 +310,10 @@ class HodgeletsPE(BasePositionalEncodings):
 
 
 def hodgelets_positional_encoding(
-    t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
-    dim_positional_encodings: int,
-    length_pos_enc: int,
-    padding=True,
+        t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
+        dim_positional_encodings: int,
+        length_pos_enc: int,
+        padding=True,
 ):
     if isinstance(t_complex, SimplicialComplex):
         raise NotImplementedError("SimplicialComplex not supported yet.")

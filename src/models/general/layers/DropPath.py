@@ -1,8 +1,8 @@
 import math
 
 import torch
-from torch import nn
 from jaxtyping import Float
+from torch import nn
 
 
 def drop_path(x: Float[torch.Tensor, "..."], p: float = 0.1, training: bool = False) -> Float[torch.Tensor, "..."]:

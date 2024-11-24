@@ -19,11 +19,11 @@ yaml.emitter.Emitter.process_tag = (
 
 
 def generate_config(
-    save_dir: str,
-    experiment_config: ExperimentConfig,
-    pe: str,
-    mask: str,
-    forget_dims: bool,
+        save_dir: str,
+        experiment_config: ExperimentConfig,
+        pe: str,
+        mask: str,
+        forget_dims: bool,
 ) -> None:
     print("Creating experiment with the following parameters:")
     print(f"Positional Encoding: {pe}")
@@ -62,11 +62,11 @@ def generate_config(
 
 
 def generate_configs(
-    save_dir: str,
-    experiment_config: ExperimentConfig,
-    pe_values: Optional[list[str, ...]] = None,
-    mask_values: Optional[list[str, ...]] = None,
-    try_forget_dims: bool = False,
+        save_dir: str,
+        experiment_config: ExperimentConfig,
+        pe_values: Optional[list[str, ...]] = None,
+        mask_values: Optional[list[str, ...]] = None,
+        try_forget_dims: bool = False,
 ) -> None:
     pe_values = (
         pe_values
@@ -88,7 +88,7 @@ def generate_configs(
 def main():
     parser = argparse.ArgumentParser(
         description="Generate configurations with multiple options automatically from a "
-        "base experiment file."
+                    "base experiment file."
     )
     parser.add_argument(
         "config_path", type=str, help="Path to the base experiment configuration file"

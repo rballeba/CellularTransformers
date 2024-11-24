@@ -34,8 +34,8 @@ class NeighborhoodMatrixType:
 
 
 def _other_features_to_device(
-    feature: torch.Tensor | list[torch.Tensor] | dict[Any, torch.Tensor],
-    device: torch.device,
+        feature: torch.Tensor | list[torch.Tensor] | dict[Any, torch.Tensor],
+        device: torch.device,
 ) -> torch.Tensor | list[torch.Tensor] | dict[Any, torch.Tensor]:
     if isinstance(feature, torch.Tensor):
         return feature.to(device)
@@ -49,16 +49,16 @@ def _other_features_to_device(
 class CellComplexData:
     signals: dict[int, Float[torch.Tensor, "..."]]
     neighborhood_matrices: (
-        None | dict[NeighborhoodMatrixType, scipy.sparse.spmatrix | SparseMatrix]
+            None | dict[NeighborhoodMatrixType, scipy.sparse.spmatrix | SparseMatrix]
     ) = None
     other_features: (
-        None
-        | dict[
-            Any,
-            Float[torch.Tensor, "..."]
-            | dict[Any, Float[torch.Tensor, "..."]]
-            | list[Float[torch.Tensor, "..."]],
-        ]
+            None
+            | dict[
+                Any,
+                Float[torch.Tensor, "..."]
+                | dict[Any, Float[torch.Tensor, "..."]]
+                | list[Float[torch.Tensor, "..."]],
+            ]
     ) = None
     batch_size: int = 1
     _dim = None

@@ -1,7 +1,8 @@
 from enum import Enum
 
-from torchmetrics import Metric
 import torch
+from torchmetrics import Metric
+
 
 class IoUType(Enum):
     MEAN = "mean"
@@ -43,7 +44,7 @@ class IoUBrep(Metric):
             raise ValueError(f"Unsupported IoU type: {self.iou_type}")
         for i in range(self.num_classes):
             if self.per_class_unions[i] > 0:
-                iou = self.per_class_intersections[i]/self.per_class_unions[i]
+                iou = self.per_class_intersections[i] / self.per_class_unions[i]
             else:
                 # Should never come here with the full dataset
                 iou = torch.tensor(1.0, device=self.device)
@@ -52,7 +53,6 @@ class IoUBrep(Metric):
             elif self.iou_type == IoUType.PER_CLASS:
                 per_class_iou[i] = iou
         if self.iou_type == IoUType.MEAN:
-            return mean_iou/self.num_classes
+            return mean_iou / self.num_classes
         elif self.iou_type == IoUType.PER_CLASS:
             return per_class_iou
-

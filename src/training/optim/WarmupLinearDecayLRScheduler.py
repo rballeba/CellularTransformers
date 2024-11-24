@@ -6,7 +6,7 @@ from training.optim.GradualWarmupScheduler import GradualWarmupScheduler
 
 class WarmupLinearDecayLRScheduler(GradualWarmupScheduler):
     def __init__(
-        self, optimizer: Optimizer, warmup_iterations: int, max_iterations: int
+            self, optimizer: Optimizer, warmup_iterations: int, max_iterations: int
     ):
         linear_decay_lr_scheduler = LinearLR(
             optimizer,

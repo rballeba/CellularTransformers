@@ -1,13 +1,13 @@
-import os
 import gzip
+import os
 from typing import Optional
+
 import pandas as pd
 import torch
 from jaxtyping import Int
-from rdkit.Chem.rdchem import BondType as BT, BondType
-
 from ogb.graphproppred import GraphPropPredDataset
 from pandas import Series
+from rdkit.Chem.rdchem import BondType as BT, BondType
 from torch_geometric.data import Data
 from tqdm import tqdm
 

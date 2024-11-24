@@ -115,6 +115,7 @@ class GPSHierarchicalAttentionLayer(nn.Module):
         for dim in x:
             if len(accumulated_signals[dim]) != 0:
                 updated_x[dim] = torch.sum(
-                    torch.stack(accumulated_signals[dim], dim=0), dim=0 # TODO: Check if sum is the best option. I do not think so.
+                    torch.stack(accumulated_signals[dim], dim=0), dim=0
+                    # TODO: Check if sum is the best option. I do not think so.
                 )  # We do sum to avoid really high numbers. # TODO: In the previous examples, we used mean
         return updated_x

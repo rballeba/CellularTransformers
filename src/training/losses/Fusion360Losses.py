@@ -1,5 +1,5 @@
-from torch import Tensor
 import torch.nn.functional as F
+from torch import Tensor
 
 from datasets.cv.Fusion360Segmentation import Fusion360Segmentation
 

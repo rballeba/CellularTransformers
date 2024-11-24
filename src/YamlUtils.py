@@ -11,8 +11,8 @@ from training.Configs import (
     OptimizerConfig,
     SchedulerConfig,
 )
-from training.metrics.MetricType import MetricType
 from training.losses.LossType import LossType
+from training.metrics.MetricType import MetricType
 
 
 def load_yaml(file_path: str) -> dict[str, Any]:

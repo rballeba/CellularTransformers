@@ -5,6 +5,7 @@ from enum import Enum
 from typing import Optional
 
 import lightning as L
+import pandas as pd
 import torch
 import yaml
 from lightning.fabric.utilities.seed import seed_everything
@@ -13,7 +14,6 @@ from lightning.pytorch.callbacks import Checkpoint, ModelCheckpoint
 from datasets.BaseDataModule import BaseDataModule
 from training.BaseTrainingModule import BaseTrainingModule, StepMode
 from training.Configs import ExperimentConfig
-import pandas as pd
 
 
 class TrainingState(Enum):

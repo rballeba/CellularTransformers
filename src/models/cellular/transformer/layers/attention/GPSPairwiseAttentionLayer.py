@@ -2,10 +2,10 @@ from typing import Optional
 
 import torch
 import torch.nn.functional as F
+import torch_geometric.nn as pygnn
 from dgl.sparse import SparseMatrix
 from jaxtyping import Float
 from torch import nn
-import torch_geometric.nn as pygnn
 
 from models.WeightInitialization import (
     WeightInitialization,

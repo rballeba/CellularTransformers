@@ -1,5 +1,6 @@
 import os
 import pickle
+import zipfile
 from typing import Optional, Literal
 
 import pandas as pd
@@ -11,7 +12,6 @@ from toponetx import CellComplex
 from torch.utils.data import Dataset
 from torch_geometric.data import Data, download_url
 from tqdm import tqdm
-import zipfile
 
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData
@@ -39,12 +39,12 @@ def combine_logP_SA_cycle_normalized_and_smiles(smiles: list[str], zinc_subdatas
 
 class ZINC(BaseDataset):
     def __init__(
-        self,
-        dataset_modality: DataModality,
-        length_positional_encodings: int = 8,
-        save_dir_root: str = "./data",
-        positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
-        force_reload: bool = False,
+            self,
+            dataset_modality: DataModality,
+            length_positional_encodings: int = 8,
+            save_dir_root: str = "./data",
+            positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
+            force_reload: bool = False,
     ):
         super().__init__(
             task_modality=TaskModality.WHOLE_INPUT_REGRESSION,
@@ -64,11 +64,11 @@ class ZINC(BaseDataset):
         return self._length
 
     def process_batch_molecules(
-        self, chunk_raw_dataset: pd.DataFrame
+            self, chunk_raw_dataset: pd.DataFrame
     ) -> list[CellComplex]:
         molecules, neighborhood_matrices = [], []
         for idx, row in tqdm(
-            chunk_raw_dataset.iterrows(), total=chunk_raw_dataset.shape[0]
+                chunk_raw_dataset.iterrows(), total=chunk_raw_dataset.shape[0]
         ):
             # print row
             smiles = row[0]
@@ -136,7 +136,7 @@ class ZINC(BaseDataset):
 
     @property
     def valid_indices(
-        self,
+            self,
     ) -> Optional[Int[torch.Tensor, "number_of_validation_samples"]]:
         return self._val_indices
 
@@ -205,9 +205,9 @@ class ZINC(BaseDataset):
     @property
     def molecules_are_generated(self) -> bool:
         return (
-            os.path.exists(self.molecules_path)
-            and os.path.exists(self.neighborhood_matrices_path)
-            and os.path.exists(self.split_path())
+                os.path.exists(self.molecules_path)
+                and os.path.exists(self.neighborhood_matrices_path)
+                and os.path.exists(self.split_path())
         )
 
     @property

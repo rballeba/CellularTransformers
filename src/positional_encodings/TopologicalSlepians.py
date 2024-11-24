@@ -73,15 +73,15 @@ class TopologicalSlepians:
             self.L
         )  # Eigenvalues and eigenvectors of the Hodge Laplacian
         self.idx = self.eigenvals.argsort()[
-            ::-1
-        ]  # Sorting the eigenvalues' indices in descending order w.r.t.
+                   ::-1
+                   ]  # Sorting the eigenvalues' indices in descending order w.r.t.
         # their eigenvalues
         self.eigenvals = self.eigenvals[
             self.idx
         ]  # Sorting the eigenvalues in descending order
         self.U = self.U[
-            :, self.idx
-        ]  # Also sorting the eigenvectors in descending order w.r.t. their eigenvalues
+                 :, self.idx
+                 ]  # Also sorting the eigenvectors in descending order w.r.t. their eigenvalues
         self.top_K = top_K
 
         # Harmonic
@@ -96,10 +96,10 @@ class TopologicalSlepians:
         self.B_sol = self.U @ self.Sigma_sol @ self.U.T
         self.B_irr = self.U @ self.Sigma_irr @ self.U.T
         for e_set in range(
-            max(
-                len(S[0]) if S[0] is not None else 0,
-                len(S[1]) if S[1] is not None else 0,
-            )
+                max(
+                    len(S[0]) if S[0] is not None else 0,
+                    len(S[1]) if S[1] is not None else 0,
+                )
         ):
             try:
                 if S[0] is not None and (e_set < len(S[0])):
@@ -114,7 +114,7 @@ class TopologicalSlepians:
                     self.atoms_tmp = self.atoms_tmp[:, self.idx]
                     X_rank = np.linalg.matrix_rank(self.X)
                     if self.top_K is not None and self.top_K < X_rank:
-                        self.atoms_sol.append(self.atoms_tmp[:, 0 : self.top_K])
+                        self.atoms_sol.append(self.atoms_tmp[:, 0: self.top_K])
                     else:
                         self.atoms_sol.append(self.atoms_tmp[:, self.eigenvals != 0])
             except Exception as e:
@@ -134,7 +134,7 @@ class TopologicalSlepians:
                     self.atoms_tmp = self.atoms_tmp[:, self.idx]
                     X_rank = np.linalg.matrix_rank(self.X)
                     if self.top_K is not None and self.top_K < X_rank:
-                        self.atoms_irr.append(self.atoms_tmp[:, 0 : self.top_K])
+                        self.atoms_irr.append(self.atoms_tmp[:, 0: self.top_K])
                     else:
                         self.atoms_irr.append(self.atoms_tmp[:, self.eigenvals != 0])
             except Exception as e:
@@ -206,15 +206,15 @@ def get_frequency_mask(B1, B2, dim_to_compute_slepians):
 
 
 def cluster_on_neigh(
-    B1,
-    B2,
-    dim_to_compute_slepians,
-    Kup,
-    Kdown,
-    source_sol,
-    source_irr,
-    option="One-shot-diffusion",
-    step_prog=1,
+        B1,
+        B2,
+        dim_to_compute_slepians,
+        Kup,
+        Kdown,
+        source_sol,
+        source_irr,
+        option="One-shot-diffusion",
+        step_prog=1,
 ):
     """
     A function for getting the edge concentration set
@@ -234,26 +234,26 @@ def cluster_on_neigh(
     if option == "One-shot-diffusion":
         if dim_to_compute_slepians < 2:
             LKup = ((np.linalg.matrix_power(Lup, Kup) != 0) * 1)[
-                source_sol == 1, :
-            ].tolist()
+                   source_sol == 1, :
+                   ].tolist()
         if dim_to_compute_slepians > 0:
             LKdown = ((np.linalg.matrix_power(Ldown, Kdown) != 0) * 1)[
-                source_irr == 1, :
-            ].tolist()
+                     source_irr == 1, :
+                     ].tolist()
     elif option == "Progressive-diffusion":
         if dim_to_compute_slepians < 2:
             LKup = []
             for k in range(1, Kup + 1, step_prog):
                 LKup_tmp = ((np.linalg.matrix_power(Lup, k) != 0) * 1)[
-                    source_sol == 1, :
-                ].tolist()
+                           source_sol == 1, :
+                           ].tolist()
                 LKup = LKup + LKup_tmp
         if dim_to_compute_slepians > 0:
             LKdown = []
             for k in range(1, Kdown + 1, step_prog):
                 LKdown_tmp = ((np.linalg.matrix_power(Ldown, k) != 0) * 1)[
-                    source_irr == 1, :
-                ].tolist()
+                             source_irr == 1, :
+                             ].tolist()
                 LKdown = LKdown + LKdown_tmp
     else:
         raise ValueError("Option not recognized")
@@ -283,12 +283,12 @@ def cluster_on_neigh(
 
 
 def get_topological_slepians(
-    c_complex: CellComplex | SimplicialComplex | CellComplexBRep,
-    dim_to_compute_slepians: int,
-    option="One-shot-diffusion",
-    diff_order_sol=1,
-    diff_order_irr=1,
-    step_prog=1,
+        c_complex: CellComplex | SimplicialComplex | CellComplexBRep,
+        dim_to_compute_slepians: int,
+        option="One-shot-diffusion",
+        diff_order_sol=1,
+        diff_order_irr=1,
+        step_prog=1,
 ):
     B1, B2 = compute_b1b2_boundary_matrices(c_complex)
     F_sol, F_irr = get_frequency_mask(
@@ -314,10 +314,10 @@ def get_topological_slepians(
 
 
 def topological_slepians_positional_encoding(
-    t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
-    dim_positional_encodings: int,
-    length_pos_enc: int,
-    padding=True,
+        t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
+        dim_positional_encodings: int,
+        length_pos_enc: int,
+        padding=True,
 ):
     if isinstance(t_complex, SimplicialComplex):
         raise NotImplementedError("SimplicialComplex not supported yet.")
@@ -327,9 +327,9 @@ def topological_slepians_positional_encoding(
 
 class TopologicalSlepiansPE(BasePositionalEncodings):
     def generate_positional_encodings(
-        self,
-        t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
-        length_positional_encodings: int,
+            self,
+            t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
+            length_positional_encodings: int,
     ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
         pe = dict()
         for dim in range(t_complex.dim + 1):

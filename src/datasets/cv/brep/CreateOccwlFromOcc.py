@@ -11,15 +11,14 @@ from OCC.Core.TopoDS import (
     TopoDS_Compound,
     TopoDS_CompSolid,
 )
-
+from occwl.compound import Compound
+from occwl.edge import Edge
+from occwl.face import Face
+from occwl.shell import Shell
 # occwl
 from occwl.solid import Solid
-from occwl.compound import Compound
-from occwl.shell import Shell
-from occwl.face import Face
-from occwl.edge import Edge
-from occwl.wire import Wire
 from occwl.vertex import Vertex
+from occwl.wire import Wire
 
 
 def create_occwl(topo_ds_shape):

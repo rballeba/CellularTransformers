@@ -6,6 +6,7 @@ from OCC.Core.BRepBndLib import brepbndlib_AddOptimal
 from OCC.Core.Bnd import Bnd_Box
 # occwl
 from occwl.solid import Solid
+
 from datasets.cv.brep.CreateOccwlFromOcc import create_occwl
 
 

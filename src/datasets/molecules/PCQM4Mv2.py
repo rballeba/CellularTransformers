@@ -1,5 +1,4 @@
 import os
-from concurrent.futures import ProcessPoolExecutor, as_completed
 from multiprocessing import cpu_count
 from typing import Optional
 
@@ -9,7 +8,6 @@ from ogb.lsc import PCQM4Mv2Dataset
 from rdkit.Chem import BondType
 from rdkit.Chem.rdchem import BondType as BT
 from torch_geometric.data import Data
-from tqdm import tqdm
 
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData
@@ -31,12 +29,12 @@ class PCQM4Mv2(BaseDataset):
     of molecules."""
 
     def __init__(
-        self,
-        dataset_modality: DataModality,
-        length_positional_encodings: int = 8,
-        save_dir_root: str = "./data",
-        positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
-        force_reload: bool = False,
+            self,
+            dataset_modality: DataModality,
+            length_positional_encodings: int = 8,
+            save_dir_root: str = "./data",
+            positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
+            force_reload: bool = False,
     ):
         super().__init__(
             task_modality=TaskModality.WHOLE_INPUT_REGRESSION,
@@ -64,10 +62,10 @@ class PCQM4Mv2(BaseDataset):
     @property
     def molecules_are_generated(self) -> bool:
         return (
-            os.path.exists(self.molecules_path())
-            and os.path.exists(self.length_file)
-            and os.path.exists(self.neighborhood_matrices_path())
-            and os.path.exists(self.split_path())
+                os.path.exists(self.molecules_path())
+                and os.path.exists(self.length_file)
+                and os.path.exists(self.neighborhood_matrices_path())
+                and os.path.exists(self.split_path())
         )
 
     @property
@@ -115,7 +113,7 @@ class PCQM4Mv2(BaseDataset):
         return base_path
 
     def process_single_molecule(
-        self, args: tuple[int, str, Float[torch.Tensor, "..."]]
+            self, args: tuple[int, str, Float[torch.Tensor, "..."]]
     ) -> None:
         i, smiles, y = args
         # Generate and save molecule cell complexes
@@ -293,7 +291,7 @@ class PCQM4Mv2(BaseDataset):
 
     @property
     def valid_indices(
-        self,
+            self,
     ) -> Optional[Int[torch.Tensor, "number_of_validation_samples"]]:
         if self._val_indices is None:
             self._val_indices = torch.load(self.split_path("valid"))

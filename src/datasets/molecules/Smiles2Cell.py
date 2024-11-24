@@ -4,7 +4,6 @@ from rdkit import Chem
 from rdkit.Chem import AllChem
 from rdkit.Chem.rdchem import BondDir as BD, ChiralType, BondType
 from rdkit.Chem.rdchem import BondStereo as BS
-from rdkit.Chem.rdchem import BondType as BT
 from rdkit.Chem.rdchem import HybridizationType
 from toponetx import CellComplex
 from torch_geometric.utils import one_hot, scatter
@@ -32,7 +31,7 @@ def compute_ring_features(ring: tuple[int], molecule: Chem.Mol) -> torch.Tensor:
 
 
 def smiles2cell_length(
-    atoms_in_dataset: list[str], bonds_in_dataset: list[BondType]
+        atoms_in_dataset: list[str], bonds_in_dataset: list[BondType]
 ) -> dict[int, int]:
     return {
         0: 13 + len(atoms_in_dataset),  # Atom features
@@ -42,7 +41,7 @@ def smiles2cell_length(
 
 
 def get_molecule_and_conformer(
-    smiles: str, use_conformer: bool = False, conformer_max_attempts: int = 5000
+        smiles: str, use_conformer: bool = False, conformer_max_attempts: int = 5000
 ) -> tuple[Chem.Mol, Chem.Conformer]:
     """
     Get the molecule and a conformer from a SMILES string.
@@ -63,10 +62,10 @@ def get_molecule_and_conformer(
 
 
 def smiles2cell(
-    smiles: str,
-    use_positions: bool,
-    atoms_in_dataset: list[str],
-    bonds_in_dataset: list[BondType],
+        smiles: str,
+        use_positions: bool,
+        atoms_in_dataset: list[str],
+        bonds_in_dataset: list[BondType],
 ) -> CellComplex:
     r"""Converts a SMILES string into a cellular_data complex following
     the procedure described in the paper "E(n) Equivariant Topological Neural Networks"
@@ -275,7 +274,7 @@ def smiles2cell(
 
 
 def extract_molecule_signals(
-    cell_complex: CellComplex,
+        cell_complex: CellComplex,
 ) -> dict[int, Float[torch.Tensor, "..."]]:
     signals = dict()
     for dim in range(cell_complex.dim + 1):

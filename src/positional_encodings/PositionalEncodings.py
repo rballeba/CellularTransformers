@@ -27,9 +27,9 @@ class PositionalEncodingsType(Enum):
 
 
 def get_positional_encodings(
-    t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
-    pe_type: PositionalEncodingsType,
-    length_positional_encodings: int,
+        t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
+        pe_type: PositionalEncodingsType,
+        length_positional_encodings: int,
 ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
     match pe_type:
         case PositionalEncodingsType.HODGE_LAPLACIAN_EIGENVECTORS:
