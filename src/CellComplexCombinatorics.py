@@ -1,6 +1,9 @@
 import scipy
-from toponetx import CellComplex
+from toponetx import CellComplex, SimplicialComplex
 from toponetx.utils import incidence_to_adjacency
+
+from datasets.cv.brep.CellComplexBRep import CellComplexBRep
+from datasets.cv.brep.Neighborhoods import hodge_laplacian_matrix as hodge_lap_brep
 
 
 def cc_incidence_matrix(
@@ -201,3 +204,23 @@ def upper_adjacency(
         B_T = cc_incidence_matrix(cell_complex, dim + 1, signed=False).transpose()
         A = incidence_to_adjacency(B_T, s=s)
         return A.tocoo()
+
+
+def compute_hodge_laplacian_matrix(
+        t_complex: SimplicialComplex | CellComplex | CellComplexBRep, dim: int, signed=True
+):
+    # Check type of t_complex
+    if isinstance(t_complex, SimplicialComplex):
+        return t_complex.hodge_laplacian_matrix(dim, signed=signed)
+    elif isinstance(t_complex, CellComplex):
+        return hodge_laplacian_matrix(t_complex, dim, signed=signed)
+    else:
+        # CellComplexBRep
+        return hodge_lap_brep(t_complex, dim, signed=signed)
+
+
+def normalize_laplacian(H: scipy.sparse.spmatrix):
+    # We assume that the matrix is a scipy sparse matrix. We normalize by multiplying by D^{-1/2} where D is the
+    # diagonal matrix of the Hodge Laplacian H.
+    inverse_squared_diagonal = (scipy.sparse.diags(H.diagonal()).sqrt()).power(-1)
+    return inverse_squared_diagonal @ H @ inverse_squared_diagonal

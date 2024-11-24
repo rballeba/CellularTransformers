@@ -4,10 +4,9 @@ from jaxtyping import Float
 from toponetx import CellComplex, SimplicialComplex
 
 from MathUtils import (
-    compute_hodge_laplacian_matrix,
-    normalize_laplacian,
     eigenvectors_smallest_k_eigenvalues,
 )
+from CellComplexCombinatorics import compute_hodge_laplacian_matrix, normalize_laplacian
 from datasets.cv.brep.CellComplexBRep import CellComplexBRep
 from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 
