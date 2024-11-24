@@ -5,8 +5,8 @@ from toponetx.classes import CellComplex, SimplicialComplex
 
 from CellComplexCombinatorics import lower_adjacency, upper_adjacency
 from datasets.cv.brep.CellComplexBRep import CellComplexBRep
-from datasets.cv.brep.Neighborhoods import lower_adjacency as lower_adjacency_brep
-from datasets.cv.brep.Neighborhoods import upper_adjacency as upper_adjacency_brep
+from datasets.cv.brep.CombinatoricsBrep import lower_adjacency as lower_adjacency_brep, \
+    upper_adjacency as upper_adjacency_brep
 from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 
 

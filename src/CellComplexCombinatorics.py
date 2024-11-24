@@ -1,9 +1,12 @@
+from itertools import chain, combinations
+
+import networkx as nx
 import scipy
 from toponetx import CellComplex, SimplicialComplex
 from toponetx.utils import incidence_to_adjacency
 
 from datasets.cv.brep.CellComplexBRep import CellComplexBRep
-from datasets.cv.brep.Neighborhoods import hodge_laplacian_matrix as hodge_lap_brep
+from datasets.cv.brep.CombinatoricsBrep import hodge_laplacian_matrix as hodge_lap_brep
 
 
 def cc_incidence_matrix(
@@ -224,3 +227,89 @@ def normalize_laplacian(H: scipy.sparse.spmatrix):
     # diagonal matrix of the Hodge Laplacian H.
     inverse_squared_diagonal = (scipy.sparse.diags(H.diagonal()).sqrt()).power(-1)
     return inverse_squared_diagonal @ H @ inverse_squared_diagonal
+
+
+def barycentric_subdivision_1_skeleton_cell_complex(c_complex: CellComplex):
+    nodes = list(c_complex.nodes)
+    edges = list(c_complex.edges)
+    cells = list(c_complex.cells)
+    map_cells_graph_vertices = {
+        cell: graph_vertex for graph_vertex, cell in enumerate(nodes + edges + cells)
+    }
+    graph = nx.Graph()
+    graph.add_nodes_from(range(len(map_cells_graph_vertices)))
+    # Add labels to the nodes corresponding to the cells
+    nx.set_node_attributes(
+        graph, {i: cell for i, cell in enumerate(nodes + edges + cells)}, "cell"
+    )
+    for edge in edges:
+        graph.add_edge(
+            map_cells_graph_vertices[edge[0]], map_cells_graph_vertices[edge]
+        )
+        graph.add_edge(
+            map_cells_graph_vertices[edge[1]], map_cells_graph_vertices[edge]
+        )
+    for cell in cells:
+        for vertex in cell.elements:
+            graph.add_edge(
+                map_cells_graph_vertices[cell], map_cells_graph_vertices[vertex]
+            )
+        for edge in cell.boundary:
+            if edge in map_cells_graph_vertices:
+                edge_in_graph = map_cells_graph_vertices[edge]
+            else:
+                edge_in_graph = map_cells_graph_vertices[edge[::-1]]
+            graph.add_edge(map_cells_graph_vertices[cell], edge_in_graph)
+    return graph, map_cells_graph_vertices
+
+
+def barycentric_subdivision_1_skeleton_cell_complex_brep(c_complex: CellComplexBRep):
+    nodes = list(c_complex.vertices)
+    edges = list(c_complex.edges)
+    cells = list(c_complex.faces)
+    map_cells_graph_vertices = {
+        cell: graph_vertex for graph_vertex, cell in enumerate(nodes + edges + cells)
+    }
+    graph = nx.Graph()
+    graph.add_nodes_from(range(len(map_cells_graph_vertices)))
+    # Add labels to the nodes corresponding to the cells
+    nx.set_node_attributes(
+        graph, {i: cell for i, cell in enumerate(nodes + edges + cells)}, "cell"
+    )
+    for edge in edges:
+        graph.add_edge(
+            map_cells_graph_vertices[edge.vertex1], map_cells_graph_vertices[edge]
+        )
+        graph.add_edge(
+            map_cells_graph_vertices[edge.vertex2], map_cells_graph_vertices[edge]
+        )
+    for cell in cells:
+        for edge in cell.edges:
+            graph.add_edge(
+                map_cells_graph_vertices[cell], map_cells_graph_vertices[edge.vertex1]
+            )
+            graph.add_edge(
+                map_cells_graph_vertices[cell], map_cells_graph_vertices[edge.vertex2]
+            )
+            graph.add_edge(
+                map_cells_graph_vertices[cell], map_cells_graph_vertices[edge]
+            )
+    return graph, map_cells_graph_vertices
+
+
+def barycentric_subdivision_1_skeleton_simplicial_complex(s_complex: SimplicialComplex):
+    simplices = [frozenset(s) for s in s_complex.simplices]
+    map_cells_graph_vertices = {
+        cell: graph_vertex for graph_vertex, cell in enumerate(simplices)
+    }
+    G = nx.Graph()
+    G.add_nodes_from(range(len(map_cells_graph_vertices)))
+    for simplex in simplices:
+        for face in chain.from_iterable(
+                combinations(list(simplex), r) for r in range(1, len(simplex))
+        ):
+            face_as_set = frozenset(face)
+            G.add_edge(
+                map_cells_graph_vertices[simplex], map_cells_graph_vertices[face_as_set]
+            )
+    return G, map_cells_graph_vertices

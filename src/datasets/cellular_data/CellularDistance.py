@@ -4,7 +4,7 @@ from jaxtyping import Float
 from toponetx import CellComplex
 
 from datasets.cv.brep.CellComplexBRep import CellComplexBRep
-from positional_encodings.BarycentricSubdivision import barycentric_subdivision_1_skeleton_cell_complex, \
+from CellComplexCombinatorics import barycentric_subdivision_1_skeleton_cell_complex, \
     barycentric_subdivision_1_skeleton_cell_complex_brep
 
 

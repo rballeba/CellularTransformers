@@ -11,7 +11,7 @@ from toponetx.classes import SimplicialComplex
 
 from CellComplexCombinatorics import cc_incidence_matrix
 from datasets.cv.brep.CellComplexBRep import CellComplexBRep
-from datasets.cv.brep.Neighborhoods import get_boundary_matrix as get_boundary_matrix_brep
+from datasets.cv.brep.CombinatoricsBrep import get_boundary_matrix as get_boundary_matrix_brep
 from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
 from positional_encodings.SignalProcessing import pad_atoms_if_needed
 
