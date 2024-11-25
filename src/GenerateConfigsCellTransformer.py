@@ -37,7 +37,11 @@ def generate_config(
     experiment_config_instance.model_config.init_args["positional_encoding_type"] = pe
     experiment_config_instance.dataset_config.init_args["positional_encoding_type"] = pe
     # Set mask type.
-    experiment_config_instance.model_config.init_args["attention_mask_types"] = mask
+    if "attention_mask_types" in experiment_config_instance.model_config.init_args:
+        experiment_config_instance.model_config.init_args["attention_mask_types"] = mask
+    else:
+        # GPS Transformer
+        experiment_config_instance.model_config.init_args["attention_mask_type"] = mask
     # Set forget dimensions. If True, then tensor diagrams must not be provided.
     experiment_config_instance.model_config.init_args["forget_dimensions"] = forget_dims
     if forget_dims:

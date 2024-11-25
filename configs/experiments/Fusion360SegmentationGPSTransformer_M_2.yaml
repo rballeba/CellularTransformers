@@ -1,6 +1,6 @@
 # Model config details
 model_config:
-  class_path: builders.CellularTransformerBuilder.GPSCellularTransformerBuilder
+  class_path: builders.GPSCellularTransformerBuilder.GPSCellularTransformerBuilder
   init_args:
     input_sizes:
       # These input sizes can be found in the file datasets/cv/brep/Fusion360Segmentation.py
@@ -17,7 +17,6 @@ model_config:
     hidden_size: 64
     num_heads: 4
     dropout_attention: 0.0
-    drop_path_probability: 0.0
     dropout_activations: 0.0
     dropout_final_mlp: 0.0
     dropout_input_projections: 0.0
@@ -27,7 +26,7 @@ model_config:
     layer_tensor_diagrams: '0->0,0->1,1->0,1->1,1->2,2->1,2->2'
     forget_dimensions: False
     positional_encoding_type: 'BSPe'
-    attention_mask_types: 'sum'
+    attention_mask_type: 'sum'
     readout: 'no_readout_faces'
 
 # Dataset builder details
