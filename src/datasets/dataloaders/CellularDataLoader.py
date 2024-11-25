@@ -135,7 +135,7 @@ def collate_neighborhood_matrices(
                 )
                 for example in batch
             ]
-            dense_block_diag = torch.block_diag(distance_matrices)
+            dense_block_diag = torch.block_diag(*distance_matrices)
             sparse_block_diag = dense_tensor_to_scipy_sparse(dense_block_diag)
             neighborhood_matrices[key] = sparse_block_diag
     return neighborhood_matrices

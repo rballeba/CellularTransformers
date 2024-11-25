@@ -29,7 +29,7 @@ def cellular_distance_cell_complex(t_complex: CellComplex) -> dict[int, Float[to
     return distances
 
 
-def cellular_distance_cell_complex_brep(t_complex: CellComplexBRep) -> dict[int, Float[torch.Tensor, '...']]:
+def cellular_distance_cell_complex_brep(t_complex: CellComplexBRep, max_distance: float = 10000.0) -> dict[int, Float[torch.Tensor, '...']]:
     G, map_cells_graph_vertices = (
         barycentric_subdivision_1_skeleton_cell_complex_brep(t_complex)
     )
@@ -51,11 +51,14 @@ def cellular_distance_cell_complex_brep(t_complex: CellComplexBRep) -> dict[int,
                 i, j = cells_to_index[c1], cells_to_index[c2]
                 if i == j:
                     continue
-                if i < j:
-                    distances[dim][i, j] = barycentric_shortest_path_distances[map_cells_graph_vertices[c1]][
-                        map_cells_graph_vertices[c2]]
                 else:
-                    distances[dim][i, j] = distances[dim][j, i]
+                    try:
+                        distances[dim][i, j] = barycentric_shortest_path_distances[map_cells_graph_vertices[c1]][
+                            map_cells_graph_vertices[c2]]
+                    except KeyError:
+                        # The two cells are not connected, we set the distance to the maximum. See
+                        # https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.unweighted.all_pairs_shortest_path_length.html
+                        distances[dim][i, j] = max_distance
     return distances
 
 

@@ -45,14 +45,9 @@ class GPSCellularTransformerBuilder(BaseBuilder):
                     )
                 case "readout":
                     self.init_params["readout"] = Readout(value)
-                case "attention_mask_types":
-                    if isinstance(value, list):
-                        proc_attention_mask_types = list()
-                        for v in value:
-                            proc_attention_mask_types.append(MaskType(v))
-                    else:
-                        proc_attention_mask_types = MaskType(value)
-                    self.init_params["attention_mask_types"] = proc_attention_mask_types
+                case "attention_mask_type":
+                    proc_attention_mask_type = MaskType(value)
+                    self.init_params["attention_mask_type"] = proc_attention_mask_type
                 case _:
                     self.init_params[key] = value
 

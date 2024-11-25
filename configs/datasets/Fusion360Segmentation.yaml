@@ -1,6 +1,6 @@
 class_path: builders.Fusion360SegmentationBuilder.Fusion360SegmentationBuilder
 init_args:
   dataset_modality: 'cell_complex'
-  length_positional_encodings: 6
+  length_positional_encodings: 12
   save_dir_root: '/data-fast/127-data2/rballester/CellularTransformers/data'
   positional_encoding_type: 'HodgeLapEig'

@@ -59,7 +59,6 @@ class SparseMultiHeadAttention(nn.Module):
         # Mask type. For SUM, we have a weight parameter to control the importance of the mask.
         if self.attention_mask_type == MaskType.SUM:
             self.bias_importance = nn.Parameter(torch.tensor(1.0))
-            self.bias_importance_bias = nn.Parameter(torch.tensor(0.0))
 
         # Initialization
         self.initialization = initialization
@@ -146,10 +145,11 @@ class SparseMultiHeadAttention(nn.Module):
         if self.attention_mask_type == MaskType.SUM:
             # If we have a SUM mask type, we add the attention mask multiplied by the bias_importance parameter.
             # We perform this addition on each head.
+            att_bias = self.bias_importance * attention_mask
             not_normalized_attn = dglsp.add(
                 not_normalized_attn,
                 generate_repeated_sparse_matrix(
-                    self.bias_importance * attention_mask + self.bias_importance_bias, self.num_heads
+                    self.bias_importance * attention_mask, self.num_heads
                 ),
             )
         # Normalize the attention coefficients

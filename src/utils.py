@@ -10,6 +10,8 @@ import torch
 from dgl import sparse as dglsp
 from dgl.sparse import SparseMatrix
 from tqdm import tqdm
+import pandas as pd
+import matplotlib.pyplot as plt
 
 
 def scipy_sparse_matrix_to_dgl_sparse(
@@ -95,10 +97,6 @@ def execute_multithread_with_block(function: Callable, args: list[Any], max_work
 
 def dense_tensor_to_scipy_sparse(dense_tensor: torch.Tensor) -> scipy.sparse.spmatrix:
     return scipy.sparse.csr_matrix(dense_tensor.numpy())
-
-
-import pandas as pd
-import matplotlib.pyplot as plt
 
 
 def visualize_loss_metrics_csv(metrics_csv_file: str, plot_type: str = 'loss') -> None:

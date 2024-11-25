@@ -484,6 +484,8 @@ class GPSCellularTransformer(BaseModel):
             h_joint = self.attention_layers[layer_idx](
                 h_joint, joint_batch_matrix, joint_attention_matrix, joint_signal_belongings
             )
+        # Apply final layer normalization as in prenorm transformers.
+        h_joint = self.final_normalization_layers(h_joint)
         h_updated = GPSPointCloudAttentionLayer.disentangle_signals(
             reference_disentangled_x=h, x=h_joint
         )
@@ -499,6 +501,8 @@ class GPSCellularTransformer(BaseModel):
         for layer_idx in range(self.num_layers):
             h = self.attention_layers[layer_idx](h, batch_matrices, attention_matrices,
                                                  signals_belongings)
+        # Apply final layer normalization as in prenorm transformers.
+        h = {dim: self.final_normalization_layers[str(dim)](h[dim]) for dim in h}
         return h
 
     def forward_cell_complex(self, x: CellComplexData) -> Float[torch.Tensor, "..."]:
@@ -533,20 +537,11 @@ class GPSCellularTransformer(BaseModel):
         else:
             h = self.forward_hierarchical_attention(
                 h, batch_matrices, attention_matrices, x.other_features["signals_belonging"]
-            )
-        # Apply final layer normalization as in prenorm transformers.
-        h = self.forward_final_layer_normalization(h)
+            )            
         # Perform predictions and readout.
         out = self.forward_readout(h, x.other_features["signals_belonging"])
         return out
-
-    def forward_final_layer_normalization(
-            self, h: dict[int, Float[torch.Tensor, "..."]]
-    ) -> dict[int, Float[torch.Tensor, "..."]]:
-        if self.forget_dimensions:
-            return self.final_normalization_layers(h)
-        else:
-            return {dim: self.final_normalization_layers[str(dim)](h[dim]) for dim in h}
+        
 
     def forward_simplicial_complex(
             self, x: SimplicialComplexData
