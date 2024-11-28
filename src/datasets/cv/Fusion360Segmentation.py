@@ -225,7 +225,7 @@ class Fusion360Segmentation(BaseDataset):
         stp_files = self.obtain_step_filenames()
         return len(stp_files)
 
-    def obtain_indices_splits(self, args_list: list[tuple[int, str]], val_percentage: float = 0.2) \
+    def obtain_indices_splits(self, args_list: list[tuple[int, str]], val_percentage: float = 0.1875) \
             -> dict[str, Int[torch.Tensor, "number_of_samples"]]:
         with open(self.train_test_official_split_path, "r") as f:
             splits = json.load(f)
