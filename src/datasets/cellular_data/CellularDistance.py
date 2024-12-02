@@ -8,24 +8,27 @@ from CellComplexCombinatorics import barycentric_subdivision_1_skeleton_cell_com
     barycentric_subdivision_1_skeleton_cell_complex_brep
 
 
-def cellular_distance_cell_complex(t_complex: CellComplex) -> dict[int, Float[torch.Tensor, '...']]:
+def cellular_distance_cell_complex(t_complex: CellComplex, max_distance: float = 10000.0) -> dict[int, Float[torch.Tensor, '...']]:
     G, map_cells_graph_vertices = (
         barycentric_subdivision_1_skeleton_cell_complex(t_complex)
     )
     barycentric_shortest_path_distances = dict(nx.all_pairs_shortest_path_length(G))
     distances = {}
     # First we build distance matrices for vertices, then for edges, and finally for faces
-    for dim, simplices in enumerate([t_complex.nodes, t_complex.edges, t_complex.cells]):
-        distances[dim] = torch.zeros((len(simplices), len(simplices)))
-        for i, v1 in enumerate(simplices):
-            for j, v2 in enumerate(simplices):
+    for dim, cells in enumerate([t_complex.nodes, t_complex.edges, t_complex.cells]):
+        distances[dim] = torch.zeros((len(cells), len(cells)))
+        for i, v1 in enumerate(cells):
+            for j, v2 in enumerate(cells):
                 if i == j:
                     continue
-                if i < j:
-                    distances[dim][i, j] = barycentric_shortest_path_distances[map_cells_graph_vertices[v1]][
-                        map_cells_graph_vertices[v2]]
                 else:
-                    distances[dim][i, j] = distances[dim][j, i]
+                    try:
+                        distances[dim][i, j] = barycentric_shortest_path_distances[map_cells_graph_vertices[v1]][
+                            map_cells_graph_vertices[v2]]
+                    except KeyError:
+                        # The two cells are not connected, we set the distance to the maximum. See
+                        # https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.unweighted.all_pairs_shortest_path_length.html
+                        distances[dim][i, j] = max_distance
     return distances
 
 
