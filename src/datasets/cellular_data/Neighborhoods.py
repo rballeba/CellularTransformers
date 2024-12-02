@@ -10,6 +10,7 @@ from CellComplexCombinatorics import (
     hodge_laplacian_matrix,
 )
 from datasets.DataTypes import NeighborhoodMatrixType, NeighborhoodType
+from datasets.cellular_data.CellularDistance import cellular_distance
 
 
 def get_boundary_matrix(cell_complex: CellComplex, dim: int) -> scipy.sparse.spmatrix:
