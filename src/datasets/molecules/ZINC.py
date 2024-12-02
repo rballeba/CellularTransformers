@@ -33,7 +33,8 @@ def combine_logP_SA_cycle_normalized_and_smiles(smiles: list[str], zinc_subdatas
     for idx in indices_to_pick:
         smile = smiles[idx]
         logP_SA_cycle_normalized = zinc_subdataset[idx]['logP_SA_cycle_normalized']
-        df = df.append({'smile': smile, 'logP_SA_cycle_normalized': logP_SA_cycle_normalized}, ignore_index=True)
+        new_row = pd.DataFrame({'smile': smile, 'logP_SA_cycle_normalized': logP_SA_cycle_normalized})
+        df = pd.concat([df, new_row], ignore_index=True)
     return df
 
 
