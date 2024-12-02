@@ -29,15 +29,15 @@ from positional_encodings.PositionalEncodings import (
 
 def combine_logP_SA_cycle_normalized_and_smiles(smiles: list[str], zinc_subdataset: Dataset,
                                                 indices_to_pick: list[int]) -> pd.DataFrame:
-    df = pd.DataFrame()
+    # Predefine the columns with empty lists
+    df = pd.DataFrame(columns=['smile', 'logP_SA_cycle_normalized'])
+
     for idx in indices_to_pick:
         smile = smiles[idx]
         logP_SA_cycle_normalized = zinc_subdataset[idx]['logP_SA_cycle_normalized']
         next_index = len(df)
-        df.loc[next_index] = {
-            'smile': smile,
-            'logP_SA_cycle_normalized': logP_SA_cycle_normalized
-        }
+        df.loc[next_index] = [smile, logP_SA_cycle_normalized]
+
     return df
 
 
