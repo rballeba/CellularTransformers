@@ -1,67 +1,18 @@
 Generate PCQM4Mv2 configs (from src folder):
 
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/PCQM4Mv2CellTransformer_M.yaml ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_M -p BSPe -p RWBSPe -m sum -m product -f
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/PCQM4Mv2CellTransformer_GPS.yaml ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_GPS -p BSPe -p RWBSPe -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/PCQM4Mv2CellTransformer_GPS_full_regularized.yaml ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_GPS_full_regularized -p HodgeLapEig -p RWBSPe -m sum -f
 
 Generate ZINC configs (from src folder):
 
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_GPS_Add_0.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_Add_0 -p HodgeLapEig -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_GPS_Set2Set.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_Set2Set -p HodgeLapEig -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_GPS_BasicCombine_0.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_BasicCombine_0 -p HodgeLapEig -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_GPS_Max_0.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_Max_0 -p HodgeLapEig -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_GPS_Mean_0.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_Mean_0 -p HodgeLapEig -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_GPS_R_2_Add_0.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_R_2_Add_0 -p HodgeLapEig -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_GPS_R_2_Set2Set.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_R_2_Set2Set -p HodgeLapEig -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_GPS_R_2_GlobalAdd.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_R_2_GlobalAdd -p HodgeLapEig -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_GPS_NR_Add_0.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_NR_Add_0 -p HodgeLapEig -m product -f
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_GPS_NR_Set2Set.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_NR_Set2Set -p HodgeLapEig -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/ZINCCellTransformer_GPS_NR_GlobalAdd.yaml ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_NR_GlobalAdd -p HodgeLapEig -m product -f
 
 Generate Fusion360Segmentation configs (from src folder):
 
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer -p HodgeLapEig -m product -m sum -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_S.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_S -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_S_2.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_S_2 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_S_3.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_S_3 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_XS.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_XS -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_L.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_L_2.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_2 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_L_3.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_3 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_L_4.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_4 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_L_5.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_5 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_L_6.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_6 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationTransformer_L_7.yaml ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_7 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationGPSTransformer_M.yaml ../configs/auto_generated/experiments/Fusion360SegmentationGPSTransformer_M -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360SegmentationGPSTransformer_M_2.yaml ../configs/auto_generated/experiments/Fusion360SegmentationGPSTransformer_M_2 -p HodgeLapEig -p BSPe -p RWBSPe -m product -m sum -f
 
 Generate Molhiv configs (from src folder):
 
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_S.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_S -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_S_2.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_S_2 -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_S_M.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_S_M -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M_2.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M_2 -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M_3.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M_3 -p HodgeLapEig -p BSPe -p RWBSPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M_4.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M_4 -p HodgeLapEig -p BSPe -p RWBSPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M_5.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M_5 -p BSPe -p RWBSPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M_6.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M_6 -p BSPe -p RWBSPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M_7.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M_7 -p BSPe -p RWBSPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M_8.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M_8 -p BSPe -p RWBSPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M_9.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M_9 -p BSPe -p RWBSPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M_10.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M_10 -p BSPe -p RWBSPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M_11.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M_11 -p BSPe -p RWBSPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_M_12.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_M_12 -p BSPe -p RWBSPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_L.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_L -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_L_2.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_L_2 -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_L_3.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_L_3 -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_L_4.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_L_4 -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_L_5.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_L_5 -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_L_6.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_L_6 -p HodgeLapEig -p BSPe -p RWBSPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_XL.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_XL -p HodgeLapEig -p BSPe -p RWBSPe  -m sum -m product -f
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_GPS.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_GPS -p HodgeLapEig -p BSPe -p RWBSPe -p RWPe -p TopoSlepiansPE -p HodgeletsPE  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_GPS_unweighted.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_GPS_unweighted -p HodgeLapEig -p BSPe -p RWBSPe  -m sum -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_GPS_focal_loss.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_GPS_focal_loss -p HodgeLapEig -p BSPe -p RWBSPe  -m sum -m product -f
 
 ---------------------------------------
 
@@ -80,7 +31,6 @@ python3 ./DatasetGeneration.py ../configs/datasets/Molhiv.yaml --all_encodings
 Generate Fusion360Segmentation dataset
 
 python3 ./DatasetGeneration.py ../configs/datasets/Fusion360Segmentation.yaml --all_encodings
-
 python3 ./DatasetGeneration.py ../configs/datasets/Fusion360Segmentation.yaml --regenerate_fusion360_val_percentage --val_percentage 0.1875 # 15 validation of the total ds
 python3 ./DatasetGeneration.py ../configs/datasets/Fusion360Segmentation.yaml --regenerate_fusion360_val_percentage --val_percentage 0.05 
 
@@ -88,70 +38,19 @@ python3 ./DatasetGeneration.py ../configs/datasets/Fusion360Segmentation.yaml --
 
 Train cellular transformer on PCQM4Mv2 (from src folder and after generating configurations and dataset):
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_M --num_processes_per_gpu 1  --gpus 1 2 3 5
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_GPS --num_processes_per_gpu 1  --gpus 1 2 3 4
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/PCQM4Mv2CellTransformer_GPS_full_regularized --num_processes_per_gpu 1  --gpus 1 2 3 4
-
 
 Train cellular transformer on ZINC (from src folder and after generating configurations and dataset)
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_Add_0 --num_processes_per_gpu 1  --gpus 1 2
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_Set2Set --num_processes_per_gpu 1  --gpus 1 2
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_BasicCombine_0 --num_processes_per_gpu 1  --gpus 3 4
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_Max_0 --num_processes_per_gpu 1  --gpus 0 5
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_Mean_0 --num_processes_per_gpu 1  --gpus 0 5
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_R_2_Add_0 --num_processes_per_gpu 1  --gpus 0 1
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_R_2_Set2Set --num_processes_per_gpu 1  --gpus 3 4
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_R_2_GlobalAdd --num_processes_per_gpu 1  --gpus 2 5
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_NR_Add_0 --num_processes_per_gpu 1  --gpus 0 1
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_NR_Set2Set --num_processes_per_gpu 1  --gpus 1
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellTransformer_GPS_NR_GlobalAdd --num_processes_per_gpu 1  --gpus 2 5
 
 Train cellular transformer on ogb molhiv (from src folder and after generating configurations and dataset)
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_S --num_processes_per_gpu 1  --gpus 0 1 2 3
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_S_2 --num_processes_per_gpu 1  --gpus 2 4 5
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_S_M --num_processes_per_gpu 1  --gpus 0 1 2 3
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M --num_processes_per_gpu 1  --gpus 0 1 2 3
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_2 --num_processes_per_gpu 1  --gpus 2 4 5
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_3 --num_processes_per_gpu 1  --gpus 4 5 6 7 8
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_4 --num_processes_per_gpu 1  --gpus 0 1 2 3
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_5 --num_processes_per_gpu 1  --gpus 0 1 2 3
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_6 --num_processes_per_gpu 1  --gpus 0 1 2 3 4
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_7 --num_processes_per_gpu 1  --gpus 1 2 3 4 5
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_8 --num_processes_per_gpu 1  --gpus 2 4 5
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_9 --num_processes_per_gpu 1  --gpus 0 1 2 3
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_10 --num_processes_per_gpu 1  --gpus 4 5
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_11 --num_processes_per_gpu 6  --gpus 7
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_M_12 --num_processes_per_gpu 1  --gpus 4 5
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_L --num_processes_per_gpu 1  --gpus 2 4 5
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_L_2 --num_processes_per_gpu 1  --gpus 0 1 2 3
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_L_3 --num_processes_per_gpu 1  --gpus 4 5 6
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_L_4 --num_processes_per_gpu 1  --gpus 0 1 2 3
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_L_5 --num_processes_per_gpu 1  --gpus 4 5 6
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_L_6 --num_processes_per_gpu 1  --gpus 1 2 3 4 5 6
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_XL --num_processes_per_gpu 1 --gpus 0 1 2 3 4
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS --num_processes_per_gpu 4 --gpus 0 1 2 3
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS_unweighted --num_processes_per_gpu 6 --gpus 6
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS_focal_loss --num_processes_per_gpu 6 --gpus 6
 
 # Train Fusion360Segmentation (from src folder and after generating configurations and dataset)
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer --num_processes_per_gpu 1 --gpus 5 6 7
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_S --num_processes_per_gpu 1 --gpus 0 5 6 7
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_S_2 --num_processes_per_gpu 1 --gpus 0 5 6 7
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_S_3 --num_processes_per_gpu 1 --gpus 0 5 6 7
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_XS --num_processes_per_gpu 1 --gpus 0 5 6 7
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L --num_processes_per_gpu 1 --gpus 0 4 5 6 7
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_2 --num_processes_per_gpu 1 --gpus 0 4 5 6 7
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_3 --num_processes_per_gpu 1 --gpus 0 4 5 6 7
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_4 --num_processes_per_gpu 1 --gpus 0 4 5 6 7
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_5 --num_processes_per_gpu 1 --gpus 0 4 5 6 7
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_6 --num_processes_per_gpu 1 --gpus 0 4 5 6 7
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationTransformer_L_7 --num_processes_per_gpu 1 --gpus 0 4 5 6 7
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationGPSTransformer_M --num_processes_per_gpu 1 --gpus 0 4 5 6 7
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationGPSTransformer_M_2 --num_processes_per_gpu 1 --gpus 0 4 5 6 7
-
 
 # Test specific experiments
 

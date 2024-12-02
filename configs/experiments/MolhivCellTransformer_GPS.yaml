@@ -36,7 +36,7 @@ dataset_config:
   init_args:
     dataset_modality: 'cell_complex'
     length_positional_encodings: 16
-    save_dir_root: '/data-fast/128-data1/rballester/CellularTransformers/data'
+    save_dir_root: '/data-fast/127-data2/rballester/CellularTransformers/data'
     positional_encoding_type: 'BSPe'
 
 #Optimizer configurations
