@@ -67,6 +67,8 @@ class AllPE(BasePositionalEncodings):
                 PositionalEncodingsType.RANDOM_WALKS: 8,
                 PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_RANDOM_WALKS_GRAPH: 8,
                 PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS: 8,
+                PositionalEncodingsType.HODGELETS: 8,
+                PositionalEncodingsType.TOPOLOGICAL_SLEPIANS: 8,
             }
         self.pe_and_lengths_to_consider = pe_and_lengths_to_consider
 
