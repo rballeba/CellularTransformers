@@ -208,21 +208,9 @@ def smiles2cell(
     row, col = edge_index
     hs = (z == 1).to(torch.float)
     num_hs = scatter(hs[row], col, dim_size=N, reduce="sum").tolist()
-    x1 = torch.tensor(type_idx)
-    x2 = (
-        torch.tensor([atomic_number, aromatic, sp, sp2, sp3, num_hs], dtype=torch.float)
-        .t()
-        .contiguous()
-    )
-    x3 = torch.tensor(chiralities)
-    x4 = (
-        torch.tensor(
-            [total_degrees, formal_charges, num_radical_electrons], dtype=torch.float
-        )
-        .t()
-        .contiguous()
-    )
-    x = torch.cat([x1, x2, x3, x4], dim=-1)
+    x = torch.tensor([type_idx, atomic_number, aromatic, sp, sp2, sp3, num_hs,
+                      chiralities, total_degrees, formal_charges, num_radical_electrons],
+                     dtype=torch.float).t().contiguous()
     # Create cell complex and add general features of the complex
     cell_complex = CellComplex()
     cell_complex.smiles = smiles
