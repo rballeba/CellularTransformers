@@ -10,6 +10,7 @@ from positional_encodings.BarycentricSubdivision import (
     BarycentricSubdivisionEigenvectorsPE,
 )
 from positional_encodings.BasePositionalEncodings import BasePositionalEncodings
+from positional_encodings.HodgeLaplacianEigenvalues import HodgeLaplacianEigenvaluesPE
 from positional_encodings.HodgeLaplacianEigenvectors import HodgeLaplacianEigenvectorsPE
 from positional_encodings.Hodgelets import HodgeletsPE
 from positional_encodings.RandomWalks import RandomWalkPE
@@ -37,6 +38,8 @@ def get_positional_encodings(
     match pe_type:
         case PositionalEncodingsType.HODGE_LAPLACIAN_EIGENVECTORS:
             pe_builder = HodgeLaplacianEigenvectorsPE()
+        case PositionalEncodingsType.HODGE_LAPLACIAN_EIGENVALUES:
+            pe_builder = HodgeLaplacianEigenvaluesPE()
         case PositionalEncodingsType.ZEROS:
             pe_builder = ZeroPE()
         case PositionalEncodingsType.TOPOLOGICAL_SLEPIANS:
