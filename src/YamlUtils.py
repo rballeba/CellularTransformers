@@ -10,6 +10,7 @@ from training.Configs import (
     DatasetConfig,
     OptimizerConfig,
     SchedulerConfig,
+    DatasetInputPreprocessingLayerConfig,
 )
 from training.losses.LossType import LossType
 from training.metrics.MetricType import MetricType
@@ -60,6 +61,10 @@ def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
             class_path=config["scheduler_config"]["class_path"],
             step=config["scheduler_config"]["step"],
             init_args=config["scheduler_config"]["init_args"],
+        ),
+        DatasetInputPreprocessingLayerConfig(
+            class_path=config["dataset_input_preprocessing_layer_config"]["class_path"],
+            init_args=config["dataset_input_preprocessing_layer_config"]["init_args"],
         ),
         save_path=config["save_path"],
         batch_size=config["batch_size"],

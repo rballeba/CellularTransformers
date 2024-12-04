@@ -18,6 +18,9 @@ class ExperimentConfig:
                         for the current experiment.
     - scheduler_config: SchedulerConfig containing the scheduler and the parameters to be passed to it
                         for the current experiment.
+    - dataset_input_preprocessing_layer_config: DatasetInputPreprocessingLayerConfig containing the dataset input
+                                                 preprocessing layer and the parameters to be passed to it for the
+                                                 current experiment.
     - save_path: str The path where the model will be saved.
     - batch_size: int The batch size to be used for the current experiment. The same batch size will be used for
                       training, validation, and testing.
@@ -35,6 +38,7 @@ class ExperimentConfig:
     dataset_config: "DatasetConfig"
     optimizer_config: "OptimizerConfig"
     scheduler_config: "SchedulerConfig"
+    dataset_input_preprocessing_layer_config: "DatasetInputPreprocessingLayerConfig"
     save_path: str
     batch_size: int
     max_epochs: int
@@ -102,6 +106,17 @@ class OptimizerConfig:
     """
     Configuration for the optimizer. class_path is the Optimizer class, and init_args are the arguments to be passed to
     the optimizer.
+    """
+
+    class_path: str
+    init_args: dict
+
+
+@dataclass
+class DatasetInputPreprocessingLayerConfig:
+    """
+    Configuration for the dataset input preprocessing layer. class_path is the DatasetInputPreprocessingLayer class, and
+    init_args are the arguments to be passed to the layer.
     """
 
     class_path: str

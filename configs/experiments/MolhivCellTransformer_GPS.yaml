@@ -39,6 +39,11 @@ dataset_config:
     save_dir_root: '/data-fast/127-data2/rballester/CellularTransformers/data'
     positional_encoding_type: 'BSPe'
 
+dataset_input_preprocessing_layer_config:
+  class_path: models.dataset_adapters.MoleculesInputPreprocessing.MolhivInputPreprocessing
+  init_args:
+    embedding_dim: 16
+
 #Optimizer configurations
 optimizer_config:
   class_path: torch.optim.AdamW

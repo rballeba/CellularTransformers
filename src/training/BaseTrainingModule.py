@@ -15,8 +15,7 @@ from torchmetrics.classification import BinaryAccuracy
 from datasets.BaseDataset import TaskModality
 from datasets.DataTypes import CellComplexData, SimplicialComplexData
 from models.BaseModel import BaseModel
-from models.dataset_adapters.DatasetInputPreprocessing import DatasetInputPreprocessingType
-from training.Configs import OptimizerConfig, SchedulerConfig
+from training.Configs import OptimizerConfig, SchedulerConfig, DatasetInputPreprocessingLayerConfig
 from training.losses.FocalLoss import binary_focal_loss
 from training.losses.Fusion360Losses import weighted_cross_entropy_fusion360
 from training.losses.LossType import LossType
@@ -24,7 +23,7 @@ from training.losses.MolhivLosses import binary_cross_entropy_with_logits_molhiv
 from training.metrics.IoUBrep import IoUBrep, IoUType
 from training.metrics.MetricType import MetricType
 from training.metrics.OGBMetric import OGBMetric
-from utils import partial_class_initialization
+from utils import partial_class_initialization, build_class
 
 
 class StepMode(Enum):
@@ -102,9 +101,9 @@ class BaseTrainingModule(L.LightningModule):
             task_modality: TaskModality,
             optimizer_config: OptimizerConfig,
             scheduler_config: SchedulerConfig,
+            dataset_input_preprocessing_layer: DatasetInputPreprocessingLayerConfig,
             metric_type: MetricType,
             loss_type: LossType,
-            dataset_input_processing_model: DatasetInputPreprocessingType,
     ):
         super().__init__()
         # Lightning special method to save hyperparameters and reload from checkpoint.
@@ -135,10 +134,14 @@ class BaseTrainingModule(L.LightningModule):
         # Optimization configuration
         self.optimizer_config = optimizer_config
         self.scheduler_config = scheduler_config
+        # Dataset input preprocessing layer
+        self.dataset_input_preprocessing_layer_config = dataset_input_preprocessing_layer
+        self.dataset_input_preprocessing_layer = self.create_dataset_input_preprocessing_layer()
 
     def forward(
             self, x: CellComplexData | SimplicialComplexData | Batch
     ) -> Float[torch.Tensor, "..."]:
+        x = self.dataset_input_preprocessing_layer(x)
         return self.model(x)
 
     def general_step(
@@ -256,6 +259,10 @@ class BaseTrainingModule(L.LightningModule):
             self.scheduler_config.class_path, **self.scheduler_config.init_args
         )
         return scheduler_fn(optimizer)
+
+    def create_dataset_input_preprocessing_layer(self):
+        return build_class(self.dataset_input_preprocessing_layer_config.class_path,
+                           **self.dataset_input_preprocessing_layer_config.init_args)
 
     def configure_optimizers(self) -> OptimizerLRScheduler:
         optimizer = self.create_optimizer()
