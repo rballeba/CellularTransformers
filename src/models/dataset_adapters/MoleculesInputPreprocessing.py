@@ -31,7 +31,7 @@ class AtomEncoder(nn.Module):
         # See Smiles2Cell.py for more information.
         encoded_features = 0
         for idx, emb_fn in self.categorical_indices_to_embedding_fns.items():
-            encoded_features += emb_fn(x_atoms[:, idx])
+            encoded_features += emb_fn(x_atoms[:, idx].long())
         for idx in self.non_categorical_indices:
             encoded_features += x_atoms[:, idx]
         return encoded_features
@@ -59,7 +59,7 @@ class BondEncoder(nn.Module):
         # See Smiles2Cell.py for more information.
         encoded_features = 0
         for idx, emb_fn in self.categorical_indices_to_embedding_fns.items():
-            encoded_features += emb_fn(x_bonds[:, idx])
+            encoded_features += emb_fn(x_bonds[:, idx].long())
         return encoded_features
 
 
@@ -80,7 +80,7 @@ class RingEncoder(nn.Module):
     def forward(self, x_rings: torch.Tensor):
         encoded_features = 0
         for idx, emb_fn in self.categorical_indices_to_embedding_fns.items():
-            encoded_features += emb_fn(x_rings[:, idx])
+            encoded_features += emb_fn(x_rings[:, idx].long())
         for idx in self.non_categorical_indices:
             encoded_features += x_rings[:, idx]
         return encoded_features

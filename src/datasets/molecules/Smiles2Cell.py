@@ -195,9 +195,9 @@ def smiles2cell(
         # Add other features.
         other_bonds_features += 2 * [other_bond_feat]
     edge_index = torch.tensor([rows, cols], dtype=torch.long)
-    edge_type = torch.tensor(edge_types, dtype=torch.long)
-    bond_stereo = torch.tensor(bond_stereos, dtype=torch.long)
-    bond_dir = torch.tensor(bond_dirs, dtype=torch.long)
+    edge_type = torch.tensor(edge_types, dtype=torch.long).unsqueeze(1)
+    bond_stereo = torch.tensor(bond_stereos, dtype=torch.long).unsqueeze(1)
+    bond_dir = torch.tensor(bond_dirs, dtype=torch.long).unsqueeze(1)
     other_bonds_features = torch.tensor(other_bonds_features, dtype=torch.long)
     edge_attr = torch.cat(
         [edge_type, bond_stereo, bond_dir, other_bonds_features], dim=1
