@@ -7,6 +7,7 @@ import torch
 import torch.nn.functional as F
 from jaxtyping import Float
 from lightning.pytorch.utilities.types import STEP_OUTPUT, OptimizerLRScheduler
+from torch import nn
 from torch_geometric.data import Batch
 from torchmetrics import MeanAbsoluteError, Accuracy, Metric, MetricCollection
 from torchmetrics.classification import BinaryAccuracy
@@ -14,6 +15,7 @@ from torchmetrics.classification import BinaryAccuracy
 from datasets.BaseDataset import TaskModality
 from datasets.DataTypes import CellComplexData, SimplicialComplexData
 from models.BaseModel import BaseModel
+from models.dataset_adapters.DatasetInputPreprocessing import DatasetInputPreprocessingType
 from training.Configs import OptimizerConfig, SchedulerConfig
 from training.losses.FocalLoss import binary_focal_loss
 from training.losses.Fusion360Losses import weighted_cross_entropy_fusion360
@@ -101,7 +103,8 @@ class BaseTrainingModule(L.LightningModule):
             optimizer_config: OptimizerConfig,
             scheduler_config: SchedulerConfig,
             metric_type: MetricType,
-            loss_type: LossType
+            loss_type: LossType,
+            dataset_input_processing_model: DatasetInputPreprocessingType,
     ):
         super().__init__()
         # Lightning special method to save hyperparameters and reload from checkpoint.

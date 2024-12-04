@@ -6,7 +6,7 @@ from rdkit.Chem.rdchem import BondDir as BD, ChiralType, BondType
 from rdkit.Chem.rdchem import BondStereo as BS
 from rdkit.Chem.rdchem import HybridizationType
 from toponetx import CellComplex
-from torch_geometric.utils import one_hot, scatter
+from torch_geometric.utils import scatter
 
 
 def compute_ring_features(ring: tuple[int], molecule: Chem.Mol) -> torch.Tensor:
@@ -72,9 +72,9 @@ def smiles2cell(
     https://arxiv.org/abs/2405.15429 plus the extra features given in the ogb-lsc package. In particular,
     the features are:
     - Atom features (in the order appearing in the x tensor). Dtype: torch.float:
-        type_idx: One-hot encoding of the atom type where the number to each atom is assigned as
+        type_idx: Atom type where the number to each atom is assigned as
         enumerate(atoms_in_dataset).
-        Dim. values: len(atoms_in_dataset).
+        Dim. values: 1. Range: [0, len(atoms_in_dataset)).
         atomic_number: Atomic number of the atom. Dim. values: 1.
         aromatic: 0 = False, 1 = True. Dim. values: 1.
         sp: 0 = False, 1 = True. Dim. values: 1.
@@ -84,19 +84,18 @@ def smiles2cell(
         chirality: One-hot encoding of the chirality type where the number to each atom is assigned as
         {ChiralType.CHI_UNSPECIFIED: 0, ChiralType.CHI_TETRAHEDRAL_CW: 1, ChiralType.CHI_TETRAHEDRAL_CCW: 2,
          ChiralType.CHI_OTHER: 3}.
-        Dim. values: 4.
+        Dim. values: 1. Range: [0, 4).
         total_degree: Total degree of the atom. Dim. values: 1.
         formal_charge: Formal charge of the atom. Dim. values: 1.
         num_radical_electrons: Number of radical electrons. Dim. values: 1.
 
     - Bond features (in the order appearing in the x tensor). Dtype: torch.long:
-        type_idx: One-hot encoding of the bond type where the number to each bond is assigned as
-        enumerate(bonds_in_dataset). Dim. values: len(bonds_in_dataset).
-        Dim. values: len(bonds_in_dataset).
-        bond_stereo: One-hot encoding of the bond stereochemistry. Stereonone, stereoany, stereoz, stereoe, stereocis,
-                     stereotrans, stereoatropcw, stereoatropccw. Dim. values: 8.
+        type_idx: Bond type where the number to each bond is assigned as
+        enumerate(bonds_in_dataset). Dim. values: 1. Range: [0, len(bonds_in_dataset)).
+        bond_stereo: Bond stereochemistry. Stereonone, stereoany, stereoz, stereoe, stereocis,
+                     stereotrans, stereoatropcw, stereoatropccw. Dim. values: 1. Range: [0, 8).
         bond_dir: One-hot encoding of the bond direction. None, Beginwedge, Begindash, Enddownright, Endupright,
-        Eitherdouble, Unknown. Dim. values: 7
+        Eitherdouble, Unknown. Dim. values: 1. Range: [0, 7)
         is_conjugated: 0 = True, 1 = False
         is_in_ring: 0 = True, 1 = False
 
@@ -117,10 +116,10 @@ def smiles2cell(
         smiles (str): A SMILES string.
         use_positions (bool): If True, the positions of the atoms are used as node features.
         atoms_in_dataset (list[str]): List of atoms in the dataset in periodic table notation. Usually, molecule
-         datasets use a subset of atoms in the periodic table. The order of the atoms in the list is the order used to
-          assign the one-hot encoding to the atom type.
+         datasets use a subset of atoms in the periodic table. The order of the atoms in the list is the idx used for
+         the atom type.
         bonds_in_dataset (list[BondType]): List of bond types in the dataset. The order of the bonds in the list is the
-            order used to assign the one-hot encoding to the bond type.
+            idx used for the bond type.
     Returns:
         CellComplex: A cellular_data complex.
     """
@@ -200,13 +199,6 @@ def smiles2cell(
     bond_stereo = torch.tensor(bond_stereos, dtype=torch.long)
     bond_dir = torch.tensor(bond_dirs, dtype=torch.long)
     other_bonds_features = torch.tensor(other_bonds_features, dtype=torch.long)
-    edge_type = one_hot(edge_type, num_classes=len(bonds), dtype=torch.long)
-    bond_stereo = one_hot(
-        bond_stereo, num_classes=len(bond_stereo_types), dtype=torch.long
-    )
-    bond_dir = one_hot(
-        bond_dir, num_classes=len(bond_direction_types), dtype=torch.long
-    )
     edge_attr = torch.cat(
         [edge_type, bond_stereo, bond_dir, other_bonds_features], dim=1
     )
@@ -216,13 +208,13 @@ def smiles2cell(
     row, col = edge_index
     hs = (z == 1).to(torch.float)
     num_hs = scatter(hs[row], col, dim_size=N, reduce="sum").tolist()
-    x1 = one_hot(torch.tensor(type_idx), num_classes=len(atom_types))
+    x1 = torch.tensor(type_idx)
     x2 = (
         torch.tensor([atomic_number, aromatic, sp, sp2, sp3, num_hs], dtype=torch.float)
         .t()
         .contiguous()
     )
-    x3 = one_hot(torch.tensor(chiralities), num_classes=len(chirality_types))
+    x3 = torch.tensor(chiralities)
     x4 = (
         torch.tensor(
             [total_degrees, formal_charges, num_radical_electrons], dtype=torch.float
