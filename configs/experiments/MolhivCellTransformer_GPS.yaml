@@ -9,9 +9,9 @@ model_config:
       2: 4 # Cell features
     positional_encodings_lengths:
       # Right now, we have fixed sizes
-      0: 20
-      1: 20
-      2: 20
+      0: 8
+      1: 8
+      2: 8
     out_size: 1 # Classification task. Only one out size because by convention this model uses only vertex signals at output
     num_layers: 10
     hidden_size: 64 
@@ -35,7 +35,7 @@ dataset_config:
   class_path: builders.MolhivBuilder.MolhivBuilder
   init_args:
     dataset_modality: 'cell_complex'
-    length_positional_encodings: 16
+    length_positional_encodings: 8
     save_dir_root: '/data-fast/127-data2/rballester/CellularTransformers/data'
     positional_encoding_type: 'BSPe'
 

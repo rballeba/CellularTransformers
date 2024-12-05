@@ -9,9 +9,9 @@ model_config:
       2: 7 # Face features
     positional_encodings_lengths:
       # Right now, we have fixed sizes
-      0: 12
-      1: 12
-      2: 12
+      0: 8
+      1: 8
+      2: 8
     out_size: 8 # Multiclass segmentation task.
     num_layers: 6
     hidden_size: 64
@@ -34,7 +34,7 @@ dataset_config:
   class_path: builders.Fusion360SegmentationBuilder.Fusion360SegmentationBuilder
   init_args:
     dataset_modality: 'cell_complex'
-    length_positional_encodings: 12
+    length_positional_encodings: 8
     save_dir_root: '/data-fast/127-data2/rballester/CellularTransformers/data'
     positional_encoding_type: 'HodgeLapEig'
 
