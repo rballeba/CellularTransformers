@@ -7,7 +7,7 @@ import yaml
 
 from YamlUtils import load_experiment_config
 from models.cellular.transformer.layers.attention.MaskType import MaskType
-from positional_encodings.PositionalEncodings import PositionalEncodingsType
+from positional_encodings.PositionalEncodings import PositionalEncodingsType, AllPE
 from training.Configs import ExperimentConfig
 
 yaml.emitter.Emitter.process_tag = (
@@ -36,6 +36,17 @@ def generate_config(
     # Set positional encodings.
     experiment_config_instance.model_config.init_args["positional_encoding_type"] = pe
     experiment_config_instance.dataset_config.init_args["positional_encoding_type"] = pe
+    # If the positional encoding is 'all', we need to multiply the length of the positional encodings by the number of
+    # positional encodings taken into account.
+    if pe == PositionalEncodingsType.ALL.value:
+        for i in range(len(experiment_config_instance.model_config.init_args[
+            "positional_encodings_lengths"
+        ])):
+            experiment_config_instance.model_config.init_args["positional_encodings_lengths"][i] *= (
+                len(AllPE.standard_pe_to_consider))
+        experiment_config_instance.dataset_config.init_args[
+            "length_positional_encodings"
+        ] *= len(AllPE.standard_pe_to_consider)
     # Set mask type.
     if "attention_mask_types" in experiment_config_instance.model_config.init_args:
         experiment_config_instance.model_config.init_args["attention_mask_types"] = mask
