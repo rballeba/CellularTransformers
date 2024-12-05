@@ -1,7 +1,7 @@
 import argparse
 
 from YamlUtils import load_dataset_config
-from positional_encodings.PositionalEncodings import PositionalEncodingsType
+from positional_encodings.PositionalEncodings import PositionalEncodingsType, AllPE
 from training.Configs import DatasetConfig
 
 
@@ -22,6 +22,9 @@ def generate_dataset_all_positional_encodings(
         for positional_encoding_type in PositionalEncodingsType:
             new_init_args = dataset_config_example.init_args.copy()
             new_init_args["positional_encoding_type"] = positional_encoding_type.value
+            if positional_encoding_type == PositionalEncodingsType.ALL:
+                # In this case, we multiply the positional encoding length by the number of positional encodings
+                new_init_args["length_positional_encodings"] *= len(AllPE.standard_pe_to_consider)
             dataset_config = DatasetConfig(
                 class_path=dataset_config_example.class_path, init_args=new_init_args
             )

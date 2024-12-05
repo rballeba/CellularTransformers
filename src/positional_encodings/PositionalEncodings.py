@@ -62,35 +62,47 @@ def get_positional_encodings(
 
 
 class AllPE(BasePositionalEncodings):
-    def __init__(self, pe_and_lengths_to_consider: dict[PositionalEncodingsType, int] = None):
-        if pe_and_lengths_to_consider is None:
-            pe_and_lengths_to_consider = {
-                PositionalEncodingsType.HODGE_LAPLACIAN_EIGENVALUES: 8,
-                PositionalEncodingsType.HODGE_LAPLACIAN_EIGENVECTORS: 8,
-                PositionalEncodingsType.RANDOM_WALKS: 8,
-                PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_RANDOM_WALKS_GRAPH: 8,
-                PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS: 8,
-                PositionalEncodingsType.HODGELETS: 8,
-                PositionalEncodingsType.TOPOLOGICAL_SLEPIANS: 8,
-            }
-        self.pe_and_lengths_to_consider = pe_and_lengths_to_consider
+    standard_pe_to_consider = {
+        PositionalEncodingsType.HODGE_LAPLACIAN_EIGENVALUES,
+        PositionalEncodingsType.HODGE_LAPLACIAN_EIGENVECTORS,
+        PositionalEncodingsType.RANDOM_WALKS,
+        PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_RANDOM_WALKS_GRAPH,
+        PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
+        PositionalEncodingsType.HODGELETS,
+        PositionalEncodingsType.TOPOLOGICAL_SLEPIANS,
+    }
+
+    def __init__(self, pe_to_consider: dict[PositionalEncodingsType, int] = None):
+        if pe_to_consider is None:
+            pe_to_consider = self.standard_pe_to_consider
+        self.pe_to_consider = pe_to_consider
 
     def generate_positional_encodings(
             self,
             t_complex: CellComplex | SimplicialComplex | CellComplexBRep,
             length_positional_encodings: int,
     ) -> dict[int, Float[torch.Tensor, "n_dim length_positional_encodings"]]:
-        # We discard the length positional encodings parameter and use the lengths defined in the constructor.
         # This is a special case because we consider all of them at the same time.
         positional_encodings = []
-        for pe_type, length_pe in self.pe_and_lengths_to_consider.items():
+        length_each_pe = length_positional_encodings // len(self.pe_to_consider)
+        extra_length = length_positional_encodings % len(self.pe_to_consider)
+        for pe_type in self.pe_to_consider:
             positional_encodings.append(
                 get_positional_encodings(
                     t_complex=t_complex,
                     pe_type=pe_type,
-                    length_positional_encodings=length_pe,
+                    length_positional_encodings=length_each_pe,
                 )
             )
         dims = positional_encodings[0].keys()  # We assume that all positional encodings have the same dimensions.
         pe = {i: torch.cat([positional_encodings[j][i] for j in range(len(positional_encodings))], dim=1) for i in dims}
+        # If extra length is not zero, we simply add zeros to the end.
+        if extra_length != 0:
+            pe = {
+                i: torch.cat(
+                    [pe[i], torch.zeros(pe[i].shape[0], extra_length, device=pe[i].device)],
+                    dim=1,
+                )
+                for i in dims
+            }
         return pe
