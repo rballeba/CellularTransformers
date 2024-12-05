@@ -25,9 +25,15 @@ class SparseMultiHeadAttention(nn.Module):
     dropout: float - Dropout rate for the attention coefficients before applying softmax.
     attention_mask_type: MaskType - Type of mask to apply to the attention coefficients. Options are NO_MASK, SUM,
     and PRODUCT.
+    sum_mask_max_value: int - Maximum value for the SUM mask. This parameter is used to clamp the attention mask
+    values to the maximum value allowed to perform an embedding.
 
     - NO_MASK: No attention mask is applied to the attention coefficients.
-    - SUM: The attention mask is added to the attention coefficients for each head.
+    - SUM: The attention mask is added to the attention coefficients for each head. In this case, we expect the
+            attention mask to be a SparseMatrix of size (n_target, n_source) where n_target is the number of target
+            signals and n_source is the number of source signals. The mask must have integer values greater or
+            equal to 0. Values are clamp to the maximum value allowed by the sum_mask_max_value parameter for being
+            embedded and added to the attention coefficients.
     - PRODUCT: The attention mask is multiplied to the attention coefficients element-wise for each head. If
                PRODUCT is selected, the batch_mask of the forward method is ignored.
     """
@@ -40,6 +46,7 @@ class SparseMultiHeadAttention(nn.Module):
             dropout: float = 0.0,
             attention_mask_type: MaskType = MaskType.NO_MASK,
             initialization: WeightInitialization = WeightInitialization.XAVIER_UNIFORM,
+            sum_mask_max_value: int = 100,
     ):
         super().__init__()
         # Parameters of the MultiHeadAttention
@@ -58,7 +65,12 @@ class SparseMultiHeadAttention(nn.Module):
 
         # Mask type. For SUM, we have a weight parameter to control the importance of the mask.
         if self.attention_mask_type == MaskType.SUM:
-            self.bias_importance = nn.Parameter(torch.tensor(0.0)) # We start with zero to avoid bias at the beginning.
+            self.sum_mask_max_value = sum_mask_max_value
+            # We choose padding_idx equal to zero to discard embedding any non-connected simplices according to the
+            # attention mask. This only has problems for distance matrices, where a zero does not mean non-connected,
+            # but the contrary. That is why we sum 1 to the attention mask before clamping it in the collate function.
+            # A better alternative could also be good.
+            self.bias_embedding = nn.Embedding(sum_mask_max_value, self.num_heads, padding_idx=0)
 
         # Initialization
         self.initialization = initialization
@@ -90,6 +102,12 @@ class SparseMultiHeadAttention(nn.Module):
             )
             return attention_coefficients_d
         return attention_coefficients
+
+    def compute_sum_bias(self, attention_mask: SparseMatrix) -> SparseMatrix:
+        attention_indices = attention_mask.indices()
+        values = torch.clamp(attention_mask.val, max=self.sum_mask_max_value).long()
+        att_bias_values = self.bias_embedding(values)
+        return dglsp.spmatrix(attention_indices, att_bias_values, shape=(attention_mask.shape[0], attention_mask.shape[1]))
 
     def forward(
             self,
@@ -145,12 +163,10 @@ class SparseMultiHeadAttention(nn.Module):
         if self.attention_mask_type == MaskType.SUM:
             # If we have a SUM mask type, we add the attention mask multiplied by the bias_importance parameter.
             # We perform this addition on each head.
-            att_bias = self.bias_importance * attention_mask
+            attention_bias = self.compute_sum_bias(attention_mask)
             not_normalized_attn = dglsp.add(
                 not_normalized_attn,
-                generate_repeated_sparse_matrix(
-                    self.bias_importance * attention_mask, self.num_heads
-                ),
+                attention_bias,
             )
         # Normalize the attention coefficients
         attn = dglsp.softmax(not_normalized_attn, dim=1)

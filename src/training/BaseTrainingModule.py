@@ -261,6 +261,8 @@ class BaseTrainingModule(L.LightningModule):
         return scheduler_fn(optimizer)
 
     def create_dataset_input_preprocessing_layer(self):
+        if self.dataset_input_preprocessing_layer_config.init_args is None:
+            return build_class(self.dataset_input_preprocessing_layer_config.class_path)
         return build_class(self.dataset_input_preprocessing_layer_config.class_path,
                            **self.dataset_input_preprocessing_layer_config.init_args)
 

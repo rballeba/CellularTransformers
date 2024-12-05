@@ -127,9 +127,16 @@ def collate_neighborhood_matrices(
             )
         else:
             distance_matrices = [
-                #  Get the neighborhood matrix if it exists, otherwise None
+                #  Get the neighborhood matrix if it exists, otherwise None.
+                # We sum one to the distance matrix to avoid zeros in the diagonal, and thus considering
+                # zero distances different from non-existing connections between cells. This is a workaround
+                # for the sparse attention mechanism using nn.Embedding for the attention mask in the
+                # SparseMultiHeadAttention layer, where we use zero to avoid embedding values of non-connected
+                # cells.
                 (
-                    example.neighborhood_matrices[key]
+                    example.neighborhood_matrices[key] + torch.ones_like(
+                        example.neighborhood_matrices[key]
+                    )
                     if key in example.neighborhood_matrices
                     else None
                 )

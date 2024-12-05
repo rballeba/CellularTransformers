@@ -247,6 +247,7 @@ def train(experiment_config: ExperimentConfig) -> None:
             task_modality=dataset.task_modality,
             optimizer_config=experiment_config.optimizer_config,
             scheduler_config=experiment_config.scheduler_config,
+            dataset_input_preprocessing_layer=experiment_config.dataset_input_preprocessing_layer_config,
             metric_type=experiment_config.metric_type,
             loss_type=experiment_config.loss_type,
         )
