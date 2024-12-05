@@ -114,13 +114,9 @@ class ZINC(BaseDataset):
             "Simplicial complex format has not been implemented yet for ZINC dataset"
         )
 
-    @property
-    def atoms_in_dataset(self) -> list[str]:
-        return ["H", "Br", "C", "Cl", "F", "I", "N", "O", "P", "S"]
+    atoms_in_dataset = ["H", "Br", "C", "Cl", "F", "I", "N", "O", "P", "S"]
 
-    @property
-    def bond_types_in_dataset(self) -> list[BondType]:
-        return [BT.SINGLE, BT.DOUBLE, BT.TRIPLE, BT.AROMATIC]
+    bond_types_in_dataset = [BT.SINGLE, BT.DOUBLE, BT.TRIPLE, BT.AROMATIC]
 
     @property
     def label_length(self) -> int:

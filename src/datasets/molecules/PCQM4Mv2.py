@@ -198,9 +198,7 @@ class PCQM4Mv2(BaseDataset):
     def features_length(self) -> dict[int, int]:
         return smiles2cell_length(self.atoms_in_dataset, self.bond_types_in_dataset)
 
-    @property
-    def atoms_in_dataset(self) -> list[str]:
-        return [
+    atoms_in_dataset = [
             "Zn",
             "V",
             "S",
@@ -235,9 +233,7 @@ class PCQM4Mv2(BaseDataset):
             "Br",
         ]
 
-    @property
-    def bond_types_in_dataset(self) -> list[BondType]:
-        return [BT.SINGLE, BT.DOUBLE, BT.TRIPLE, BT.AROMATIC]
+    bond_types_in_dataset = [BT.SINGLE, BT.DOUBLE, BT.TRIPLE, BT.AROMATIC]
 
     def process(self) -> None:
         if not self.molecules_are_generated or self.force_reload:

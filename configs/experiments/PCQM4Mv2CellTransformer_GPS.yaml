@@ -36,7 +36,7 @@ dataset_config:
   init_args:
     dataset_modality: 'cell_complex'
     length_positional_encodings: 20
-    save_dir_root: '/data-fast/128-data1/rballester/CellularTransformers/data'
+    save_dir_root: '/data-fast/127-data2/rballester/CellularTransformers/data'
     positional_encoding_type: 'BSPe'
 
 #Optimizer configurations
@@ -57,7 +57,7 @@ scheduler_config:
     max_iterations: 150
 
 # Training configurations
-save_path: '/data-fast/128-data1/rballester/CellularTransformers/results/PCQM4Mv2CellTransformer_GPS'
+save_path: '/data-fast/127-data2/rballester/CellularTransformers/results/PCQM4Mv2CellTransformer_GPS'
 batch_size: 256
 max_epochs: 150
 random_seed: 8

@@ -126,9 +126,7 @@ class Molhiv(BaseDataset):
     def length_file(self) -> str:
         return os.path.join(self.processed_save_dir, "length.pt")
 
-    @property
-    def atoms_in_dataset(self) -> list[str]:
-        return [
+    atoms_in_dataset = [
             "Zr",
             "Pd",
             "Ho",
@@ -186,9 +184,7 @@ class Molhiv(BaseDataset):
             "Cu",
         ]
 
-    @property
-    def bond_types_in_dataset(self) -> list[BondType]:
-        return [BT.SINGLE, BT.DOUBLE, BT.TRIPLE, BT.AROMATIC, BT.DATIVE]
+    bond_types_in_dataset = [BT.SINGLE, BT.DOUBLE, BT.TRIPLE, BT.AROMATIC, BT.DATIVE]
 
     def molecules_path(self, idx: Optional[int] = None) -> str:
         base_path = os.path.join(self.processed_save_dir, "molecules")
