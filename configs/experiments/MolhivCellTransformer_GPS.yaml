@@ -9,9 +9,9 @@ model_config:
       2: 4 # Cell features
     positional_encodings_lengths:
       # Right now, we have fixed sizes
-      0: 16
-      1: 16
-      2: 16
+      0: 20
+      1: 20
+      2: 20
     out_size: 1 # Classification task. Only one out size because by convention this model uses only vertex signals at output
     num_layers: 10
     hidden_size: 64 

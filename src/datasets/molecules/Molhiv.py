@@ -7,7 +7,7 @@ import torch
 from jaxtyping import Int
 from ogb.graphproppred import GraphPropPredDataset
 from pandas import Series
-from rdkit.Chem.rdchem import BondType as BT, BondType
+from rdkit.Chem.rdchem import BondType as BT
 from torch_geometric.data import Data
 from tqdm import tqdm
 
