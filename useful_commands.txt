@@ -50,7 +50,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCel
 
 # Train Fusion360Segmentation (from src folder and after generating configurations and dataset)
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationGPSTransformer_M --num_processes_per_gpu 1 --gpus 0 4 5 6 7
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationGPSTransformer_M --num_processes_per_gpu 1 --gpus 4 5 6 7
 
 # Test specific experiments
 
