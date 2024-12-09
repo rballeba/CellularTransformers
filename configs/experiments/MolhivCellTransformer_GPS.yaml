@@ -4,8 +4,8 @@ model_config:
   init_args:
     input_sizes:
       # These input sizes can be found in the file datasets/molecules/Smiles2Cell.py
-      0: 68 # Atom features
-      1: 22 # Bond features
+      0: 25 # Atom features
+      1: 26 # Bond features
       2: 4 # Cell features
     positional_encodings_lengths:
       # Right now, we have fixed sizes
@@ -42,7 +42,7 @@ dataset_config:
 dataset_input_preprocessing_layer_config:
   class_path: models.dataset_adapters.MoleculesInputPreprocessing.MolhivInputPreprocessing
   init_args:
-    embedding_dim: 16
+    embedding_dim: 8
 
 #Optimizer configurations
 optimizer_config:
