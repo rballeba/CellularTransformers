@@ -13,16 +13,16 @@ model_config:
       1: 8
       2: 8
     out_size: 8 # Multiclass segmentation task.
-    num_layers: 6
+    num_layers: 8
     hidden_size: 64
     num_heads: 4
-    dropout_attention: 0.1
-    dropout_activations: 0.1
+    dropout_attention: 0.5
+    dropout_activations: 0.05
     dropout_final_mlp: 0.0
     dropout_input_projections: 0.0
     num_hidden_layers_last_mlp: 0
     use_bias: True
-    input_preprocessing_type: "concatenation_positional_encodings"
+    input_preprocessing_type: "sum_positional_encodings"
     layer_tensor_diagrams: '0->0,0->1,1->0,1->1,1->2,2->1,2->2'
     forget_dimensions: False
     positional_encoding_type: 'BSPe'
@@ -46,7 +46,7 @@ dataset_input_preprocessing_layer_config:
 optimizer_config:
   class_path: torch.optim.AdamW
   init_args:
-    lr: 0.0005
+    lr: 0.0001
     weight_decay: 1.0e-5
     eps: 1.0e-8
     betas: [ 0.9, 0.999 ]
@@ -56,14 +56,14 @@ scheduler_config:
   class_path: training.optim.WarmupCosineAnnealingLRScheduler.WarmupCosineAnnealingLRScheduler
   step: False
   init_args:
-    warmup_iterations: 10
+    warmup_iterations: 5
     max_iterations: 100
 
 # Training configurations
 save_path: '/data-fast/127-data2/rballester/CellularTransformers/results/Fusion360SegmentationGPSTransformer_M'
 batch_size: 32
 max_epochs: 100
-random_seed: 42
+random_seed: 8
 num_workers_per_dataloader: 8
 gradient_clip: 0
 accumulate_grad_batches: 1 # No gradient accumulation
