@@ -12,7 +12,7 @@ class AtomEncoder(nn.Module):
         super().__init__()
         self.number_of_atoms_considered = number_of_atoms_considered
         self.type_atom_emb = nn.Embedding(self.number_of_atoms_considered, embedding_dim)
-        self.aromatic_emb = nn.Embedding(2, embedding_dim)
+        self.aromatic_emb = nn.Embedding(2, 1)
         self.sp_emb = nn.Embedding(2, 1)
         self.sp2_emb = nn.Embedding(2, 1)
         self.sp3_emb = nn.Embedding(2, 1)
@@ -29,11 +29,14 @@ class AtomEncoder(nn.Module):
 
     def forward(self, x_atoms: torch.Tensor):
         # See Smiles2Cell.py for more information.
-        encoded_features = 0
+        encoded_features = None
         for idx, emb_fn in self.categorical_indices_to_embedding_fns.items():
-            encoded_features += emb_fn(x_atoms[:, idx].long())
+            if encoded_features is None:
+                encoded_features = emb_fn(x_atoms[:, idx].long())
+            else:
+                encoded_features = torch.cat([encoded_features, emb_fn(x_atoms[:, idx].long())], dim=1)
         for idx in self.non_categorical_indices:
-            encoded_features += x_atoms[:, idx]
+            encoded_features = torch.cat([encoded_features, x_atoms[:, idx].unsqueeze(-1)], dim=1)
         return encoded_features
 
 
@@ -57,9 +60,12 @@ class BondEncoder(nn.Module):
 
     def forward(self, x_bonds: torch.Tensor):
         # See Smiles2Cell.py for more information.
-        encoded_features = 0
+        encoded_features = None
         for idx, emb_fn in self.categorical_indices_to_embedding_fns.items():
-            encoded_features += emb_fn(x_bonds[:, idx].long())
+            if encoded_features is None:
+                encoded_features = emb_fn(x_bonds[:, idx].long())
+            else:
+                encoded_features = torch.cat([encoded_features, emb_fn(x_bonds[:, idx].long())], dim=1)
         return encoded_features
 
 
@@ -78,16 +84,19 @@ class RingEncoder(nn.Module):
         self.non_categorical_indices = [0]
 
     def forward(self, x_rings: torch.Tensor):
-        encoded_features = 0
+        encoded_features = None
         for idx, emb_fn in self.categorical_indices_to_embedding_fns.items():
-            encoded_features += emb_fn(x_rings[:, idx].long())
+            if encoded_features is None:
+                encoded_features = emb_fn(x_rings[:, idx].long())
+            else:
+                encoded_features = torch.cat([encoded_features, emb_fn(x_rings[:, idx].long())], dim=1)
         for idx in self.non_categorical_indices:
-            encoded_features += x_rings[:, idx]
+            encoded_features = torch.cat([encoded_features, x_rings[:, idx].unsqueeze(-1)], dim=1)
         return encoded_features
 
 
 class MoleculeEncoder(nn.Module):
-    def __init__(self, number_of_atoms_considered: int, number_of_bonds_considered: int, embedding_dim: int = 16):
+    def __init__(self, number_of_atoms_considered: int, number_of_bonds_considered: int, embedding_dim: int = 8):
         super().__init__()
         self.atom_encoder = AtomEncoder(number_of_atoms_considered, embedding_dim)
         self.bond_encoder = BondEncoder(number_of_bonds_considered, embedding_dim)
@@ -108,7 +117,7 @@ class MoleculeEncoder(nn.Module):
 
 
 class MolhivInputPreprocessing(nn.Module):
-    def __init__(self, embedding_dim: int = 16):
+    def __init__(self, embedding_dim: int = 8):
         super().__init__()
         self.molecule_encoder = MoleculeEncoder(len(Molhiv.atoms_in_dataset),
                                                 len(Molhiv.bond_types_in_dataset),
@@ -119,7 +128,7 @@ class MolhivInputPreprocessing(nn.Module):
 
 
 class ZincInputPreprocessing(nn.Module):
-    def __init__(self, embedding_dim: int = 16):
+    def __init__(self, embedding_dim: int = 8):
         super().__init__()
         self.molecule_encoder = MoleculeEncoder(len(ZINC.atoms_in_dataset),
                                                 len(ZINC.bond_types_in_dataset),

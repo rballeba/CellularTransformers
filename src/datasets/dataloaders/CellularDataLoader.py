@@ -137,10 +137,8 @@ def collate_neighborhood_matrices(
                     example.neighborhood_matrices[key] + torch.ones_like(
                         example.neighborhood_matrices[key]
                     )
-                    if key in example.neighborhood_matrices
-                    else None
                 )
-                for example in batch
+                for example in batch if key in example.neighborhood_matrices
             ]
             dense_block_diag = torch.block_diag(*distance_matrices)
             sparse_block_diag = dense_tensor_to_scipy_sparse(dense_block_diag)

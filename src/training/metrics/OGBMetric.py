@@ -45,8 +45,8 @@ class OGBMetric(Metric):
     def compute(self) -> torch.Tensor:
         # parse inputs. dim_zero_cat is a utility function that concatenates the input along the zeroth dimension
         # basically, it allows to have the same preds and target for distributed and non-distributed training
-        preds = dim_zero_cat(self.preds).numpy()
-        target = dim_zero_cat(self.target).numpy()
+        preds = dim_zero_cat(self.preds).cpu().numpy()
+        target = dim_zero_cat(self.target).cpu().numpy()
         if self.ogb_dataset == "pcqm4mv2":
             preds = preds.ravel()
             target = target.ravel()
