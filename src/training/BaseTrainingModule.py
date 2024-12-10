@@ -107,7 +107,7 @@ class BaseTrainingModule(L.LightningModule):
     ):
         super().__init__()
         # Lightning special method to save hyperparameters and reload from checkpoint.
-        self.save_hyperparameters(ignore=['model'])
+        self.save_hyperparameters()
         self.model = model
         self.task_modality = task_modality
         self.loss_fn = get_loss(loss_type)
