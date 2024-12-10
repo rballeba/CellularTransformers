@@ -12,7 +12,7 @@ python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360Segm
 
 Generate Molhiv configs (from src folder):
 
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_GPS.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_GPS -p HodgeLapEig -p BSPe -p RWBSPe -p all  -m sum -m product -f
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_GPS.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_GPS -p HodgeLapEig -p BSPe -p RWBSPe  -m sum -m product -f
 
 ---------------------------------------
 
@@ -46,7 +46,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellT
 
 Train cellular transformer on ogb molhiv (from src folder and after generating configurations and dataset)
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS --num_processes_per_gpu 4 --gpus 0 1 2 3
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS --num_processes_per_gpu 2 --gpus 0 1 2 3
 
 # Train Fusion360Segmentation (from src folder and after generating configurations and dataset)
 
