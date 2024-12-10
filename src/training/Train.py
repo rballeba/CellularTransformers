@@ -71,11 +71,17 @@ def test(experiment_config: ExperimentConfig) -> dict[str, dict]:
     for checkpoint in all_checkpoints:
         # Load the model
         model = experiment_config.model_config.build_model()
+        # Build the dataset and the transforms, if they exist in the latter case.
         dataset = experiment_config.dataset_config.build_dataset()
+        if experiment_config.train_transforms_config is not None:
+            training_transforms = experiment_config.train_transforms_config.build_transforms()
+        else:
+            training_transforms = None
         data_module = BaseDataModule(
             dataset=dataset,
             batch_size=experiment_config.batch_size,
             num_workers_per_dataloader=experiment_config.num_workers_per_dataloader,
+            train_transforms=training_transforms,
         )
         training_module = BaseTrainingModule(
             model=model,

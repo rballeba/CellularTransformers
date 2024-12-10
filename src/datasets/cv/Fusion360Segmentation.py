@@ -1,7 +1,7 @@
 import json
 import os
 import zipfile
-from typing import Optional
+from typing import Optional, Callable
 
 import numpy as np
 import torch
@@ -57,7 +57,8 @@ class Fusion360Segmentation(BaseDataset):
                  save_dir_root: str = "./data",
                  positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
                  force_reload: bool = False,
-                 processing_workers: int = 16):
+                 processing_workers: int = 16,
+                 transform: Optional[Callable] = None):
         super().__init__(
             task_modality=TaskModality.FACE_SEGMENTATION,
             dataset_modality=dataset_modality,
@@ -74,7 +75,7 @@ class Fusion360Segmentation(BaseDataset):
                 "TorusFaceFeature",
                 "FaceAreaFeature",
                 "RationalNurbsFaceFeature"
-            ],
+            ],  # These features cannot be augmented
             "edge_features": [
                 "Concave edge",
                 "Convex edge",
@@ -86,17 +87,26 @@ class Fusion360Segmentation(BaseDataset):
                 "NonRationalBSplineEdgeFeature",
                 "RationalBSplineEdgeFeature",
                 "StraightEdgeFeature"
-            ],
+            ],  # Only EdgeLengthFeature could be augmented. Still, it depends a lot on the transformation.
             "coedge_features": [
                 "ReversedCoEdgeFeature"
-            ]
+            ]  # Feature cannot be augmented.
         }
+        '''
+        The features for the vertices are as follows (in the same order):
+        x, y, z -> positions of each vertex in the 3D space. 3D
+        tolerance -> Tolerance of the vertex. Cannot be augmented. 1D
+        orientation of the vertex: 1, -1, 0.0, 2.0. Cannot be augmented. 1D
+        dx, dy, dz: Translation components before augmentation. Maybe can be augmented.
+        num_connected_edges: The number of edges connected to the vertex. 1D. Cannot be augmented.
+        '''
         # Parameters
         self.force_reload = force_reload
         self.save_dir_root = save_dir_root
         self.length_positional_encodings = length_positional_encodings
         self.positional_encoding_type = positional_encoding_type
         self.processing_workers = processing_workers
+        self.transform = transform
         # Parameters that will be filled while processing the dataset
         (self.length, self._train_indices, self._val_indices, self._test_indices) = (
             None,
@@ -322,15 +332,18 @@ class Fusion360Segmentation(BaseDataset):
         other_features = dict()
         other_features["positional_encodings"] = pe
         other_features["y"] = face_labels
-        return CellComplexData(
+        cell_complex_data = CellComplexData(
             signals=signals,
             neighborhood_matrices=neighborhood_matrices,
             other_features=other_features,
         )
+        if self.transform is not None:
+            cell_complex_data = self.transform(cell_complex_data)
+        return cell_complex_data
 
     def to_simplicial_complex(self, index) -> SimplicialComplexData:
         raise NotImplementedError(
-            "Simplicial complex format has not been implemented yet for PCQM4Mv2 dataset"
+            "Simplicial complex format has not been implemented yet for Fusion360Segmentation dataset"
         )
 
     @property
@@ -356,3 +369,6 @@ class Fusion360Segmentation(BaseDataset):
         if self._val_indices is None:
             self._val_indices = torch.load(self.split_path("val"))
         return self._val_indices
+
+    def set_transform(self, transform):
+        self.transform = transform

@@ -29,6 +29,7 @@ class Molhiv(BaseDataset):
     """
     Molhiv is a molecule dataset from OGB. Objective: predict whether a molecule inhibits HIV virus replication or not.
     """
+
     total_examples = 41127.
     positive_samples = 1443.
     negative_samples = 39684.
@@ -301,3 +302,8 @@ class Molhiv(BaseDataset):
         # we can safely load the length
         if not self.positional_encodings_are_generated or self.force_reload:
             self.generate_and_save_positional_encodings()
+
+    def set_transform(self, transform):
+        raise NotImplementedError(
+            "Transforms have not been implemented yet for Molhiv dataset"
+        )

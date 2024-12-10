@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from torch_geometric.transforms import Compose
+
 from models.BaseModel import BaseModel
 from training.losses.LossType import LossType
 from training.metrics.MetricType import MetricType
@@ -21,6 +23,8 @@ class ExperimentConfig:
     - dataset_input_preprocessing_layer_config: DatasetInputPreprocessingLayerConfig containing the dataset input
                                                  preprocessing layer and the parameters to be passed to it for the
                                                  current experiment.
+    - train_transforms_config: TrainTransformsConfig containing the training transforms and the parameters to be passed
+                                to them for the current experiment.
     - save_path: str The path where the model will be saved.
     - batch_size: int The batch size to be used for the current experiment. The same batch size will be used for
                       training, validation, and testing.
@@ -39,6 +43,7 @@ class ExperimentConfig:
     optimizer_config: "OptimizerConfig"
     scheduler_config: "SchedulerConfig"
     dataset_input_preprocessing_layer_config: "DatasetInputPreprocessingLayerConfig"
+    train_transforms_config: "TrainTransformsConfig"
     save_path: str
     batch_size: int
     max_epochs: int
@@ -87,6 +92,36 @@ class ModelConfig:
         """
         model_builder = build_class(self.class_path, **self.init_args)
         return model_builder.build()
+
+
+@dataclass
+class TrainTransformsConfig:
+    """
+    Configuration for the training transforms. class_paths is a list of the transform classes, and init_args are the
+    arguments to be passed to the transforms.
+    """
+
+    class_paths: list[str]
+    init_args: list[dict]
+
+    def build_transforms(self):
+        """
+        Builds the transforms using the class_paths and init_args.
+        :return: List[Callable] A list of transform instances.
+        """
+        transforms = []
+        for class_path, init_args in zip(self.class_paths, self.init_args):
+            if self.init_args is None:
+                transforms.append(build_class(class_path))
+            else:
+
+                transforms.append(build_class(class_path, **init_args))
+        if len(transforms) == 0:
+            return None
+        elif len(transforms) == 1:
+            return transforms[0]
+        else:
+            return Compose(transforms)
 
 
 @dataclass

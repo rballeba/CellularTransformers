@@ -184,3 +184,8 @@ class SR(BaseDataset):
             self.generate_positional_encodings()
         print("Loading positional encodings...")
         self.load_positional_encodings()
+
+    def set_transform(self, transform):
+        raise NotImplementedError(
+            "Transforms have not been implemented yet for SR dataset"
+        )

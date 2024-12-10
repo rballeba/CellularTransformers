@@ -1,7 +1,10 @@
+from typing import Optional, Callable
+
 from lightning import LightningDataModule
-from torch.utils.data import DataLoader, Subset
+from torch.utils.data import DataLoader
 
 from datasets.BaseDataset import BaseDataset
+from datasets.SubsetWithTransforms import SubsetWithTransforms
 from datasets.dataloaders.Common import get_dataloader
 
 
@@ -14,7 +17,8 @@ class BaseDataModule(LightningDataModule):
     """
 
     def __init__(
-            self, dataset: BaseDataset, batch_size: int, num_workers_per_dataloader: int = 4
+            self, dataset: BaseDataset, batch_size: int, num_workers_per_dataloader: int = 4,
+            train_transforms: Optional[Callable] = None
     ):
         super().__init__()
         self.dataset = dataset
@@ -22,19 +26,20 @@ class BaseDataModule(LightningDataModule):
         self.num_workers_per_dataloader = num_workers_per_dataloader
         # Split version of the dataset. Created during the DataModule setup.
         self.train_dataset, self.val_dataset, self.test_dataset = None, None, None
+        self.train_transforms = train_transforms
 
     def setup(self, stage: str) -> None:
         self.dataset.setup()
         # BaseDataset contains methods to return the training, validation and test indices.
         # We use them to split the dataset. We assume that we always have training and test indices.
-        self.train_dataset = Subset(self.dataset, self.dataset.train_indices)
+        self.train_dataset = SubsetWithTransforms(self.dataset, self.dataset.train_indices, self.train_transforms)
         # The dataset may not have validation indices. In this case, we expect to receive a None from the property.
         self.val_dataset = (
-            Subset(self.dataset, self.dataset.valid_indices)
+            SubsetWithTransforms(self.dataset, self.dataset.valid_indices)
             if self.dataset.valid_indices is not None
             else None
         )
-        self.test_dataset = Subset(self.dataset, self.dataset.test_indices)
+        self.test_dataset = SubsetWithTransforms(self.dataset, self.dataset.test_indices)
 
     def train_dataloader(self) -> DataLoader:
         return get_dataloader(

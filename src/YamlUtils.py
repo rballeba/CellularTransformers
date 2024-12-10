@@ -10,7 +10,7 @@ from training.Configs import (
     DatasetConfig,
     OptimizerConfig,
     SchedulerConfig,
-    DatasetInputPreprocessingLayerConfig,
+    DatasetInputPreprocessingLayerConfig, TrainTransformsConfig,
 )
 from training.losses.LossType import LossType
 from training.metrics.MetricType import MetricType
@@ -43,6 +43,14 @@ def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
     """
     with open(yaml_file, "r") as file:
         config = yaml.load(file, NestedYamlLoader)
+    # Optional parameters
+    if "train_transforms_config" not in config:
+        train_transforms_config = None
+    else:
+        train_transforms_config = TrainTransformsConfig(
+            class_paths=config["train_transforms_config"]["class_paths"],
+            init_args=config["train_transforms_config"]["init_args"],
+        )
 
     return ExperimentConfig(
         ModelConfig(
@@ -66,6 +74,7 @@ def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
             class_path=config["dataset_input_preprocessing_layer_config"]["class_path"],
             init_args=config["dataset_input_preprocessing_layer_config"]["init_args"],
         ),
+        train_transforms_config,
         save_path=config["save_path"],
         batch_size=config["batch_size"],
         max_epochs=config["max_epochs"],
