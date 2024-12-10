@@ -126,15 +126,6 @@ class BaseDataset(Dataset, ABC):
         """
         pass
 
-    @abstractmethod
-    def set_transform(self, transform):
-        """
-        Set the transform to be applied to the dataset.
-        :param transform: The transform to be applied.
-        :return:
-        """
-        pass
-
     @final
     def __getitem__(self, index) -> Data | CellComplexData | SimplicialComplexData:
         match self.dataset_modality:

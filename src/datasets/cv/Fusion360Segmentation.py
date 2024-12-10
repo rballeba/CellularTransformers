@@ -1,7 +1,7 @@
 import json
 import os
 import zipfile
-from typing import Optional, Callable
+from typing import Optional
 
 import numpy as np
 import torch
@@ -57,8 +57,7 @@ class Fusion360Segmentation(BaseDataset):
                  save_dir_root: str = "./data",
                  positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
                  force_reload: bool = False,
-                 processing_workers: int = 16,
-                 transform: Optional[Callable] = None):
+                 processing_workers: int = 16):
         super().__init__(
             task_modality=TaskModality.FACE_SEGMENTATION,
             dataset_modality=dataset_modality,
@@ -106,7 +105,6 @@ class Fusion360Segmentation(BaseDataset):
         self.length_positional_encodings = length_positional_encodings
         self.positional_encoding_type = positional_encoding_type
         self.processing_workers = processing_workers
-        self.transform = transform
         # Parameters that will be filled while processing the dataset
         (self.length, self._train_indices, self._val_indices, self._test_indices) = (
             None,
@@ -337,8 +335,6 @@ class Fusion360Segmentation(BaseDataset):
             neighborhood_matrices=neighborhood_matrices,
             other_features=other_features,
         )
-        if self.transform is not None:
-            cell_complex_data = self.transform(cell_complex_data)
         return cell_complex_data
 
     def to_simplicial_complex(self, index) -> SimplicialComplexData:
@@ -369,6 +365,3 @@ class Fusion360Segmentation(BaseDataset):
         if self._val_indices is None:
             self._val_indices = torch.load(self.split_path("val"))
         return self._val_indices
-
-    def set_transform(self, transform):
-        self.transform = transform

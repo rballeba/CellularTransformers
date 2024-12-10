@@ -303,7 +303,3 @@ class Molhiv(BaseDataset):
         if not self.positional_encodings_are_generated or self.force_reload:
             self.generate_and_save_positional_encodings()
 
-    def set_transform(self, transform):
-        raise NotImplementedError(
-            "Transforms have not been implemented yet for Molhiv dataset"
-        )

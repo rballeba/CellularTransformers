@@ -292,8 +292,3 @@ class PCQM4Mv2(BaseDataset):
         if self._val_indices is None:
             self._val_indices = torch.load(self.split_path("valid"))
         return self._val_indices
-
-    def set_transform(self, transform):
-        raise NotImplementedError(
-            "Transforms have not been implemented yet for PCQM4Mv2 dataset"
-        )
