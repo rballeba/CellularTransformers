@@ -1,9 +1,10 @@
 import torch
+from torch_geometric.transforms import BaseTransform
 
 from datasets.DataTypes import CellComplexData
 
 
-class RandomTranslate3D:
+class RandomTranslate3D(BaseTransform):
     def __init__(self, max_shift: float = 1.0):
         """
         max_shift: Maximum absolute translation in each axis.
@@ -15,8 +16,9 @@ class RandomTranslate3D:
         points: A torch.Tensor of shape (N, D) where D >= 3 and the first three
                 columns are (x, y, z).
         """
+        device = cell_complex_data.signals[0].device
         # Generate random shifts in x, y, z
-        translation = torch.empty(3).uniform_(-self.max_shift, self.max_shift)
+        translation = torch.empty(3).uniform_(-self.max_shift, self.max_shift).to(device)
 
         # Apply translation to first 3 components
         cell_complex_data.signals[0][..., :3] += translation
@@ -39,11 +41,10 @@ def euler_to_rotation_matrix(roll, pitch, yaw):
         [sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx],
         [-sy, cy * sx, cy * cx]
     ])
-
     return R
 
 
-class RandomRotate3D:
+class RandomRotate3D(BaseTransform):
     def __init__(self, max_angle=0.5236):
         """
         max_angle: Maximum absolute angle in radians for each Euler angle.
@@ -55,12 +56,13 @@ class RandomRotate3D:
         """
         points: A torch.Tensor of shape (N, D) where D >= 3.
         """
+        device = cell_complex_data.signals[0].device
         # Sample random Euler angles for roll, pitch, and yaw
         # Uniform distribution in [-max_angle, max_angle]
         angles = torch.empty(3).uniform_(-self.max_angle, self.max_angle)
         roll, pitch, yaw = angles
         # Compute rotation matrix
-        R = euler_to_rotation_matrix(roll, pitch, yaw)
+        R = euler_to_rotation_matrix(roll, pitch, yaw).to(device)
         # Extract just the xyz coordinates
         xyz = cell_complex_data.signals[0][..., :3]
         # Apply rotation

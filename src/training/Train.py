@@ -73,15 +73,11 @@ def test(experiment_config: ExperimentConfig) -> dict[str, dict]:
         model = experiment_config.model_config.build_model()
         # Build the dataset and the transforms, if they exist in the latter case.
         dataset = experiment_config.dataset_config.build_dataset()
-        if experiment_config.train_transforms_config is not None:
-            training_transforms = experiment_config.train_transforms_config.build_transforms()
-        else:
-            training_transforms = None
+
         data_module = BaseDataModule(
             dataset=dataset,
             batch_size=experiment_config.batch_size,
             num_workers_per_dataloader=experiment_config.num_workers_per_dataloader,
-            train_transforms=training_transforms,
         )
         training_module = BaseTrainingModule(
             model=model,
@@ -185,6 +181,7 @@ def get_training_state_and_checkpoint(
     # Load metrics to see if we find test_metric and test_loss. If we find them, training has finished.
     metrics_file = os.path.join(training_folder, "metrics.csv")
     if not os.path.exists(metrics_file):
+        # Remove the folder and raise an error.
         raise ValueError(
             f"Metrics file not found in {save_path} but training started. Remove folder manually."
         )
@@ -243,10 +240,15 @@ def train(experiment_config: ExperimentConfig) -> None:
         # framework.
         model = experiment_config.model_config.build_model()
         dataset = experiment_config.dataset_config.build_dataset()
+        if experiment_config.train_transforms_config is not None:
+            training_transforms = experiment_config.train_transforms_config.build_transforms()
+        else:
+            training_transforms = None
         data_module = BaseDataModule(
             dataset=dataset,
             batch_size=experiment_config.batch_size,
             num_workers_per_dataloader=experiment_config.num_workers_per_dataloader,
+            train_transforms=training_transforms,
         )
         training_module = BaseTrainingModule(
             model=model,

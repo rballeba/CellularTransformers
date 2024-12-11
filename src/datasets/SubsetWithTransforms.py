@@ -1,4 +1,7 @@
+from typing import List
+
 from torch.utils.data import Subset
+from torch.utils.data.dataset import T_co
 
 
 class SubsetWithTransforms(Subset):
@@ -11,3 +14,9 @@ class SubsetWithTransforms(Subset):
         if self.transforms is not None:
             x = self.transforms(x)
         return x
+
+    def __getitems__(self, indices: List[int]) -> List[T_co]:
+        items = super().__getitems__(indices)
+        if self.transforms is not None:
+            items = [self.transforms(x) for x in items]
+        return items

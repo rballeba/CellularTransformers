@@ -111,10 +111,9 @@ class TrainTransformsConfig:
         """
         transforms = []
         for class_path, init_args in zip(self.class_paths, self.init_args):
-            if self.init_args is None:
+            if init_args is None:
                 transforms.append(build_class(class_path))
             else:
-
                 transforms.append(build_class(class_path, **init_args))
         if len(transforms) == 0:
             return None

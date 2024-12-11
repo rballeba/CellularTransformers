@@ -1,6 +1,6 @@
 class_path: builders.Fusion360SegmentationBuilder.Fusion360SegmentationBuilder
 init_args:
-  dataset_modality: 'cell_complex'
-  length_positional_encodings: 8
-  save_dir_root: '../../data'
-  positional_encoding_type: 'HodgeLapEig'
+    dataset_modality: 'cell_complex'
+    length_positional_encodings: 6
+    save_dir_root: '../../data'
+    positional_encoding_type: 'HodgeLapEig'
