@@ -70,7 +70,7 @@ class SparseMultiHeadAttention(nn.Module):
             # attention mask. This only has problems for distance matrices, where a zero does not mean non-connected,
             # but the contrary. That is why we sum 1 to the attention mask before clamping it in the collate function.
             # A better alternative could also be good.
-            self.bias_embedding = nn.Embedding(sum_mask_max_value, self.num_heads, padding_idx=0)
+            self.bias_embedding = nn.Embedding(self.sum_mask_max_value + 1, self.num_heads, padding_idx=0)
 
         # Initialization
         self.initialization = initialization
