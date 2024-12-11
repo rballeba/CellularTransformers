@@ -44,7 +44,7 @@ def load_experiment_config(yaml_file: str) -> "ExperimentConfig":
     with open(yaml_file, "r") as file:
         config = yaml.load(file, NestedYamlLoader)
     # Optional parameters
-    if "train_transforms_config" not in config:
+    if "train_transforms_config" not in config or config["train_transforms_config"] is None:
         train_transforms_config = None
     else:
         train_transforms_config = TrainTransformsConfig(
