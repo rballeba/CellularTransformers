@@ -45,10 +45,10 @@ def euler_to_rotation_matrix(roll, pitch, yaw):
 
 
 class RandomRotate3D(BaseTransform):
-    def __init__(self, max_angle=0.5236):
+    def __init__(self, max_angle=1.570796):
         """
         max_angle: Maximum absolute angle in radians for each Euler angle.
-                   For example, 0.5236 rad ~ 30 degrees.
+                   For example, 1.570796 rad ~ 90 degrees.
         """
         self.max_angle = max_angle
 
