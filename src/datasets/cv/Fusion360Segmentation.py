@@ -73,8 +73,10 @@ class Fusion360Segmentation(BaseDataset):
                 "SphereFaceFeature",
                 "TorusFaceFeature",
                 "FaceAreaFeature",
-                "RationalNurbsFaceFeature"
-            ],  # These features cannot be augmented
+                "RationalNurbsFaceFeature",
+                "PrincipalCurvaturesFeature",
+                "FaceNormalFeature",
+            ],  # Only FaceNormalFeature can be augmented by rotation.
             "edge_features": [
                 "Concave edge",
                 "Convex edge",
@@ -85,7 +87,8 @@ class Fusion360Segmentation(BaseDataset):
                 "EllipticalEdgeFeature",
                 "NonRationalBSplineEdgeFeature",
                 "RationalBSplineEdgeFeature",
-                "StraightEdgeFeature"
+                "StraightEdgeFeature",
+                "EdgeCurvatureFeature"
             ],  # Only EdgeLengthFeature could be augmented. Still, it depends a lot on the transformation.
             "coedge_features": [
                 "ReversedCoEdgeFeature"

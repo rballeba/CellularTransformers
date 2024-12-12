@@ -69,4 +69,9 @@ class RandomRotate3D(BaseTransform):
         rotated_xyz = xyz @ R.T  # Matrix multiply (N,3) * (3,3)
         # Replace the coordinates
         cell_complex_data.signals[0][..., :3] = rotated_xyz
+        # Rotate face normals
+        if 2 in cell_complex_data.signals: # face normals
+            face_normals = cell_complex_data.signals[2][..., -3:]
+            rotated_face_normals = face_normals @ R.T
+            cell_complex_data.signals[2][..., -3:] = rotated_face_normals
         return cell_complex_data

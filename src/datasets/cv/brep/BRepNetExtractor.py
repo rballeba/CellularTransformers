@@ -15,6 +15,7 @@ from OCC.Core.GeomAbs import (GeomAbs_Plane, GeomAbs_Cylinder, GeomAbs_Cone,
                               GeomAbs_Sphere, GeomAbs_Torus, GeomAbs_BezierSurface,
                               GeomAbs_BSplineSurface, GeomAbs_Line, GeomAbs_Circle,
                               GeomAbs_Ellipse)
+from OCC.Core.GeomLProp import GeomLProp_SLProps, GeomLProp_CLProps
 from OCC.Core.STEPControl import STEPControl_Reader
 from OCC.Core.TopAbs import TopAbs_EDGE
 from OCC.Core.TopAbs import (TopAbs_FACE)
@@ -231,9 +232,41 @@ class BRepNetExtractor:
                 face_features.append(self.area_feature(face))
             elif feature == "RationalNurbsFaceFeature":
                 face_features.append(self.rational_nurbs_feature(face))
+            elif feature == "FaceNormalFeature":
+                face_features.extend(self.face_normal_feature_at_center(face))
+            elif feature == "PrincipalCurvaturesFeature":
+                face_features.extend(self.face_curvatures_feature_at_center(face))
             else:
                 assert False, "Unknown face feature"
         return np.array(face_features)
+
+    def face_normal_feature_at_center(self, face):
+        surf = BRepAdaptor_Surface(face)
+        umin, umax, vmin, vmax = surf.FirstUParameter(), surf.LastUParameter(), surf.FirstVParameter(), surf.LastVParameter()
+        u_mid = 0.5 * (umin + umax)
+        v_mid = 0.5 * (vmin + vmax)
+        # Compute normal at the center
+        props = GeomLProp_SLProps(surf.Surface().Surface(), u_mid, v_mid, 1, 1e-7)
+        if props.IsNormalDefined():
+            nx, ny, nz = props.Normal().Coord()
+        else:
+            nx, ny, nz = 0.0, 0.0, 0.0
+        return [nx, ny, nz] # This can be rotated, but is rotation invariant.
+
+    def face_curvatures_feature_at_center(self, face):
+        surf = BRepAdaptor_Surface(face)
+        umin, umax, vmin, vmax = surf.FirstUParameter(), surf.LastUParameter(), surf.FirstVParameter(), surf.LastVParameter()
+        u_mid = 0.5 * (umin + umax)
+        v_mid = 0.5 * (vmin + vmax)
+        # Compute normal at the center
+        props = GeomLProp_SLProps(surf.Surface().Surface(), u_mid, v_mid, 1, 1e-7)
+        if props.IsCurvatureDefined():
+            k1 = props.MaxCurvature()
+            k2 = props.MinCurvature()
+            k3 = props.GaussianCurvature()
+        else:
+            k1, k2, k3 = 0.0, 0.0, 0.0
+        return [k1, k2, k3]
 
     def plane_feature(self, face):
         surf_type = BRepAdaptor_Surface(face).GetType()
@@ -322,6 +355,8 @@ class BRepNetExtractor:
                 edge_features.append(self.rational_bspline_edge_feature(edge))
             elif feature == "OffsetEdgeFeature":
                 edge_features.append(self.offset_edge_feature(edge))
+            elif feature == "EdgeCurvatureFeature":
+                edge_features.append(self.edge_curvature_feature(edge))
             else:
                 assert False, "Unknown face feature"
         return np.array(edge_features)
@@ -334,6 +369,13 @@ class BRepNetExtractor:
         angle_tol_rads = 0.0872664626  # 5 degrees
         convexity = edge_data.edge_convexity(angle_tol_rads)
         return convexity
+
+    def edge_curvature_feature(self, edge):
+        curve_adaptor = BRepAdaptor_Curve(edge)
+        mid_param = 0.5 * (curve_adaptor.FirstParameter() + curve_adaptor.LastParameter())
+        props = GeomLProp_CLProps(curve_adaptor.Curve().Curve(), mid_param, 2, 1e-7)
+        curvature = props.Curvature()
+        return curvature
 
     def convexity_feature(self, convexity, feature):
         if feature == "Convex edge":
