@@ -373,7 +373,10 @@ class BRepNetExtractor:
     def edge_curvature_feature(self, edge):
         curve_adaptor = BRepAdaptor_Curve(edge)
         mid_param = 0.5 * (curve_adaptor.FirstParameter() + curve_adaptor.LastParameter())
-        props = GeomLProp_CLProps(curve_adaptor.Curve().Curve(), mid_param, 2, 1e-7)
+        curve_handle = curve_adaptor.Curve().Curve()
+        if curve_handle is None:
+            return 0.0 # No curve can be attached to the edge, so it has no curvature. We assign 0 by default.
+        props = GeomLProp_CLProps(curve_handle, mid_param, 3, 1e-7)
         curvature = props.Curvature()
         return curvature
 
