@@ -4,9 +4,9 @@ model_config:
   init_args:
     input_sizes:
       # These input sizes can be found in the file datasets/cv/brep/Fusion360Segmentation.py
-      0: 15 # Vertex features
+      0: 9 # Vertex features
       1: 11 # Edge features
-      2: 7 # Face features
+      2: 13 # Face features
     positional_encodings_lengths:
       # Right now, we have fixed sizes
       0: 8
