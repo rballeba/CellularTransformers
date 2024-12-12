@@ -44,10 +44,8 @@ dataset_input_preprocessing_layer_config:
 
 train_transforms_config:
   class_paths:
-    - datasets.cv.brep.Augmentation.RandomTranslate3D
     - datasets.cv.brep.Augmentation.RandomRotate3D
   init_args:
-    - null
     - null
 
 #Optimizer configurations
