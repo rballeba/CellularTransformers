@@ -96,7 +96,7 @@ pgrep -af "PCQM4Mv2CellTransformer_GPS"
 pgrep -f "PCQM4Mv2CellTransformer_GPS" | xargs kill -9
 pgrep -f "MolhivCellTransformer" | xargs kill -9
 pgrep -f "ZINCCellTransformer_GPS_NR_Set2Set" | xargs kill -9
-pgrep -f "Fusion360SegmentationTransformer" | xargs kill -9
+pgrep -f "Fusion360" | xargs kill -9
 
 # Folder with data (datasets and results)
 
