@@ -7,6 +7,7 @@ from datasets.molecules.ZINC import ZINC
 
 
 class AtomEncoder(nn.Module):
+    # Final size is 2*embedding_dim +9
     # For true/false values, we use only one embedding dimension.
     def __init__(self, number_of_atoms_considered: int, embedding_dim: int):
         super().__init__()
@@ -42,6 +43,7 @@ class AtomEncoder(nn.Module):
 
 class BondEncoder(nn.Module):
     # For true/false values, we use only one embedding dimension.
+    # Final size is embedding_dim*2 + 2
     def __init__(self, number_of_bonds_considered: int, embedding_dim: int):
         super().__init__()
         self.number_of_bonds_considered = number_of_bonds_considered
@@ -71,6 +73,7 @@ class BondEncoder(nn.Module):
 
 class RingEncoder(nn.Module):
     # For true/false values, we use only one embedding dimension.
+    # Final size is 4
     def __init__(self):
         super().__init__()
         self.is_aromatic_emb = nn.Embedding(2, 1)
