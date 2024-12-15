@@ -43,7 +43,7 @@ class AtomEncoder(nn.Module):
 
 class BondEncoder(nn.Module):
     # For true/false values, we use only one embedding dimension.
-    # Final size is embedding_dim*2 + 2
+    # Final size is embedding_dim*3 + 2
     def __init__(self, number_of_bonds_considered: int, embedding_dim: int):
         super().__init__()
         self.number_of_bonds_considered = number_of_bonds_considered
