@@ -3,10 +3,9 @@ model_config:
   class_path: builders.CellularTransformerBuilder.CellularTransformerBuilder
   init_args:
     input_sizes:
-      # These input sizes can be found in the file datasets/molecules/Smiles2Cell.py
-      0: 1 # Atom features
-      1: 1 # Bond features
-      2: 1 # Cell features
+      0: 1
+      1: 1
+      2: 1
     positional_encodings_lengths:
       # Right now, we have fixed sizes
       0: 1
@@ -30,8 +29,8 @@ model_config:
     attention_mask_types: 'sum'
     readout: 'all_global_add_pool'
 
-save_dataset_path: '/data-fast/128-data1/rballester/CellularTransformers/data'
-save_path: '/data-fast/128-data1/rballester/CellularTransformers/results/expressivity/sr'
+save_dataset_path: '/data-fast/127-data2/rballester/CellularTransformers/data'
+save_path: '/data-fast/127-data2/rballester/CellularTransformers/results/expressivity/sr'
 name_experiment: 'sr_4_layers_forget'
 raw_sr_data_path: './datasets/graph_expressivity/raw/'
 batch_size: 4

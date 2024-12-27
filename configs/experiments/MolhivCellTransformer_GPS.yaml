@@ -4,8 +4,8 @@ model_config:
   init_args:
     input_sizes:
       # These input sizes can be found in the file datasets/molecules/Smiles2Cell.py
-      0: 41 # Atom features: 2*embedding_dim +9
-      1: 50 # Bond features: embedding_dim*3 + 2
+      0: 21 # Atom features: 2*embedding_dim +9
+      1: 20 # Bond features: embedding_dim*3 + 2
       2: 4 # Cell features: Fixed to 4
     positional_encodings_lengths:
       # Right now, we have fixed sizes
@@ -13,7 +13,7 @@ model_config:
       1: 16
       2: 16
     out_size: 1 # Classification task. Only one out size because by convention this model uses only vertex signals at output
-    num_layers: 10
+    num_layers: 12
     hidden_size: 64 
     num_heads: 4
     dropout_attention: 0.5
@@ -23,7 +23,7 @@ model_config:
     dropout_input_projections: 0.0
     num_hidden_layers_last_mlp: 0
     use_bias: True
-    input_preprocessing_type: "sum_positional_encodings"
+    input_preprocessing_type: "concatenation_positional_encodings"
     layer_tensor_diagrams: '0->0,0->1,0->2,1->0,1->1,2->0,2->1'
     forget_dimensions: False
     positional_encoding_type: 'BSPe'
@@ -42,7 +42,7 @@ dataset_config:
 dataset_input_preprocessing_layer_config:
   class_path: models.dataset_adapters.MoleculesInputPreprocessing.MolhivInputPreprocessing
   init_args:
-    embedding_dim: 16 # We take same input preprocessing as the model as a rule of thumb.
+    embedding_dim: 6 # We take same input preprocessing as the model as a rule of thumb.
 
 #Optimizer configurations
 optimizer_config:
@@ -65,9 +65,9 @@ save_path: '/data-fast/127-data2/rballester/CellularTransformers/results/MolhivC
 batch_size: 32
 max_epochs: 100
 random_seed: 8
-num_workers_per_dataloader: 4
+num_workers_per_dataloader: 8
 gradient_clip: 0
 accumulate_grad_batches: 1
-number_of_trials: 4 # For Molhiv, we run 4 trials.
+number_of_trials: 1 # For Molhiv, we run 4 trials.
 metric_type: 'ogb_molhiv_aucroc'
 loss_type: 'molhiv_weighted_binary_cross_entropy'

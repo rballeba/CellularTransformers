@@ -13,7 +13,7 @@ model_config:
       1: 8
       2: 8
     out_size: 1 # Regression task. Only one out size because by convention this model uses only vertex signals at output
-    num_layers: 10
+    num_layers: 14
     hidden_size: 64
     num_heads: 4
     dropout_attention: 0.5
