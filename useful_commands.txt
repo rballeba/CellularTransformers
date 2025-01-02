@@ -49,10 +49,12 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/ZINCCellT
 Train cellular transformer on ogb molhiv (from src folder and after generating configurations and dataset)
 
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS --num_processes_per_gpu 1 --gpus 0 1 2 3 4 5
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS_14l --num_processes_per_gpu 1 --gpus 0 1 2 3 4 5
+
 
 # Train Fusion360Segmentation (from src folder and after generating configurations and dataset)
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationGPSTransformer_M --num_processes_per_gpu 1 --gpus 4 5 6 7
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/Fusion360SegmentationGPSTransformer_M --num_processes_per_gpu 1 --gpus 6 7
 
 # Test specific experiments
 
@@ -61,6 +63,8 @@ CUDA_VISIBLE_DEVICES=5 python3 ./TestIndividualExperiment.py ../configs/auto_gen
 # Test Molhiv Cell Transformer
 
 python3 ./TestMultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS --num_processes_per_gpu 2 --gpus 5
+python3 ./TestMultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS_14l --num_processes_per_gpu 2 --gpus 5
+
 
 # Test Fusion360Segmentation
 
@@ -75,8 +79,8 @@ Expressivity results
 
 SR experiments
 
-CUDA_VISIBLE_DEVICES=7 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_3_layers_forget.yaml
-CUDA_VISIBLE_DEVICES=7 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_3_layers.yaml
+CUDA_VISIBLE_DEVICES=7 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_6_layers_forget.yaml
+CUDA_VISIBLE_DEVICES=7 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_6_layers.yaml
 
 
 Summarize SR experiments

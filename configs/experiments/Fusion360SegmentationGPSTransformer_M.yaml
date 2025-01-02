@@ -13,16 +13,16 @@ model_config:
       1: 16
       2: 16
     out_size: 8 # Multiclass segmentation task.
-    num_layers: 12
-    hidden_size: 160
-    num_heads: 8
-    dropout_attention: 0.3
+    num_layers: 18
+    hidden_size: 64
+    num_heads: 4
+    dropout_attention: 0.5
     dropout_activations: 0.05
     dropout_final_mlp: 0.0
     dropout_input_projections: 0.0
     num_hidden_layers_last_mlp: 0
     use_bias: True
-    input_preprocessing_type: "sum_positional_encodings"
+    input_preprocessing_type: "concatenation_positional_encodings"
     layer_tensor_diagrams: '0->0,0->1,1->0,1->1,1->2,2->1,2->2'
     forget_dimensions: False
     positional_encoding_type: 'BSPe'
