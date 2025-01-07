@@ -72,7 +72,9 @@ python3 ./TestMultipleExperiments.py ../configs/auto_generated/experiments/Fusio
 
 # Generate table results
 
-python3 ./SummarizeResults.py /data-fast/128-data1/rballester/CellularTransformers/results/MolhivCellTransformer_GPS
+python3 ./SummarizeResults.py /data-fast/127-data2/rballester/CellularTransformers/results/MolhivCellTransformer_GPS
+python3 ./SummarizeResults.py /data-fast/127-data2/rballester/CellularTransformers/results/MolhivCellTransformer_GPS_14l
+
 
 ---------------------------------------
 Expressivity results
@@ -85,7 +87,7 @@ CUDA_VISIBLE_DEVICES=7 python3 ./ExpressivityExperiments.py SR --config ../confi
 
 Summarize SR experiments
 
-python3 ./ExpressivityExperiments.py SR_summarize --folder_experiments /data-fast/128-data1/rballester/CellularTransformers/results/expressivity/sr
+python3 ./ExpressivityExperiments.py SR_summarize --folder_experiments /data-fast/127-data2/rballester/CellularTransformers/results/expressivity/sr
 
 ---------------------------------------
 
