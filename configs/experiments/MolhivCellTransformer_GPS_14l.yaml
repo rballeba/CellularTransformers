@@ -18,7 +18,6 @@ model_config:
     num_heads: 4
     dropout_attention: 0.5
     dropout_activations: 0.05
-    drop_path_probability: 0.0
     dropout_final_mlp: 0.0
     dropout_input_projections: 0.0
     num_hidden_layers_last_mlp: 0
