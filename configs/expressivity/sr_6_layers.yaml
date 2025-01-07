@@ -1,6 +1,6 @@
 # Model config details
 model_config:
-  class_path: builders.CellularTransformerBuilder.CellularTransformerBuilder
+  class_path: builders.GPSCellularTransformerBuilder.GPSCellularTransformerBuilder
   init_args:
     input_sizes:
       0: 1 
