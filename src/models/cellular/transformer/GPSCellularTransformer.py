@@ -92,7 +92,7 @@ def _get_attention_mask(x: CellComplexData, interaction: Interaction, mask_type:
     # 3. i = j+1: The attention mask is given by the incidence matrix from i to j.
     # 4. |i-j| > 1: The attention matrix is the zero matrix.
     if interaction.in_dim == interaction.out_dim:
-        if mask_type.SUM:
+        if mask_type == MaskType.SUM:
             neighborhood_type = NeighborhoodMatrixType(
                 type=NeighborhoodType.BARYCENTRIC_DISTANCE, dimension=interaction.out_dim
             )

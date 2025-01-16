@@ -1,3 +1,4 @@
+from functools import partial
 from typing import Sequence, Any, Optional
 
 import numpy as np
@@ -15,7 +16,9 @@ from utils import concat_tensors, dense_tensor_to_scipy_sparse
 class CellularDataLoader(DataLoader):
     def __init__(self, dataset: BaseDataset, **kwargs):
         collate_fn = kwargs.get("collate_fn", collate_cell_complex)
-        kwargs = {k: v for k, v in kwargs.items() if k != "collate_fn"}
+        neighborhood_matrices_used = kwargs.get("neighborhood_matrices_used", None)
+        collate_fn = partial(collate_fn, neighborhood_matrices_used=neighborhood_matrices_used)
+        kwargs = {k: v for k, v in kwargs.items() if k not in ["collate_fn", "neighborhood_matrices_used"]}
         super().__init__(dataset, collate_fn=collate_fn, **kwargs)
 
 
@@ -31,7 +34,8 @@ def collate_signals(
         ]
         signals[key] = torch.cat(signals_to_batch, dim=0)
         signals_of_dim_belonging = [
-            torch.tensor([i] * len(batch[i].signals[key]), dtype=torch.int64)
+            i * torch.ones(len(batch[i].signals[key]), dtype=torch.int64)
+            # torch.tensor([i] * len(batch[i].signals[key]), dtype=torch.int64)
             for i in range(len(batch))
             if key in batch[i].signals
         ]
@@ -99,7 +103,7 @@ def collate_other_features(
 
 
 def collate_neighborhood_matrices(
-        batch: Sequence[CellComplexData],
+        batch: Sequence[CellComplexData], neighborhood_matrices_used: Optional[set[NeighborhoodMatrixType]] = None
 ) -> dict[NeighborhoodMatrixType, scipy.sparse.spmatrix | SparseMatrix]:
     all_neighborhood_matrices_keys = set(
         [
@@ -109,6 +113,10 @@ def collate_neighborhood_matrices(
             for key in example.neighborhood_matrices
         ]
     )
+    if neighborhood_matrices_used is not None:
+        all_neighborhood_matrices_keys = all_neighborhood_matrices_keys.intersection(
+            neighborhood_matrices_used
+        )
     neighborhood_matrices = dict()
     for key in all_neighborhood_matrices_keys:
         if key.type != NeighborhoodType.BARYCENTRIC_DISTANCE:
@@ -141,7 +149,8 @@ def collate_neighborhood_matrices(
                 for example in batch if key in example.neighborhood_matrices
             ]
             dense_block_diag = torch.block_diag(*distance_matrices)
-            sparse_block_diag = dense_tensor_to_scipy_sparse(dense_block_diag)
+            # sparse_block_diag = dense_tensor_to_scipy_sparse(dense_block_diag)
+            sparse_block_diag = dense_block_diag # TODO: Prueba para ver si es esto lo que tarda
             neighborhood_matrices[key] = sparse_block_diag
     return neighborhood_matrices
 
@@ -234,13 +243,15 @@ def convert_sparse_matrices_to_sparse_block_matrix(
     )
 
 
-def collate_cell_complex(batch: list[CellComplexData]) -> CellComplexData:
+def collate_cell_complex(batch: list[CellComplexData],
+                         neighborhood_matrices_used: Optional[set[NeighborhoodMatrixType]] = None) \
+        -> CellComplexData:
     # Collate the signals and make a belonging vector
     signals, signals_belonging = collate_signals(batch)
     # Concatenate other features. Take all the feature names from all the examples in the batch.
     other_features = collate_other_features(batch)
     # Concatenate neighborhood matrices
-    neighborhood_matrices = collate_neighborhood_matrices(batch)
+    neighborhood_matrices = collate_neighborhood_matrices(batch, neighborhood_matrices_used)
     # Add signals_belonging to other_features.
     other_features["signals_belonging"] = signals_belonging
     return CellComplexData(
