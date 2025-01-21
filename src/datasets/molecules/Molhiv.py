@@ -1,5 +1,6 @@
 import gzip
 import os
+from functools import partial
 from typing import Optional
 
 import pandas as pd
@@ -10,6 +11,7 @@ from pandas import Series
 from rdkit.Chem.rdchem import BondType as BT
 from torch_geometric.data import Data
 from tqdm import tqdm
+from tqdm.contrib.concurrent import process_map
 
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData
@@ -41,6 +43,7 @@ class Molhiv(BaseDataset):
             save_dir_root: str = "./data",
             positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
             force_reload: bool = False,
+            n_jobs: int = 16,
     ):
         super().__init__(
             task_modality=TaskModality.WHOLE_INPUT_BINARY_CLASSIFICATION,
@@ -50,6 +53,7 @@ class Molhiv(BaseDataset):
         self.save_dir_root = save_dir_root
         self.length_positional_encodings = length_positional_encodings
         self.positional_encoding_type = positional_encoding_type
+        self.n_jobs = n_jobs
         # Parameters that will be filled while processing the dataset
         (self.length, self._train_indices, self._val_indices, self._test_indices) = (
             None,
@@ -128,62 +132,62 @@ class Molhiv(BaseDataset):
         return os.path.join(self.processed_save_dir, "length.pt")
 
     atoms_in_dataset = [
-            "Zr",
-            "Pd",
-            "Ho",
-            "Rh",
-            "B",
-            "Ga",
-            "Fe",
-            "V",
-            "Hg",
-            "Mo",
-            "Sn",
-            "Mg",
-            "Zn",
-            "F",
-            "Gd",
-            "O",
-            "Br",
-            "Na",
-            "K",
-            "Ca",
-            "U",
-            "Ir",
-            "Sb",
-            "Pt",
-            "As",
-            "Se",
-            "Ni",
-            "Si",
-            "Ac",
-            "Pb",
-            "Li",
-            "Au",
-            "S",
-            "Te",
-            "W",
-            "Al",
-            "Co",
-            "Bi",
-            "Ge",
-            "Cr",
-            "Ru",
-            "Tl",
-            "H",
-            "P",
-            "Ag",
-            "Mn",
-            "Cs",
-            "Re",
-            "Ti",
-            "C",
-            "I",
-            "N",
-            "Tb",
-            "Cl",
-            "Cu",
-        ]
+        "Zr",
+        "Pd",
+        "Ho",
+        "Rh",
+        "B",
+        "Ga",
+        "Fe",
+        "V",
+        "Hg",
+        "Mo",
+        "Sn",
+        "Mg",
+        "Zn",
+        "F",
+        "Gd",
+        "O",
+        "Br",
+        "Na",
+        "K",
+        "Ca",
+        "U",
+        "Ir",
+        "Sb",
+        "Pt",
+        "As",
+        "Se",
+        "Ni",
+        "Si",
+        "Ac",
+        "Pb",
+        "Li",
+        "Au",
+        "S",
+        "Te",
+        "W",
+        "Al",
+        "Co",
+        "Bi",
+        "Ge",
+        "Cr",
+        "Ru",
+        "Tl",
+        "H",
+        "P",
+        "Ag",
+        "Mn",
+        "Cs",
+        "Re",
+        "Ti",
+        "C",
+        "I",
+        "N",
+        "Tb",
+        "Cl",
+        "Cu",
+    ]
 
     bond_types_in_dataset = [BT.SINGLE, BT.DOUBLE, BT.TRIPLE, BT.AROMATIC, BT.DATIVE]
 
@@ -215,7 +219,8 @@ class Molhiv(BaseDataset):
                 and os.path.exists(self.split_path())
         )
 
-    def process_single_molecule(self, idx: int, molecule_molhiv: Series) -> None:
+    def process_single_molecule(self, idx, df) -> None:
+        molecule_molhiv = df.iloc[idx]
         smiles = molecule_molhiv["smiles"]
         y = torch.tensor(molecule_molhiv["HIV_active"], dtype=torch.float32)
         # Generate and save molecule cell complexes
@@ -257,8 +262,17 @@ class Molhiv(BaseDataset):
         # Save the length of the dataset
         torch.save(len(graph_dataset), self.length_file)
         # Now we iterate over the dataset and save the smiles and labels.
+        _ = process_map(
+            partial(self.process_single_molecule, df=mapping),
+            range(len(mapping)),
+            max_workers=self.n_jobs,
+            desc="Processing molecules",
+            chunksize=1,
+        )
+        """
         for idx, row in tqdm(mapping.iterrows(), total=mapping.shape[0]):
             self.process_single_molecule(idx, row)
+        """
         # Now generate the splits.
         print("Generating splits...")
         split_idx = graph_dataset.get_idx_split()  # Get the split indices
@@ -307,4 +321,3 @@ class Molhiv(BaseDataset):
         # we can safely load the length
         if not self.positional_encodings_are_generated or self.force_reload:
             self.generate_and_save_positional_encodings()
-
