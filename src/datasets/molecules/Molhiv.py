@@ -43,7 +43,7 @@ class Molhiv(BaseDataset):
             save_dir_root: str = "./data",
             positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
             force_reload: bool = False,
-            n_jobs: int = 64,
+            n_jobs: int = 16,
     ):
         super().__init__(
             task_modality=TaskModality.WHOLE_INPUT_BINARY_CLASSIFICATION,
@@ -267,7 +267,7 @@ class Molhiv(BaseDataset):
             range(len(mapping)),
             max_workers=self.n_jobs,
             desc="Processing molecules",
-            chunksize=1,
+            chunksize=16,
         )
         """
         for idx, row in tqdm(mapping.iterrows(), total=mapping.shape[0]):

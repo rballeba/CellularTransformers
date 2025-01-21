@@ -58,7 +58,7 @@ class ZINC(BaseDataset):
             save_dir_root: str = "./data",
             positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
             force_reload: bool = False,
-            n_jobs: int = 64,
+            n_jobs: int = 16,
     ):
         super().__init__(
             task_modality=TaskModality.WHOLE_INPUT_REGRESSION,
@@ -86,7 +86,7 @@ class ZINC(BaseDataset):
             range(len(chunk_raw_dataset)),
             max_workers=self.n_jobs,
             desc="Processing molecules",
-            chunksize=1,
+            chunksize=16,
         )
         molecules, neighborhood_matrices = zip(*molecules_and_neigh_matrices)
         return molecules, neighborhood_matrices

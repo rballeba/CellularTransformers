@@ -306,6 +306,10 @@ class MolecularGraph:
         """
         chi_begin = element(begin_atom.GetSymbol()).electronegativity(scale="pauling")
         chi_end = element(end_atom.GetSymbol()).electronegativity(scale="pauling")
+        # In some cases, the electronegativity is not available, so we simply take -1, as
+        # all the other differences are positive or zero.
+        if chi_begin is None or chi_end is None:
+            return -1.0
         return abs(chi_begin - chi_end)
 
     def molecule_to_graph(self) -> None:
