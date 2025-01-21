@@ -4,9 +4,9 @@ model_config:
   init_args:
     input_sizes:
       # These input sizes can be found in the file datasets/molecules/Smiles2Cell.py
-      0: 21 # Atom features: 2*embedding_dim +9
-      1: 20 # Bond features: embedding_dim*3 + 2
-      2: 4 # Cell features: Fixed to 4
+      0: 8 # Atom features
+      1: 8 # Bond features
+      2: 6 # Cell features
     positional_encodings_lengths:
       # Right now, we have fixed sizes
       0: 16
@@ -67,6 +67,6 @@ random_seed: 8
 num_workers_per_dataloader: 8
 gradient_clip: 0
 accumulate_grad_batches: 1
-number_of_trials: 5 # For Molhiv, we run 5 trials.
+number_of_trials: 3 # For Molhiv, we run 3 trials.
 metric_type: 'ogb_molhiv_aucroc'
 loss_type: 'molhiv_weighted_binary_cross_entropy'

@@ -4,16 +4,16 @@ model_config:
   init_args:
     input_sizes:
       # These input sizes can be found in the file datasets/molecules/Smiles2Cell.py
-      0: 23 # Atom features
-      1: 21 # Bond features
-      2: 4 # Cell features
+      0: 8 # Atom features
+      1: 8 # Bond features
+      2: 6 # Cell features
     positional_encodings_lengths:
       # Right now, we have fixed sizes
-      0: 8
-      1: 8
-      2: 8
+      0: 16
+      1: 16
+      2: 16
     out_size: 1 # Regression task. Only one out size because by convention this model uses only vertex signals at output
-    num_layers: 14
+    num_layers: 10
     hidden_size: 64
     num_heads: 4
     dropout_attention: 0.5
@@ -68,6 +68,6 @@ random_seed: 8
 num_workers_per_dataloader: 8
 gradient_clip: 5.0
 accumulate_grad_batches: 1 # No gradient accumulation
-number_of_trials: 1 # For ZINC, we run 4 trials.
+number_of_trials: 3 # For ZINC, we run 3 trials.
 metric_type: 'mean_absolute_error'
 loss_type: 'mean_squared_error'
