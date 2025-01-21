@@ -39,9 +39,8 @@ dataset_config:
     positional_encoding_type: 'BSPe'
 
 dataset_input_preprocessing_layer_config:
-  class_path: models.dataset_adapters.MoleculesInputPreprocessing.MolhivInputPreprocessing
+  class_path: torch.nn.Identity
   init_args:
-    embedding_dim: 6 # We take same input preprocessing as the model as a rule of thumb.
 
 #Optimizer configurations
 optimizer_config:

@@ -39,9 +39,8 @@ dataset_config:
     positional_encoding_type: 'BSPe'
 
 dataset_input_preprocessing_layer_config:
-  class_path: models.dataset_adapters.MoleculesInputPreprocessing.ZincInputPreprocessing
+  class_path: torch.nn.Identity
   init_args:
-    embedding_dim: 16
 
 #Optimizer configurations
 optimizer_config:
