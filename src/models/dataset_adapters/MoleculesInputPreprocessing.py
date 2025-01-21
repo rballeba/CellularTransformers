@@ -1,109 +1,152 @@
 import torch
 from torch import nn
+from torch.nn import Module
 
 from datasets.DataTypes import CellComplexData
-from datasets.molecules.Molhiv import Molhiv
-from datasets.molecules.ZINC import ZINC
 
 
-class AtomEncoder(nn.Module):
-    # Final size is 2*embedding_dim +9
-    # For true/false values, we use only one embedding dimension.
-    def __init__(self, number_of_atoms_considered: int, embedding_dim: int):
+def categories_to_integers(categories):
+    """
+    Given a list of categories, returns a dictionary that maps each category to an integer
+    """
+    return {category: i for i, category in enumerate(categories)}
+
+
+# Atom features
+
+atom_features = ['atomic_number', 'total_valence', 'degree', 'implicit_valence', 'aromaticity_node', 'chiral_tag',
+                 'formal_charge', 'hybridization']
+
+atom_feature_type = {'atomic_number': 'categorical', 'total_valence': 'numerical', 'degree': 'numerical',
+                     'implicit_valence': 'numerical', 'aromaticity_node': 'bool', 'chiral_tag': 'categorical',
+                     'formal_charge': 'numerical', 'hybridization': 'categorical'}
+# size of atom features: emb_dim*4 + 4
+
+# HACK
+# atomic_number = categories_to_integers([1, 6, 7, 8, 9, 14, 15, 16, 17, 19, 20, 26, 29, 30, 35, 53])
+atomic_number = categories_to_integers(list(range(1, 129)))
+aromaticity_node = categories_to_integers([0, 1])
+chiral_tag = {-1: 0, 0: 0, 1: 1, 2: 2}
+hybridization = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8}
+
+# Bond features
+
+bond_features = ['bond_type', 'conjugation', 'ring_membership', 'stereo', 'rotatability', 'smallest_ring_size',
+                 'electronegativity_difference']
+bond_feature_type = {'bond_type': 'categorical', 'conjugation': 'bool', 'ring_membership': 'bool',
+                     'stereo': 'categorical',
+                     'rotatability': 'bool', 'smallest_ring_size': 'numerical',
+                     'electronegativity_difference': 'numerical'}
+
+# size of bond features: emb_dim*5 + 2
+
+bond_type = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4}
+conjugation = categories_to_integers([0, 1])
+ring_membership = categories_to_integers([0, 1])
+stereo = categories_to_integers([0, 1, 2, 3, 4, 5, 6, 7])
+rotability = categories_to_integers([0, 1])
+
+# Ring features
+
+ring_features = ['size', 'aromaticity_ring', 'heteroatom_count', 'saturation', 'fusion', 'average_electronegativity']
+ring_feature_type = {'size': 'numerical', 'aromaticity_ring': 'bool', 'heteroatom_count': 'numerical',
+                     'saturation': 'bool', 'fusion': 'bool', 'average_electronegativity': 'numerical'}
+
+# size of ring features: emb_dim*3 + 3
+
+aromaticity_ring = categories_to_integers([0, 1])
+saturation = categories_to_integers([0, 1])
+fusion = categories_to_integers([0, 1])
+
+# Categorical feature selection map
+categorical_features = {'atomic_number': atomic_number, 'aromaticity_node': aromaticity_node, 'chiral_tag': chiral_tag,
+                        'hybridization': hybridization, 'bond_type': bond_type, 'conjugation': conjugation,
+                        'ring_membership': ring_membership, 'stereo': stereo, 'rotatability': rotability,
+                        'aromaticity_ring': aromaticity_ring, 'saturation': saturation,
+                        'fusion': fusion}
+
+has_padding_idx = {'atomic_number': False, 'aromaticity_node': False, 'chiral_tag': True, 'hybridization': True,
+                   'bond_type': True, 'conjugation': False, 'ring_membership': False, 'stereo': False,
+                   'rotatability': False, 'hydrogen_bond': False, 'aromaticity_ring': False, 'saturation': False,
+                   'fusion': False}
+
+
+def map_category_to_index(tensor, mapping_dict):
+    # Create a new tensor with the same shape as the input
+    result = torch.empty_like(tensor, dtype=torch.long)
+
+    # Iterate through unique values in the tensor
+    for value in tensor.unique():
+        # Get the mapped value from the dictionary
+        mapped_value = mapping_dict.get(value.item(), -1)  # -1 as default if key not found
+        if mapped_value == -1:
+            raise ValueError(f"Value {value.item()} not found in the mapping dictionary.")
+        # Create a mask for this value
+        mask = tensor == value
+
+        # Apply the mapped value to all matching positions
+        result[mask] = mapped_value
+
+    return result
+
+
+class FeatureEncoder(Module):
+    def __init__(self, emb_dim, features, feature_types):
         super().__init__()
-        self.number_of_atoms_considered = number_of_atoms_considered
-        self.type_atom_emb = nn.Embedding(self.number_of_atoms_considered, embedding_dim)
-        self.aromatic_emb = nn.Embedding(2, 1)
-        self.sp_emb = nn.Embedding(2, 1)
-        self.sp2_emb = nn.Embedding(2, 1)
-        self.sp3_emb = nn.Embedding(2, 1)
-        self.chirality_emb = nn.Embedding(4, embedding_dim)
-        self.categorical_indices_to_embedding_fns = {
-            0: self.type_atom_emb,
-            2: self.aromatic_emb,
-            3: self.sp_emb,
-            4: self.sp2_emb,
-            5: self.sp3_emb,
-            7: self.chirality_emb,
-        }
-        self.non_categorical_indices = [1, 6, 8, 9, 10]
+        self.features = features
+        self.emb_dim = emb_dim
+        self.feature_types = feature_types
+        self.embedding_layers = torch.nn.ModuleDict()
+        for idx_feature, feature in enumerate(self.features):
+            feature_type = self.feature_types[feature]
+            if feature_type in {'categorical', 'bool'}:
+                emb = torch.nn.Embedding(len(categorical_features[feature]), self.emb_dim,
+                                         padding_idx=(0 if has_padding_idx[feature] else None))
+                torch.nn.init.xavier_uniform_(emb.weight.data)
+                self.embedding_layers[feature] = emb
 
-    def forward(self, x_atoms: torch.Tensor):
-        # See Smiles2Cell.py for more information.
-        encoded_features = None
-        for idx, emb_fn in self.categorical_indices_to_embedding_fns.items():
-            if encoded_features is None:
-                encoded_features = emb_fn(x_atoms[:, idx].long())
+    def forward(self, x):
+        x_processed = []
+        for i, feature in enumerate(self.features):
+            feature_type = self.feature_types[feature]
+            if feature_type in {'categorical', 'bool'}:
+                with torch.no_grad():
+                    x_i = map_category_to_index(x[:, i], categorical_features[feature])
+                x_feat_processed = self.embedding_layers[feature](x_i)
             else:
-                encoded_features = torch.cat([encoded_features, emb_fn(x_atoms[:, idx].long())], dim=1)
-        for idx in self.non_categorical_indices:
-            encoded_features = torch.cat([encoded_features, x_atoms[:, idx].unsqueeze(-1)], dim=1)
-        return encoded_features
+                x_feat_processed = x[:, i].float()
+                x_feat_processed = x_feat_processed.unsqueeze(1)
+            x_processed.append(x_feat_processed)
+        return torch.cat(x_processed, dim=1)
+
+    def compute_final_dimension(self):
+        embeddable_features = [feature for feature in self.features
+                               if self.feature_types[feature] in {'categorical', 'bool'}]
+        return len(embeddable_features) * self.emb_dim + len(self.features) - len(embeddable_features)
 
 
-class BondEncoder(nn.Module):
-    # For true/false values, we use only one embedding dimension.
-    # Final size is embedding_dim*3 + 2
-    def __init__(self, number_of_bonds_considered: int, embedding_dim: int):
-        super().__init__()
-        self.number_of_bonds_considered = number_of_bonds_considered
-        self.type_bond_emb = nn.Embedding(self.number_of_bonds_considered, embedding_dim)
-        self.stereo_bond_emb = nn.Embedding(8, embedding_dim)
-        self.bond_direction_emb = nn.Embedding(7, embedding_dim)
-        self.is_conjugated_emb = nn.Embedding(2, 1)
-        self.is_in_ring_emb = nn.Embedding(2, 1)
-        self.categorical_indices_to_embedding_fns = {
-            0: self.type_bond_emb,
-            1: self.stereo_bond_emb,
-            2: self.bond_direction_emb,
-            3: self.is_conjugated_emb,
-            4: self.is_in_ring_emb,
-        }
+class AtomEncoder(FeatureEncoder):
 
-    def forward(self, x_bonds: torch.Tensor):
-        # See Smiles2Cell.py for more information.
-        encoded_features = None
-        for idx, emb_fn in self.categorical_indices_to_embedding_fns.items():
-            if encoded_features is None:
-                encoded_features = emb_fn(x_bonds[:, idx].long())
-            else:
-                encoded_features = torch.cat([encoded_features, emb_fn(x_bonds[:, idx].long())], dim=1)
-        return encoded_features
+    def __init__(self, emb_dim):
+        super().__init__(emb_dim, atom_features, atom_feature_type)
 
 
-class RingEncoder(nn.Module):
-    # For true/false values, we use only one embedding dimension.
-    # Final size is 4
-    def __init__(self):
-        super().__init__()
-        self.is_aromatic_emb = nn.Embedding(2, 1)
-        self.has_heteroatom_emb = nn.Embedding(2, 1)
-        self.is_saturated_emb = nn.Embedding(2, 1)
-        self.categorical_indices_to_embedding_fns = {
-            1: self.is_aromatic_emb,
-            2: self.has_heteroatom_emb,
-            3: self.is_saturated_emb,
-        }
-        self.non_categorical_indices = [0]
+class BondEncoder(FeatureEncoder):
+    def __init__(self, emb_dim):
+        super().__init__(emb_dim, bond_features, bond_feature_type)
 
-    def forward(self, x_rings: torch.Tensor):
-        encoded_features = None
-        for idx, emb_fn in self.categorical_indices_to_embedding_fns.items():
-            if encoded_features is None:
-                encoded_features = emb_fn(x_rings[:, idx].long())
-            else:
-                encoded_features = torch.cat([encoded_features, emb_fn(x_rings[:, idx].long())], dim=1)
-        for idx in self.non_categorical_indices:
-            encoded_features = torch.cat([encoded_features, x_rings[:, idx].unsqueeze(-1)], dim=1)
-        return encoded_features
+
+class RingEncoder(FeatureEncoder):
+    def __init__(self, emb_dim):
+        super().__init__(emb_dim, ring_features, ring_feature_type)
 
 
 class MoleculeEncoder(nn.Module):
-    def __init__(self, number_of_atoms_considered: int, number_of_bonds_considered: int, embedding_dim: int = 8):
+    def __init__(self, embedding_dim: int = 8):
         super().__init__()
-        self.atom_encoder = AtomEncoder(number_of_atoms_considered, embedding_dim)
-        self.bond_encoder = BondEncoder(number_of_bonds_considered, embedding_dim)
-        self.ring_encoder = RingEncoder()
+        self.atom_encoder = AtomEncoder(embedding_dim)
+        self.bond_encoder = BondEncoder(embedding_dim)
+        self.ring_encoder = RingEncoder(embedding_dim)
 
     def forward(self, x: CellComplexData):
         signals_processed = {}
@@ -117,22 +160,3 @@ class MoleculeEncoder(nn.Module):
             signals_processed[2] = rings
         x.signals = signals_processed
         return x
-
-
-class MolhivInputPreprocessing(nn.Module):
-    def __init__(self, embedding_dim: int = 8):
-        super().__init__()
-        self.molecule_encoder = MoleculeEncoder(len(Molhiv.atoms_in_dataset),
-                                                len(Molhiv.bond_types_in_dataset),
-                                                embedding_dim)
-
-    def forward(self, x: CellComplexData):
-        return self.molecule_encoder(x)
-
-
-class ZincInputPreprocessing(nn.Module):
-    def __init__(self, embedding_dim: int = 8):
-        super().__init__()
-        self.molecule_encoder = MoleculeEncoder(len(ZINC.atoms_in_dataset),
-                                                len(ZINC.bond_types_in_dataset),
-                                                embedding_dim)

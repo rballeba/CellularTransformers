@@ -3,10 +3,9 @@ model_config:
   class_path: builders.GPSCellularTransformerBuilder.GPSCellularTransformerBuilder
   init_args:
     input_sizes:
-      # These input sizes can be found in the file datasets/molecules/Smiles2Cell.py
-      0: 8 # Atom features
-      1: 8 # Bond features
-      2: 6 # Cell features
+      0: 68 # Atom features: emb_dim*4 + 4
+      1: 82 # Bond features emb_dim*5 + 2
+      2: 51 # Cell features: emb_dim*3 + 3
     positional_encodings_lengths:
       # Right now, we have fixed sizes
       0: 16
@@ -39,8 +38,9 @@ dataset_config:
     positional_encoding_type: 'BSPe'
 
 dataset_input_preprocessing_layer_config:
-  class_path: torch.nn.Identity
+  class_path: models.dataset_adapters.MoleculesInputPreprocessing.MoleculeEncoder
   init_args:
+    embedding_dim: 16
 
 #Optimizer configurations
 optimizer_config:

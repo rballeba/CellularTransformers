@@ -102,8 +102,6 @@ class MolecularGraph:
                 - Smallest Ring Size: The smallest ring size that the bond is a part of, or 0 if not in any ring.
                 - Electronegativity Difference: The difference in electronegativity between the two atoms of the bond,
                 indicating bond polarity.
-                - Hydrogen Bond Flag: A binary flag indicating whether the bond is a hydrogen bond (1 if True, 0
-                otherwise).
         """
         begin_atom = bond.GetBeginAtom()
         end_atom = bond.GetEndAtom()
