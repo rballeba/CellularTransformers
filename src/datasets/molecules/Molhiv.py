@@ -43,7 +43,7 @@ class Molhiv(BaseDataset):
             save_dir_root: str = "./data",
             positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
             force_reload: bool = False,
-            n_jobs: int = 16,
+            n_jobs: int = 64,
     ):
         super().__init__(
             task_modality=TaskModality.WHOLE_INPUT_BINARY_CLASSIFICATION,
