@@ -149,8 +149,7 @@ def collate_neighborhood_matrices(
                 for example in batch if key in example.neighborhood_matrices
             ]
             dense_block_diag = torch.block_diag(*distance_matrices)
-            # sparse_block_diag = dense_tensor_to_scipy_sparse(dense_block_diag)
-            sparse_block_diag = dense_block_diag # TODO: Prueba para ver si es esto lo que tarda
+            sparse_block_diag = dense_tensor_to_scipy_sparse(dense_block_diag)
             neighborhood_matrices[key] = sparse_block_diag
     return neighborhood_matrices
 
@@ -224,6 +223,7 @@ def convert_sparse_matrices_to_sparse_block_matrix(
     rows_cat = np.concatenate(rows, axis=0)
     columns_cat = np.concatenate(columns, axis=0)
     values_cat = np.concatenate(values, axis=0)
+    '''
     if idx_rows != sum(
             [
                 example.signals[key.dimension - 1].shape[0]
@@ -238,6 +238,7 @@ def convert_sparse_matrices_to_sparse_block_matrix(
         ]
     ):
         print("Error!")
+    '''
     return scipy.sparse.coo_matrix(
         (values_cat, (rows_cat, columns_cat)), shape=(idx_rows, idx_cols)
     )

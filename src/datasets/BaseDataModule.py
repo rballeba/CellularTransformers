@@ -4,6 +4,7 @@ from lightning import LightningDataModule
 from torch.utils.data import DataLoader
 
 from datasets.BaseDataset import BaseDataset
+from datasets.DataTypes import NeighborhoodMatrixType
 from datasets.SubsetWithTransforms import SubsetWithTransforms
 from datasets.dataloaders.Common import get_dataloader
 
@@ -18,7 +19,8 @@ class BaseDataModule(LightningDataModule):
 
     def __init__(
             self, dataset: BaseDataset, batch_size: int, num_workers_per_dataloader: int = 4,
-            train_transforms: Optional[Callable] = None
+            train_transforms: Optional[Callable] = None,
+            neighborhood_matrices_used: Optional[list[NeighborhoodMatrixType]] = None
     ):
         super().__init__()
         self.dataset = dataset
@@ -27,6 +29,7 @@ class BaseDataModule(LightningDataModule):
         # Split version of the dataset. Created during the DataModule setup.
         self.train_dataset, self.val_dataset, self.test_dataset = None, None, None
         self.train_transforms = train_transforms
+        self.neighborhood_matrices_used = neighborhood_matrices_used
 
     def setup(self, stage: str) -> None:
         self.dataset.setup()
@@ -48,6 +51,7 @@ class BaseDataModule(LightningDataModule):
             batch_size=self.batch_size,
             shuffle=True,
             num_workers=self.num_workers_per_dataloader,
+            neighborhood_matrices_used=self.neighborhood_matrices_used
         )
 
     def val_dataloader(self) -> DataLoader:
@@ -59,6 +63,7 @@ class BaseDataModule(LightningDataModule):
             batch_size=self.batch_size,
             shuffle=False,
             num_workers=self.num_workers_per_dataloader,
+            neighborhood_matrices_used=self.neighborhood_matrices_used
         )
 
     def test_dataloader(self) -> DataLoader:
@@ -68,4 +73,5 @@ class BaseDataModule(LightningDataModule):
             batch_size=self.batch_size,
             shuffle=False,
             num_workers=self.num_workers_per_dataloader,
+            neighborhood_matrices_used=self.neighborhood_matrices_used
         )

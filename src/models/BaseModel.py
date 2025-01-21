@@ -82,3 +82,11 @@ class BaseModel(nn.Module, ABC):
         :return: Length of the labels.
         """
         pass
+
+    @abstractmethod
+    def get_neighborhood_matrices_used(self) -> list[torch.Tensor]:
+        """
+        Returns the neighborhood matrices used in the model. None if the model does not use neighborhood matrices.
+        :return: List of neighborhood matrices.
+        """
+        pass

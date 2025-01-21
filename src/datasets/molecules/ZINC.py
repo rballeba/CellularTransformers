@@ -6,7 +6,6 @@ from typing import Optional, Literal
 import pandas as pd
 import torch
 from jaxtyping import Int
-from rdkit.Chem import BondType
 from rdkit.Chem.rdchem import BondType as BT
 from toponetx import CellComplex
 from torch.utils.data import Dataset
@@ -16,11 +15,7 @@ from tqdm import tqdm
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData
 from datasets.cellular_data.Neighborhoods import get_all_neighborhood_matrices
-from datasets.molecules.Smiles2Cell import (
-    smiles2cell,
-    smiles2cell_length,
-    extract_molecule_signals,
-)
+from datasets.molecules.Mol2Cell import mol2cell, extract_molecule_signals, mol2cell_length
 from positional_encodings.PositionalEncodings import (
     PositionalEncodingsType,
     get_positional_encodings,
@@ -76,12 +71,17 @@ class ZINC(BaseDataset):
         ):
             # print row
             smiles = row[0]
+            cell_complex = mol2cell(
+                smiles
+            )
+            """
             cell_complex = smiles2cell(
                 smiles,
                 use_positions=False,
                 atoms_in_dataset=self.atoms_in_dataset,
                 bonds_in_dataset=self.bond_types_in_dataset,
             )
+            """
             cell_complex.logP_SA_cycle_normalized = row[1].to(torch.float32).clone().detach()
             # Generate matrices
             neighborhood_matrices_instance = get_all_neighborhood_matrices(cell_complex)
@@ -124,7 +124,7 @@ class ZINC(BaseDataset):
 
     @property
     def features_length(self) -> dict[int, int]:
-        return smiles2cell_length(self.atoms_in_dataset, self.bond_types_in_dataset)
+        return mol2cell_length()
 
     @property
     def train_indices(self) -> Int[torch.Tensor, "number_of_training_samples"]:

@@ -83,6 +83,37 @@ def _get_batch_mask(x: CellComplexData, interaction: Interaction, improved: bool
     return batch_mask
 
 
+def _get_neighborhood_matrix(interaction, mask_type):
+    if interaction.in_dim == interaction.out_dim:
+        if mask_type == MaskType.SUM:
+            neighborhood_type = NeighborhoodMatrixType(
+                type=NeighborhoodType.BARYCENTRIC_DISTANCE, dimension=interaction.out_dim
+            )
+        else:
+            # TODO: We got SOTA with all the code in this else commented and neighborhood_type = NeighborhoodMatrixType(
+            #                 type=NeighborhoodType.BARYCENTRIC_DISTANCE, dimension=interaction.out_dim
+            #             ) Maybe we should revert this change. In principle, should work better now.
+            if interaction.in_dim == 0:
+                neighborhood_type = NeighborhoodMatrixType(
+                    type=NeighborhoodType.UPPER_ADJACENCY, dimension=0
+                )
+            else:
+                neighborhood_type = NeighborhoodMatrixType(
+                    type=NeighborhoodType.LOWER_ADJACENCY, dimension=interaction.in_dim
+                )
+    elif interaction.in_dim == interaction.out_dim - 1:
+        neighborhood_type = NeighborhoodMatrixType(
+            type=NeighborhoodType.BOUNDARY, dimension=interaction.out_dim
+        )
+    elif interaction.in_dim == interaction.out_dim + 1:
+        neighborhood_type = NeighborhoodMatrixType(
+            type=NeighborhoodType.BOUNDARY, dimension=interaction.in_dim
+        )
+    else:
+        neighborhood_type = None
+    return neighborhood_type
+
+
 def _get_attention_mask(x: CellComplexData, interaction: Interaction, mask_type: MaskType):
     # Let i, j be the input and output dimensions of the interaction. Five possibilities:
     # 1. i = j: The attention mask is given by adjacency if i=j=0, and by coadjacency if i=j>0 if mask_type is
@@ -98,6 +129,9 @@ def _get_attention_mask(x: CellComplexData, interaction: Interaction, mask_type:
             )
             attention_masks = x.neighborhood_matrices[neighborhood_type]
         else:
+            # TODO: We got SOTA with all the code in this else commented and neighborhood_type = NeighborhoodMatrixType(
+            #                 type=NeighborhoodType.BARYCENTRIC_DISTANCE, dimension=interaction.out_dim
+            #             ) Maybe we should revert this change. In principle, should work better now.
             if interaction.in_dim == 0:
                 neighborhood_type = NeighborhoodMatrixType(
                     type=NeighborhoodType.UPPER_ADJACENCY, dimension=0
@@ -391,6 +425,16 @@ class GPSCellularTransformer(BaseModel):
                 return updated_positional_encodings
             else:
                 return positional_encodings
+
+    def get_neighborhood_matrices_used(self) -> set[NeighborhoodMatrixType]:
+        neighborhood_matrices_used = set()
+        for tensor_diagram in self.layer_tensor_diagrams:
+            for interaction in tensor_diagram.interactions:
+                if interaction not in neighborhood_matrices_used:
+                    neighborhood_matrix_type = _get_neighborhood_matrix(interaction, self.attention_mask_type)
+                    if neighborhood_matrix_type is not None:
+                        neighborhood_matrices_used.add(neighborhood_matrix_type)
+        return neighborhood_matrices_used
 
     def get_attention_matrices(
             self, x: CellComplexData, mask_type: MaskType

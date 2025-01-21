@@ -71,6 +71,7 @@ def test(experiment_config: ExperimentConfig) -> dict[str, dict]:
     for checkpoint in all_checkpoints:
         # Load the model
         model = experiment_config.model_config.build_model()
+        neighborhood_matrices_used = model.get_neighborhood_matrices_used()
         # Build the dataset and the transforms, if they exist in the latter case.
         dataset = experiment_config.dataset_config.build_dataset()
         if experiment_config.train_transforms_config is not None:
@@ -82,6 +83,7 @@ def test(experiment_config: ExperimentConfig) -> dict[str, dict]:
             batch_size=experiment_config.batch_size,
             num_workers_per_dataloader=experiment_config.num_workers_per_dataloader,
             train_transforms=training_transforms,
+            neighborhood_matrices_used=neighborhood_matrices_used,
         )
         training_module = BaseTrainingModule(
             model=model,

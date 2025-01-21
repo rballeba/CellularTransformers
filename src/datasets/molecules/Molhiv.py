@@ -14,10 +14,10 @@ from tqdm import tqdm
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData
 from datasets.cellular_data.Neighborhoods import get_all_neighborhood_matrices
+from datasets.molecules.Mol2Cell import mol2cell, mol2cell_length, extract_molecule_signals
 from datasets.molecules.Smiles2Cell import (
     smiles2cell,
     smiles2cell_length,
-    extract_molecule_signals,
 )
 from positional_encodings.PositionalEncodings import (
     PositionalEncodingsType,
@@ -93,7 +93,7 @@ class Molhiv(BaseDataset):
 
     @property
     def features_length(self) -> dict[int, int]:
-        return smiles2cell_length(self.atoms_in_dataset, self.bond_types_in_dataset)
+        return mol2cell_length()
 
     @property
     def train_indices(self) -> Int[torch.Tensor, "number_of_training_samples"]:
@@ -219,12 +219,17 @@ class Molhiv(BaseDataset):
         smiles = molecule_molhiv["smiles"]
         y = torch.tensor(molecule_molhiv["HIV_active"], dtype=torch.float32)
         # Generate and save molecule cell complexes
+        cell_complex = mol2cell(
+            smiles,
+        )
+        """
         cell_complex = smiles2cell(
             smiles,
             use_positions=False,
             atoms_in_dataset=self.atoms_in_dataset,
             bonds_in_dataset=self.bond_types_in_dataset,
         )
+        """
         cell_complex.y = y
         torch.save(cell_complex, self.molecules_path(molecule_molhiv.name))
         # Generate and save neighborhood matrices

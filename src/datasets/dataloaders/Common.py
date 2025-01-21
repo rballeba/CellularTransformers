@@ -4,6 +4,7 @@ from torch_geometric.loader import DataLoader as GraphDataLoader
 from datasets.BaseDataset import DataModality
 from datasets.dataloaders.CellularDataLoader import CellularDataLoader
 from datasets.dataloaders.SimplicialDataLoader import SimplicialDataLoader
+from measuring_execution_time import neighborhood_matrices_used
 
 
 def get_dataloader(
@@ -19,11 +20,14 @@ def get_dataloader(
     :param kwargs: Extra arguments for the DataLoader instance. Common arguments are batch_size and shuffle.
     :return: DataLoader instance.
     """
+    # Get the neighborhood matrices used in the model. Parameter used only on the cell complex modality.
+    neighborhood_matrices_used = kwargs.get("neighborhood_matrices_used", None)
     match dataset_modality:
         case DataModality.GRAPH:
             return GraphDataLoader(dataset, **kwargs)
         case DataModality.CELL_COMPLEX:
-            return CellularDataLoader(dataset, **kwargs)
+            return CellularDataLoader(dataset, neighborhood_matrices_used=neighborhood_matrices_used,
+                                      **kwargs)
         case DataModality.SIMPLICIAL_COMPLEX:
             return SimplicialDataLoader(dataset, **kwargs)
         case _:
