@@ -1,6 +1,7 @@
 import os
 import pickle
 import zipfile
+from functools import partial
 from typing import Optional, Literal
 
 import pandas as pd
@@ -11,6 +12,7 @@ from toponetx import CellComplex
 from torch.utils.data import Dataset
 from torch_geometric.data import Data, download_url
 from tqdm import tqdm
+from tqdm.contrib.concurrent import process_map
 
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData
@@ -36,6 +38,18 @@ def combine_logP_SA_cycle_normalized_and_smiles(smiles: list[str], zinc_subdatas
     return df
 
 
+def process_single_molecule(idx: int, df) -> CellComplex:
+    row = df.iloc[idx]
+    smiles = row[0]
+    cell_complex = mol2cell(
+        smiles
+    )
+    cell_complex.logP_SA_cycle_normalized = row[1].to(torch.float32).clone().detach()
+    # Generate matrices
+    neighborhood_matrices_instance = get_all_neighborhood_matrices(cell_complex)
+    return cell_complex, neighborhood_matrices_instance
+
+
 class ZINC(BaseDataset):
     def __init__(
             self,
@@ -44,6 +58,7 @@ class ZINC(BaseDataset):
             save_dir_root: str = "./data",
             positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
             force_reload: bool = False,
+            n_jobs: int = 64,
     ):
         super().__init__(
             task_modality=TaskModality.WHOLE_INPUT_REGRESSION,
@@ -54,6 +69,7 @@ class ZINC(BaseDataset):
         self.length_positional_encodings = length_positional_encodings
         self.positional_encoding_type = positional_encoding_type
         self._length = 12000  # Fixed for the ZINC dataset split given in the paper "Benchmarking Graph Neural Networks"
+        self.n_jobs = n_jobs
         # https://arxiv.org/abs/2003.00982
         self._molecules, self._neighborhood_matrices, self._pe = None, None, None
         self._train_indices, self._val_indices, self._test_indices = None, None, None
@@ -64,29 +80,15 @@ class ZINC(BaseDataset):
 
     def process_batch_molecules(
             self, chunk_raw_dataset: pd.DataFrame
-    ) -> list[CellComplex]:
-        molecules, neighborhood_matrices = [], []
-        for idx, row in tqdm(
-                chunk_raw_dataset.iterrows(), total=chunk_raw_dataset.shape[0]
-        ):
-            # print row
-            smiles = row[0]
-            cell_complex = mol2cell(
-                smiles
-            )
-            """
-            cell_complex = smiles2cell(
-                smiles,
-                use_positions=False,
-                atoms_in_dataset=self.atoms_in_dataset,
-                bonds_in_dataset=self.bond_types_in_dataset,
-            )
-            """
-            cell_complex.logP_SA_cycle_normalized = row[1].to(torch.float32).clone().detach()
-            # Generate matrices
-            neighborhood_matrices_instance = get_all_neighborhood_matrices(cell_complex)
-            molecules.append(cell_complex)
-            neighborhood_matrices.append(neighborhood_matrices_instance)
+    ) -> tuple[list[CellComplex], list[dict[int, torch.Tensor]]]:
+        molecules_and_neigh_matrices = process_map(
+            partial(process_single_molecule, df=chunk_raw_dataset),
+            range(len(chunk_raw_dataset)),
+            max_workers=self.n_jobs,
+            desc="Processing molecules",
+            chunksize=1,
+        )
+        molecules, neighborhood_matrices = zip(*molecules_and_neigh_matrices)
         return molecules, neighborhood_matrices
 
     def to_data(self, index) -> Data:
