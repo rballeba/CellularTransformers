@@ -10,6 +10,7 @@ from rdkit.Chem import AllChem, rdchem
 from rdkit.Chem import rdMolTransforms as rdmt
 from toponetx import CellComplex
 
+
 def mol2cell_length(
 ) -> dict[int, int]:
     return {
@@ -39,44 +40,7 @@ class MolecularGraph:
     def __init__(self, smiles: str, n_conformers: int = 50) -> None:
         self.molecule = Chem.MolFromSmiles(smiles)
         self.molecule = Chem.AddHs(self.molecule)  # Add hydrogens to generate a proper 3D structure
-        self.n_conformers = n_conformers
-        self._generate_most_stable_conformer()  # Generate the most stable conformer for the molecule
         self.molecule_to_graph()
-
-    def _generate_most_stable_conformer(self, verbose: bool = False) -> None:
-        """
-        Generates and sets the most stable conformer for the molecule.
-
-        This method creates multiple 3D conformers for the given molecule using the ETKDG (Experimental Torsion
-        Knowledge Distance Geometry) method and minimizes their energies using the UFF (Universal Force Field).
-        After energy  minimization, the method identifies the conformer with the lowest energy (most
-        thermodynamically stable) and sets it as the active conformer for the molecule.
-        """
-        # Generate multiple conformers using ETKDG
-        AllChem.EmbedMultipleConfs(self.molecule, numConfs=self.n_conformers, params=AllChem.ETKDG())
-
-        # Retrieve conformer IDs
-        self.conf_ids = [conf.GetId() for conf in self.molecule.GetConformers()]
-
-        # Minimize all conformers and rank them by their energy
-        conformer_energies = []
-        for conf_id in self.conf_ids:
-            ff = AllChem.UFFGetMoleculeForceField(self.molecule, confId=conf_id)
-            ff.Minimize()  # Minimize the conformer
-            energy = ff.CalcEnergy()  # Calculate its energy
-            conformer_energies.append((conf_id, energy))
-
-        # Sort by energy. First will be the most stable (lowest energy)
-        sorted_conformers = sorted(conformer_energies, key=lambda x: x[1])
-        if verbose is True:
-            print("Sorted conformers (conformer id, conformer energy):\n", sorted_conformers)
-            print(100 * "#")
-
-        # Store the ID of the most stable conformer
-        self.most_stable_conformer_id = sorted_conformers[0][0]
-
-        # Store the most stable conformer itself
-        self.conformer = self.molecule.GetConformer(self.most_stable_conformer_id)
 
     @staticmethod
     def get_atom_features(atom: Chem.Atom) -> torch.Tensor:
@@ -156,9 +120,6 @@ class MolecularGraph:
         # Electronegativity difference (to compute bond polarity)
         electronegativity_diff = self.get_bond_polarity(begin_atom, end_atom)
 
-        # Check if the bond is a Hydrogen bond (approximated)
-        is_h_bond = self.is_hydrogen_bond(begin_atom, end_atom)
-
         return torch.tensor(
             [
                 bond_type,
@@ -168,7 +129,6 @@ class MolecularGraph:
                 is_rotatable,
                 smallest_ring_size,
                 electronegativity_diff,
-                is_h_bond,
             ]
         )
 
@@ -294,13 +254,13 @@ class MolecularGraph:
             return False
 
         if (
-            begin_atom.GetSymbol() == "C"
-            and end_atom.GetSymbol() == "N"
-            and has_carbonyl_oxygen(begin_atom, self.molecule)
+                begin_atom.GetSymbol() == "C"
+                and end_atom.GetSymbol() == "N"
+                and has_carbonyl_oxygen(begin_atom, self.molecule)
         ) or (
-            begin_atom.GetSymbol() == "N"
-            and end_atom.GetSymbol() == "C"
-            and has_carbonyl_oxygen(end_atom, self.molecule)
+                begin_atom.GetSymbol() == "N"
+                and end_atom.GetSymbol() == "C"
+                and has_carbonyl_oxygen(end_atom, self.molecule)
         ):
             return 0
 
@@ -350,66 +310,6 @@ class MolecularGraph:
         chi_end = element(end_atom.GetSymbol()).electronegativity(scale="pauling")
         return abs(chi_begin - chi_end)
 
-    def is_hydrogen_bond(self, begin_atom: rdchem.Atom, end_atom: rdchem.Atom) -> int:
-        """
-        Determine if a bond can be classified as a hydrogen bond based on certain criteria.
-        This function checks the distance and angle criteria for a hydrogen bond:
-        1. The distance between the acceptor atom and the hydrogen should be within 1.5 to 2.5 Angstroms.
-        2. The angle between the donor, hydrogen, and acceptor should be between 160 and 180 degrees.
-
-        Args:
-            begin_atom (rdkit.Chem.rdchem.Atom): The first atom in the bond.
-            end_atom (rdkit.Chem.rdchem.Atom): The second atom in the bond.
-
-        Returns:
-            int: 1 if the bond meets the criteria for a hydrogen bond, otherwise 0.
-        """
-        # Check if one of the atoms is a hydrogen and the other is a potential acceptor.
-        if begin_atom.GetSymbol() == "H" and end_atom.GetSymbol() in {"O", "N", "F"}:
-            hydrogen = begin_atom
-            potential_acceptor = end_atom
-        elif end_atom.GetSymbol() == "H" and begin_atom.GetSymbol() in {"O", "N", "F"}:
-            hydrogen = end_atom
-            potential_acceptor = begin_atom
-        else:
-            return 0
-
-        # Identify the donor atom (the atom bonded to the hydrogen)
-        donor = hydrogen.GetBonds()[0].GetOtherAtom(hydrogen)
-
-        # The donor atom should be one of O, N, or F
-        if donor.GetSymbol() not in {"O", "N", "F"}:
-            return 0
-
-        # Ensure that the potential acceptor isn't the donor itself.
-        if donor.GetIdx() == potential_acceptor.GetIdx():
-            return 0
-
-        # Get the distance between the hydrogen and the potential acceptor
-        distance = rdmt.GetBondLength(self.conformer, hydrogen.GetIdx(), potential_acceptor.GetIdx())
-        # Criteria: Distance should be within a typical hydrogen bond range
-        if 1.5 < distance < 2.5:
-            # Get the angle between the donor, hydrogen, and potential acceptor
-            angle = rdmt.GetAngleDeg(self.conformer, donor.GetIdx(), hydrogen.GetIdx(), potential_acceptor.GetIdx())
-            # Criteria: Angle should be close to linear
-            if 160 <= angle <= 180:
-                return 1
-
-        return 0
-
-    def get_atom_positions_most_stable_conformer(self, atom_idx: int) -> torch.Tensor:
-        """
-        Fetch the 3D position of an atom from its most stable conformer.
-
-        Args:
-            atom_idx (int): Index of the atom whose position is to be fetched.
-
-        Returns:
-            torch.Tensor: A tensor representing the 3D coordinates of the atom.
-        """
-        pos = self.conformer.GetAtomPosition(atom_idx)
-        return torch.tensor([pos.x, pos.y, pos.z])
-
     def molecule_to_graph(self) -> None:
         """
         Convert the molecule to a graph representation.
@@ -428,10 +328,6 @@ class MolecularGraph:
             - self.ring_features (Dict[Tuple[int, ...], Any]): A dictionary mapping each tuple of ring indices to the ring's features.
         """
         self.node_indices = [atom.GetIdx() for atom in self.molecule.GetAtoms()]
-        self.node_positions = {
-            atom.GetIdx(): self.get_atom_positions_most_stable_conformer(atom.GetIdx())
-            for atom in self.molecule.GetAtoms()
-        }
         self.node_features = {atom.GetIdx(): self.get_atom_features(atom) for atom in self.molecule.GetAtoms()}
 
         self.edge_indices = []
@@ -449,10 +345,10 @@ class MolecularGraph:
 
     @staticmethod
     def visualize_molecule(
-        node_indices: List[int],
-        node_features: Dict[int, Any],
-        edge_indices: List[Tuple[int, int]],
-        node_positions: Dict[int, torch.Tensor],
+            node_indices: List[int],
+            node_features: Dict[int, Any],
+            edge_indices: List[Tuple[int, int]],
+            node_positions: Dict[int, torch.Tensor],
     ) -> None:
         """
         Visualize the molecular graph using networkx and matplotlib.
@@ -501,7 +397,6 @@ def mol2cell(smiles: str) -> CellComplex:
 
     # Setting cell attributes
     cc.set_cell_attributes(graph.node_features, 0, "x")
-    cc.set_cell_attributes(graph.node_positions, 0, "node_position")
     cc.set_cell_attributes(graph.edge_features, 1, "x")
     cc.set_cell_attributes(graph.ring_features, 2, "x")
 
