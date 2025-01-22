@@ -4,7 +4,6 @@ from torch_geometric.loader import DataLoader as GraphDataLoader
 from datasets.BaseDataset import DataModality
 from datasets.dataloaders.CellularDataLoader import CellularDataLoader
 from datasets.dataloaders.SimplicialDataLoader import SimplicialDataLoader
-from measuring_execution_time import neighborhood_matrices_used
 
 
 def get_dataloader(
