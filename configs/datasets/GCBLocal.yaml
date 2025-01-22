@@ -1,8 +1,8 @@
 class_path: builders.GCBBuilder.GCBBuilder
 init_args:
   dataset_modality: 'cell_complex'
-  small: true
-  easy: true
+  small: false
+  easy: false
   length_positional_encodings: 16
   save_dir_root: '../../data'
   positional_encoding_type: 'BSPe'
