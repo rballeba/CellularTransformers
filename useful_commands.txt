@@ -92,8 +92,8 @@ Expressivity results
 
 SR experiments
 
-CUDA_VISIBLE_DEVICES=7 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_3_layers_forget.yaml
-CUDA_VISIBLE_DEVICES=7 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_3_layers.yaml
+CUDA_VISIBLE_DEVICES=5 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_4_layers_forget.yaml
+CUDA_VISIBLE_DEVICES=6 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_4_layers.yaml
 
 
 Summarize SR experiments
