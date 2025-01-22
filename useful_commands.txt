@@ -15,6 +15,9 @@ Generate Molhiv configs (from src folder):
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_GPS.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_GPS -p HodgeLapEig -p BSPe -p RWBSPe -m product -f
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_GPS_14l.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_GPS_14l -p HodgeLapEig -p BSPe -p RWBSPe -m product -f
 
+Generate GCB settings (from src folder)
+
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/GCBCellTransformer.yaml ../configs/auto_generated/experiments/GCBCellTransformer -p HodgeLapEig -p BSPe -p RWBSPe -p TopoSlepiansPE -p  RWPe -p HodgeletsPE -m product -m sum -f
 
 ---------------------------------------
 
@@ -29,6 +32,10 @@ python3 ./DatasetGeneration.py ../configs/datasets/ZINC.yaml --all_encodings
 Generate Molhiv dataset (from src folder)
 
 python3 ./DatasetGeneration.py ../configs/datasets/Molhiv.yaml --all_encodings
+
+Generate GCB dataset (from src folder)
+
+python3 ./DatasetGeneration.py ../configs/datasets/GCB.yaml --all_encodings
 
 Generate Fusion360Segmentation dataset
 
@@ -51,6 +58,10 @@ Train cellular transformer on ogb molhiv (from src folder and after generating c
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS --num_processes_per_gpu 1 --gpus 0 1 2 3 4 5
 python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCellTransformer_GPS_14l --num_processes_per_gpu 1 --gpus 0 1 2 3 4 5
 
+
+Train cellular transformer on gcb (from src folder and after generating configurations and dataset)
+
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/GCBCellTransformer --num_processes_per_gpu 1 --gpus 0 1 2 3 4 5
 
 # Train Fusion360Segmentation (from src folder and after generating configurations and dataset)
 
