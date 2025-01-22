@@ -40,11 +40,11 @@ def combine_logP_SA_cycle_normalized_and_smiles(smiles: list[str], zinc_subdatas
 
 def process_single_molecule(idx: int, df) -> CellComplex:
     row = df.iloc[idx]
-    smiles = row[0]
+    smiles = row["smile"]
     cell_complex = mol2cell(
         smiles
     )
-    cell_complex.logP_SA_cycle_normalized = row[1].to(torch.float32).clone().detach()
+    cell_complex.logP_SA_cycle_normalized = row["logP_SA_cycle_normalized"].to(torch.float32).clone().detach()
     # Generate matrices
     neighborhood_matrices_instance = get_all_neighborhood_matrices(cell_complex)
     return cell_complex, neighborhood_matrices_instance
