@@ -20,13 +20,11 @@ def get_dataloader(
     :return: DataLoader instance.
     """
     # Get the neighborhood matrices used in the model. Parameter used only on the cell complex modality.
-    neighborhood_matrices_used = kwargs.get("neighborhood_matrices_used", None)
     match dataset_modality:
         case DataModality.GRAPH:
             return GraphDataLoader(dataset, **kwargs)
         case DataModality.CELL_COMPLEX:
-            return CellularDataLoader(dataset, neighborhood_matrices_used=neighborhood_matrices_used,
-                                      **kwargs)
+            return CellularDataLoader(dataset, **kwargs)
         case DataModality.SIMPLICIAL_COMPLEX:
             return SimplicialDataLoader(dataset, **kwargs)
         case _:
