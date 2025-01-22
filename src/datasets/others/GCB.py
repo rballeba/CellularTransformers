@@ -4,14 +4,14 @@ import pickle
 import networkx as nx
 import numpy as np
 import torch
-from external.benchmark_graph_classification.data_loaders.torch_geometric.torch_loader import (
-    GraphClassificationBench,
-)
 from toponetx import homology_cycle_cell_complex
+from torch_geometric.data import Data
 from tqdm import tqdm
 
-from datasets.DataTypes import CellComplexData
+from datasets.BaseDataset import DataModality
+from datasets.DataTypes import CellComplexData, SimplicialComplexData
 from datasets.others.InDiskFromGraphDataset import InDiskFromGraphDataset, get_features
+from datasets.others.gcb_external.torch_loader import GraphClassificationBench
 from positional_encodings.PositionalEncodings import PositionalEncodingsType
 from utils import create_folders_if_needed
 
@@ -29,10 +29,8 @@ def fill_cells_with_vertex_features(cell_complex):
     Returns: None
     """
     for cell in cell_complex.cells:
-        cell_features = np.mean(
-            [cell_complex.nodes[vertex]["signals"] for vertex in cell.elements], axis=0
-        )
-        cell["signals"] = cell_features
+        # We simply add zero to the ring features to indicate "no features".
+        cell["x"] = torch.tensor([0.], dtype=torch.float32)
 
 
 def generate_graph_from_torch_graph_benchmark_example(data):
@@ -66,15 +64,17 @@ class GraphClassificationBenchDataset(InDiskFromGraphDataset):
 
     def __init__(
             self,
+            dataset_modality: DataModality,
             small: bool,
             easy: bool,
-            dim_positional_encodings=8,
+            length_positional_encodings=8,
             save_dir_root="./data",
             positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
     ):
         self.dataset_type = f"easy_{easy}_small_{small}"
         super().__init__(
-            dim_positional_encodings,
+            dataset_modality,
+            length_positional_encodings,
             save_dir_root,
             positional_encoding_type,
         )
@@ -91,7 +91,17 @@ class GraphClassificationBenchDataset(InDiskFromGraphDataset):
     def __len__(self):
         return self.len
 
-    def __getitem__(self, idx):
+    def to_data(self, index) -> Data:
+        raise NotImplementedError(
+            "Graph format has not been implemented yet for ZINC dataset"
+        )
+
+    def to_simplicial_complex(self, index) -> SimplicialComplexData:
+        raise NotImplementedError(
+            "Simplicial complex format has not been implemented yet for ZINC dataset"
+        )
+
+    def to_cell_complex(self, idx):
         cell_complex = self.load_cell_complex(idx)
         features = get_features(cell_complex)
         label = torch.tensor([[self.load_label(idx)]], dtype=torch.float32)
@@ -105,6 +115,30 @@ class GraphClassificationBenchDataset(InDiskFromGraphDataset):
             neighborhood_matrices=neighborhood_matrices,
             other_features=other_features,
         )
+
+    @property
+    def label_length(self):
+        return self.num_classes
+
+    @property
+    def features_length(self) -> dict[int, int]:
+        return {
+            0: 1,
+            1: 1,
+            2: 1
+        }
+
+    @property
+    def train_indices(self):
+        return self.train_idx
+
+    @property
+    def test_indices(self):
+        return self.test_idx
+
+    @property
+    def valid_indices(self):
+        return self.valid_idx
 
     def get_save_dir(self):
         gcb_folder = f"graph_classification_bench_{self.dataset_type}"

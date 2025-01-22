@@ -1,0 +1,25 @@
+import torch.nn
+from torch import nn
+
+from datasets.DataTypes import CellComplexData
+
+
+class GCBEncoder(nn.Module):
+    def __init__(self, embedding_dim: int = 8):
+        super().__init__()
+        self.embedding_dim = embedding_dim
+        self.embedding_layer = torch.nn.Embedding(3, self.embedding_dim, padding_idx=None)
+        torch.nn.init.xavier_uniform_(self.embedding_layer.weight.data)
+
+    def forward(self, x: CellComplexData):
+        signals_processed = {}
+        node_features = self.embedding_layer(x.signals[0])
+        signals_processed[0] = node_features
+        if 1 in x.signals:
+            first_edge_feature = self.embedding_layer(x.signals[1][:, 0]).float().unsqueeze(1)
+            second_edge_feature = self.embedding_layer(x.signals[1][:, 1]).float().unsqueeze(1)
+            signals_processed[1] = torch.cat([first_edge_feature, second_edge_feature], dim=1)
+        if 2 in x.signals:
+            signals_processed[2] = x.signals[2]
+        x.signals = signals_processed
+        return x

@@ -7,6 +7,7 @@ import torch
 from torch.utils.data import Dataset
 from tqdm import tqdm
 
+from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.cellular_data.Neighborhoods import get_all_neighborhood_matrices
 from positional_encodings.PositionalEncodings import get_positional_encodings, PositionalEncodingsType
 from utils import create_folders_if_needed
@@ -56,14 +57,16 @@ def get_features(cell_complex):
     return features
 
 
-class InDiskFromGraphDataset(ABC, Dataset):
+class InDiskFromGraphDataset(BaseDataset):
     def __init__(
-        self,
-        dim_positional_encodings=8,
-        save_dir="./data",
-        positional_encoding_type:PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
+            self,
+            dataset_modality: DataModality,
+            dim_positional_encodings=8,
+            save_dir="./data",
+            positional_encoding_type: PositionalEncodingsType = PositionalEncodingsType.BARYCENTRIC_SUBDIVISION_GRAPH_EIGENVECTORS,
     ):
-        super().__init__()
+        super().__init__(task_modality=TaskModality.WHOLE_INPUT_MULTICLASS_CLASSIFICATION,
+                         dataset_modality=dataset_modality)
         self.len = None
         self.dim_positional_encodings = dim_positional_encodings
         self.positional_encoding_type = positional_encoding_type
@@ -72,10 +75,6 @@ class InDiskFromGraphDataset(ABC, Dataset):
 
     def __len__(self):
         return self.len
-
-    @abstractmethod
-    def __getitem__(self, idx):
-        pass
 
     @abstractmethod
     def get_save_dir(self):
