@@ -95,8 +95,8 @@ Expressivity results
 
 SR experiments
 
-CUDA_VISIBLE_DEVICES=5 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_6_layers_forget.yaml
-CUDA_VISIBLE_DEVICES=6 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_6_layers.yaml
+CUDA_VISIBLE_DEVICES=5 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_3_layers_forget.yaml # TODO: Execute
+CUDA_VISIBLE_DEVICES=6 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_3_layers.yaml
 
 
 Summarize SR experiments
@@ -121,6 +121,7 @@ pgrep -f "MolhivCellTransformer" | xargs kill -9
 pgrep -f "ZINCCellTransformer_GPS_NR_Set2Set" | xargs kill -9
 pgrep -f "Fusion360" | xargs kill -9
 pgrep -f "GCB" | xargs kill -9
+pgrep -f "SR" | xargs kill -9
 
 
 # Folder with data (datasets and results)
