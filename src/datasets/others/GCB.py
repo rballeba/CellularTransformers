@@ -104,7 +104,7 @@ class GraphClassificationBenchDataset(InDiskFromGraphDataset):
     def to_cell_complex(self, idx):
         cell_complex = self.load_cell_complex(idx)
         features = get_features(cell_complex)
-        label = torch.tensor([[self.load_label(idx)]], dtype=torch.float32)
+        label = torch.tensor([[self.load_label(idx)]], dtype=torch.int64)
         other_features = dict()
         neighborhood_matrices = self.get_neighborhood_matrices(idx)
         positional_encodings = self.get_positional_encodings_as_tensors(idx)
