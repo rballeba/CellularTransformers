@@ -8,7 +8,7 @@ class GCBEncoder(nn.Module):
     def __init__(self, embedding_dim: int = 8):
         super().__init__()
         self.embedding_dim = embedding_dim
-        self.embedding_layer = torch.nn.Embedding(3, self.embedding_dim, padding_idx=None)
+        self.embedding_layer = torch.nn.Embedding(5, self.embedding_dim, padding_idx=None)
         torch.nn.init.xavier_uniform_(self.embedding_layer.weight.data)
 
     def forward(self, x: CellComplexData):
