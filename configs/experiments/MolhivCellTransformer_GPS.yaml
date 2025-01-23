@@ -65,7 +65,7 @@ max_epochs: 100
 random_seed: 8
 num_workers_per_dataloader: 8
 gradient_clip: 0
-accumulate_gradddd_batches: 1
+accumulate_grad_batches: 1
 number_of_trials: 3 # For Molhiv, we run 3 trials.
 metric_type: 'ogb_molhiv_aucroc'
 loss_type: 'molhiv_weighted_binary_cross_entropy'
