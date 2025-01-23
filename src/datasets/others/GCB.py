@@ -36,7 +36,7 @@ def fill_cells_with_vertex_features(cell_complex):
 def generate_graph_from_torch_graph_benchmark_example(data):
     G = nx.Graph()
     # Iterate over nodes and add them to the graph next to their features
-    node_features = np.argmax(data.x, axis=1)
+    node_features = np.argmax(data.x, axis=1) + 1
     for i in range(data.x.shape[0]):
         G.add_node(
             i, x=np.array([node_features[i]])

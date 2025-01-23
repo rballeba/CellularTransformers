@@ -20,7 +20,7 @@ def get_node_features(cell_complex):
             for vertex in cell_complex.nodes
         ],
         dim=0,
-    )
+    ) - 1
 
 
 def get_edge_features(cell_complex):
@@ -32,7 +32,7 @@ def get_edge_features(cell_complex):
             for edge in cell_complex.edges
         ],
         dim=0,
-    )
+    ) - 1
 
 
 def get_face_features(cell_complex):
