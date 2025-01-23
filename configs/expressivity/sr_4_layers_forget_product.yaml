@@ -28,8 +28,8 @@ model_config:
     attention_mask_type:  'product'
     readout: 'all_global_add_pool'
 
-save_dataset_path: '/data-fast/127-data2/rballester/CellularTransformers/data'
-save_path: '/data-fast/127-data2/rballester/CellularTransformers/results/expressivity/sr'
+save_dataset_path: '/data-local/data2-ssd/rballester/CellularTransformers/data'
+save_path: '/data-local/data2-ssd/rballester/CellularTransformers/results/expressivity/sr'
 name_experiment: 'sr_4_layers_forget'
 raw_sr_data_path: './datasets/graph_expressivity/raw/'
 batch_size: 4

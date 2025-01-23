@@ -26,7 +26,7 @@ model_config:
     forget_dimensions: False
     positional_encoding_type: 'BSPe'
     attention_mask_type:  'sum'
-    readout: 'global_mean_pool'
+    readout: 'global_add_pool'
 
 # Dataset builder details
 dataset_config:
@@ -34,7 +34,7 @@ dataset_config:
   init_args:
     dataset_modality: 'cell_complex'
     length_positional_encodings: 16
-    save_dir_root: '/data-fast/127-data2/rballester/CellularTransformers/data'
+    save_dir_root: '/data-local/data2-ssd/rballester/CellularTransformers/data'
     positional_encoding_type: 'BSPe'
 
 dataset_input_preprocessing_layer_config:
@@ -59,13 +59,13 @@ scheduler_config:
     warmup_iterations: 20
     max_iterations: 200
 # Training configurations
-save_path: '/data-fast/127-data2/rballester/CellularTransformers/results/MolhivCellTransformer_Prev'
-batch_size: 1024
+save_path: '/data-local/data2-ssd/rballester/CellularTransformers/results/MolhivCellTransformer_Prev'
+batch_size: 256
 max_epochs: 200
 random_seed: 8
 num_workers_per_dataloader: 8
 gradient_clip: 0
-accumulate_grad_batches: 1
+accumulate_grad_batches: 4
 number_of_trials: 3 # For Molhiv, we run 3 trials.
 metric_type: 'ogb_molhiv_aucroc'
 loss_type: 'molhiv_weighted_binary_cross_entropy'
