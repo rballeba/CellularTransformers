@@ -13,7 +13,7 @@ python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/Fusion360Segm
 Generate Molhiv configs (from src folder):
 
 python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_GPS.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_GPS -p HodgeLapEig -p BSPe -p RWBSPe -m product -f
-python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_GPS_14l.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_GPS_14l -p HodgeLapEig -p BSPe -p RWBSPe -m product -f
+python3 ./GenerateConfigsCellTransformer.py ../configs/experiments/MolhivCellTransformer_GPS_14l.yaml ../configs/auto_generated/experiments/MolhivCellTransformer_GPS_14l -p HodgeLapEig -p BSPe -p RWBSPe -p TopoSlepiansPE -p  RWPe -p HodgeletsPE -m product -m sum -f
 
 Generate GCB settings (from src folder)
 
@@ -61,7 +61,7 @@ python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/MolhivCel
 
 Train cellular transformer on gcb (from src folder and after generating configurations and dataset)
 
-python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/GCBCellTransformer --num_processes_per_gpu 1 --gpus 0 1 2 3 4 5
+python3 ./MultipleExperiments.py ../configs/auto_generated/experiments/GCBCellTransformer --num_processes_per_gpu 2 --gpus 6 7
 
 # Train Fusion360Segmentation (from src folder and after generating configurations and dataset)
 
@@ -92,8 +92,8 @@ Expressivity results
 
 SR experiments
 
-CUDA_VISIBLE_DEVICES=5 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_4_layers_forget.yaml
-CUDA_VISIBLE_DEVICES=6 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_4_layers.yaml
+CUDA_VISIBLE_DEVICES=5 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_6_layers_forget.yaml
+CUDA_VISIBLE_DEVICES=6 python3 ./ExpressivityExperiments.py SR --config ../configs/expressivity/sr_6_layers.yaml
 
 
 Summarize SR experiments
@@ -117,6 +117,8 @@ pgrep -f "PCQM4Mv2CellTransformer_GPS" | xargs kill -9
 pgrep -f "MolhivCellTransformer" | xargs kill -9
 pgrep -f "ZINCCellTransformer_GPS_NR_Set2Set" | xargs kill -9
 pgrep -f "Fusion360" | xargs kill -9
+pgrep -f "GCB" | xargs kill -9
+
 
 # Folder with data (datasets and results)
 

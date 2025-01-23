@@ -11,7 +11,7 @@ model_config:
       0: 16
       1: 16
       2: 16
-    out_size: 1 # Classification task. Only one out size because by convention this model uses only vertex signals at output
+    out_size: 3 # Classification task with 3 labels. Only one out size because by convention this model uses only vertex signals at output
     num_layers: 12
     hidden_size: 80
     num_heads: 8

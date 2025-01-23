@@ -16,7 +16,7 @@ from utils import create_folders_if_needed
 def get_node_features(cell_complex):
     return torch.stack(
         [
-            torch.from_numpy(cell_complex.nodes[vertex]["x"].astype(np.float32))
+            torch.from_numpy(cell_complex.nodes[vertex]["x"].astype(np.int64))
             for vertex in cell_complex.nodes
         ],
         dim=0,
@@ -28,7 +28,7 @@ def get_edge_features(cell_complex):
         return None
     return torch.stack(
         [
-            torch.from_numpy(cell_complex.edges[edge]["x"].astype(np.float32))
+            torch.from_numpy(cell_complex.edges[edge]["x"].astype(np.int64))
             for edge in cell_complex.edges
         ],
         dim=0,
@@ -39,12 +39,10 @@ def get_face_features(cell_complex):
     if cell_complex.dim < 2:
         return None
     face_features = [
-        torch.from_numpy(
-            cell_complex.cells[cell]["signals"].astype(np.float32)
-        )
+        cell_complex.cells[cell]["x"]
         for cell in cell_complex.cells
     ]
-    return face_features
+    return torch.stack(face_features, dim=0)
 
 
 def get_features(cell_complex):
