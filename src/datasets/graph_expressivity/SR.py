@@ -32,7 +32,7 @@ def _lift_graph(graph: nx.Graph) -> CellComplex:
         cell_complex.add_node(node, x=torch.tensor([1.0]))
     for edge in graph.edges:
         cell_complex.add_edge(edge[0], edge[1], x=torch.tensor([2.0]))
-    for cycle in nx.cycle_basis(graph):
+    for cycle in nx.simple_cycles(graph):
         cell_complex.add_cell(cell=cycle, rank=2, x=torch.tensor([len(cycle)]))
     return cell_complex
 
