@@ -13,11 +13,11 @@ class GCBEncoder(nn.Module):
 
     def forward(self, x: CellComplexData):
         signals_processed = {}
-        node_features = self.embedding_layer(x.signals[0])
+        node_features = self.embedding_layer(x.signals[0].squeeze(1)).float()
         signals_processed[0] = node_features
         if 1 in x.signals:
-            first_edge_feature = self.embedding_layer(x.signals[1][:, 0]).float().unsqueeze(1)
-            second_edge_feature = self.embedding_layer(x.signals[1][:, 1]).float().unsqueeze(1)
+            first_edge_feature = self.embedding_layer(x.signals[1][:, 0]).float()
+            second_edge_feature = self.embedding_layer(x.signals[1][:, 1]).float()
             signals_processed[1] = torch.cat([first_edge_feature, second_edge_feature], dim=1)
         if 2 in x.signals:
             signals_processed[2] = x.signals[2]
