@@ -1,6 +1,6 @@
 class_path: builders.MolhivBuilder.MolhivBuilder
 init_args:
   dataset_modality: 'cell_complex'
-  length_positional_encodings: 16
+  length_positional_encodings: 64
   save_dir_root: '/data-local/data2-ssd/rballester/CellularTransformers/data'
   positional_encoding_type: 'BSPe'
