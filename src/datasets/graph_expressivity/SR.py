@@ -8,6 +8,7 @@ from jaxtyping import Int
 from toponetx import CellComplex
 from torch_geometric.data import Data
 from tqdm import tqdm
+from tqdm.contrib.concurrent import process_map
 
 from datasets.BaseDataset import BaseDataset, DataModality, TaskModality
 from datasets.DataTypes import SimplicialComplexData, CellComplexData
@@ -32,7 +33,7 @@ def _lift_graph(graph: nx.Graph) -> CellComplex:
         cell_complex.add_node(node, x=torch.tensor([1.0]))
     for edge in graph.edges:
         cell_complex.add_edge(edge[0], edge[1], x=torch.tensor([2.0]))
-    for cycle in nx.simple_cycles(graph):
+    for cycle in nx.simple_cycles(graph, length_bound=3):
         cell_complex.add_cell(cell=cycle, rank=2, x=torch.tensor([len(cycle)]))
     return cell_complex
 
@@ -145,10 +146,10 @@ class SR(BaseDataset):
         # First, we load the family of graphs
         graphs = nx.read_graph6(self.family_file)
         # Then, we generate the complexes
-        complexes = [_lift_graph(graph) for graph in tqdm(graphs)]
+        complexes = process_map(_lift_graph, graphs, max_workers=16)
         # Now, we generate the neighborhood matrices
         print("Generating neighborhood matrices...")
-        neighborhood_matrices = [get_all_neighborhood_matrices(cell_complex) for cell_complex in tqdm(complexes)]
+        neighborhood_matrices = process_map(get_all_neighborhood_matrices, complexes, max_workers=16)
         print("Saving complexes and neighborhood matrices...")
         # Now we save the complexes
         torch.save(complexes, self.complexes_path)
