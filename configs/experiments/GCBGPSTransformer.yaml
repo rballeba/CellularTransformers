@@ -1,0 +1,63 @@
+# Model config details
+model_config:
+  class_path: builders.GPSTransformerBuilder.GPSTransformerBuilder
+  init_args:
+    in_size:
+      0: 8
+      1: 16
+    out_size: 3 # Classification task with 3 labels. Only one out size because by convention this model uses only vertex signals at output
+    hidden_size: 80
+    dim_positional_encoding: 16
+    num_layers: 12
+    num_heads: 8
+    dropout_gps: 0.0
+    dropout_final_mlp: 0.0
+    dropout_input_projections: 0.0
+    num_hidden_layers_last_mlp: 0
+    input_preprocessing_type: "concatenation_positional_encodings"
+    positional_encoding_type: 'HodgeLapEig'
+    readout: 'global_mean_pool'
+
+# Dataset builder details
+dataset_config:
+  class_path: builders.GCBBuilder.GCBBuilder
+  init_args:
+    dataset_modality: 'graph'
+    small: false
+    easy: false
+    length_positional_encodings: 16
+    save_dir_root: '/data-fast/127-data2/rballester/CellularTransformers/data'
+    positional_encoding_type: 'HodgeLapEig'
+
+dataset_input_preprocessing_layer_config:
+  class_path: models.dataset_adapters.GCBInputPreprocessing.GCBEncoderGraph
+  init_args:
+    embedding_dim: 5
+
+#Optimizer configurations
+optimizer_config:
+  class_path: torch.optim.AdamW
+  init_args:
+    lr: 0.0001
+    weight_decay: 1.0e-5
+    eps: 1.0e-8
+    betas: [ 0.9, 0.999 ]
+
+# Scheduler configurations
+scheduler_config:
+  class_path: training.optim.WarmupCosineAnnealingLRScheduler.WarmupCosineAnnealingLRScheduler
+  step: False
+  init_args:
+    warmup_iterations: 10
+    max_iterations: 100
+# Training configurations
+save_path: '/data-fast/127-data2/rballester/CellularTransformers/results/GCBTransformer'
+batch_size: 32
+max_epochs: 100
+random_seed: 8
+num_workers_per_dataloader: 8
+gradient_clip: 0
+accumulate_grad_batches: 1
+number_of_trials: 3 # For GCB, we run 3 trials.
+metric_type: 'accuracy'
+loss_type: 'cross_entropy'

@@ -10,7 +10,8 @@ from tqdm import tqdm
 
 from datasets.BaseDataset import DataModality
 from datasets.DataTypes import CellComplexData, SimplicialComplexData
-from datasets.others.InDiskFromGraphDataset import InDiskFromGraphDataset, get_features
+from datasets.others.InDiskFromGraphDataset import InDiskFromGraphDataset, get_features, get_node_features, \
+    get_edge_features
 from datasets.others.gcb_external.torch_loader import GraphClassificationBench
 from positional_encodings.PositionalEncodings import PositionalEncodingsType
 from utils import create_folders_if_needed
@@ -91,10 +92,15 @@ class GraphClassificationBenchDataset(InDiskFromGraphDataset):
     def __len__(self):
         return self.len
 
-    def to_data(self, index) -> Data:
-        raise NotImplementedError(
-            "Graph format has not been implemented yet for ZINC dataset"
-        )
+    def to_data(self, idx) -> Data:
+        cell_complex = self.load_cell_complex(idx)
+        x = get_node_features(cell_complex)
+        edge_attr = get_edge_features(cell_complex)
+        edge_tuples = [(edge[0], edge[1]) for edge in cell_complex.edges]
+        edge_index = torch.tensor(edge_tuples, dtype=torch.int64).t().contiguous()
+        y = torch.tensor([[self.load_label(idx)]], dtype=torch.int64)
+        pe = self.get_positional_encodings_as_tensors(idx)[0]
+        return Data(x=x, edge_index=edge_index, edge_attr=edge_attr, y=y, pe=pe)
 
     def to_simplicial_complex(self, index) -> SimplicialComplexData:
         raise NotImplementedError(
